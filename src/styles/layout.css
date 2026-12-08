@@ -1,0 +1,592 @@
+/*
+ * App frame. Desktop: a dark navigation rail + content. Phone: top bar, bottom tab bar
+ * and the rail turns into a drawer that also lists areas and favorite pages.
+ */
+
+.app-shell {
+  display: grid;
+  grid-template-columns: var(--rail-width) minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-text);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* ——— Brand ——— */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  color: var(--text);
+}
+
+.brand-mark-top {
+  fill: var(--volt-strong);
+}
+
+:root[data-theme='dark'] .brand-mark-top {
+  fill: var(--volt);
+}
+
+.brand-name {
+  font: 800 1.25rem/1 var(--font-display);
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+
+/* ——— Rail (desktop) ——— */
+.sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 8px 14px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--rail);
+  color: var(--rail-text);
+  scrollbar-width: none;
+}
+
+.sidebar-top {
+  display: flex;
+  justify-content: center;
+  padding-bottom: 10px;
+}
+
+.sidebar .brand .brand-mark {
+  width: 34px;
+  height: 34px;
+  color: var(--rail-active);
+}
+
+.sidebar .brand-mark-top {
+  fill: var(--volt);
+}
+
+.sidebar .brand-name,
+.sidebar .sidebar-section,
+.sidebar .profile-text,
+.search-trigger .label,
+.search-trigger kbd {
+  display: none;
+}
+
+.search-trigger {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 40px;
+  margin-bottom: 6px;
+  border-radius: var(--radius-sm);
+  color: var(--rail-text);
+  transition:
+    background var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.search-trigger:hover {
+  background: rgb(255 255 255 / 0.07);
+  color: var(--rail-active);
+}
+
+.nav {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+}
+
+.nav-item {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  width: 100%;
+  padding: 4px 0 6px;
+  border-radius: var(--radius-sm);
+  color: var(--rail-text);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-align: center;
+  transition: color var(--fast) var(--ease);
+}
+
+.nav-item .icon {
+  width: 52px;
+  height: 30px;
+  padding: 5px 16px;
+  border-radius: 999px;
+  transition:
+    background var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.nav-item:hover {
+  color: var(--rail-active);
+}
+
+.nav-item:hover .icon {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.nav-item.active {
+  color: var(--rail-active);
+}
+
+.nav-item.active .icon {
+  background: var(--volt);
+  color: var(--ink);
+}
+
+.nav-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-count {
+  position: absolute;
+  top: 0;
+  right: 10px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border: 2px solid var(--rail);
+  border-radius: 999px;
+  background: var(--orange);
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 14px;
+}
+
+.nav-empty {
+  display: block;
+  padding: 4px 10px 8px;
+  color: var(--faint);
+  font-size: 0.82rem;
+}
+
+.sidebar-section {
+  width: 100%;
+  margin-top: 14px;
+}
+
+.sidebar-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 4px 10px;
+}
+
+.sidebar-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--rail-text);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sidebar-label .icon {
+  width: 14px;
+  height: 14px;
+  transition: transform var(--fast) var(--ease);
+}
+
+.sidebar-label[aria-expanded='false'] .icon {
+  transform: rotate(-90deg);
+}
+
+.sidebar-bottom {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.sidebar .icon-button {
+  color: var(--rail-text);
+}
+
+.sidebar .icon-button:hover {
+  background: rgb(255 255 255 / 0.08);
+  color: var(--rail-active);
+}
+
+.avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--volt);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.profile-text span,
+.profile-text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-text span {
+  color: var(--rail-active);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.profile-text small {
+  font-size: 0.75rem;
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgb(0 0 0 / 0.4);
+  backdrop-filter: blur(2px);
+}
+
+/* ——— Main column ——— */
+.main {
+  min-width: 0;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px clamp(16px, 3vw, 40px);
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: saturate(1.4) blur(14px);
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.breadcrumb strong {
+  overflow: hidden;
+  color: var(--text);
+  font: 700 1.05rem var(--font-display);
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.breadcrumb-sep {
+  color: var(--faint);
+}
+
+/* The "Meu espaço /" prefix only appears inside areas, projects and pages. */
+.breadcrumb:not(.nested) :is(.breadcrumb-root, .breadcrumb-sep) {
+  display: none;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.save-status {
+  margin-right: 4px;
+  color: var(--faint);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.topbar .mobile-only {
+  display: none;
+}
+
+.sync-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 clamp(16px, 3vw, 40px) 8px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--warning) 30%, transparent);
+  border-radius: var(--radius);
+  background: var(--warning-soft);
+  font-size: 0.88rem;
+}
+
+.view {
+  width: 100%;
+  max-width: calc(var(--content-width) + 2 * clamp(16px, 3vw, 40px));
+  margin: 0 auto;
+  padding: 6px clamp(16px, 3vw, 40px) 64px;
+}
+
+/* The view receives focus after navigation; it is a landmark, not a control. */
+#view:focus,
+#view:focus-visible {
+  outline: none;
+}
+
+.tabbar {
+  display: none;
+}
+
+/* ——— Loading ——— */
+.session-loading {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  min-height: 100dvh;
+  color: var(--muted);
+}
+
+.session-loading .brand-mark {
+  width: 46px;
+  height: 46px;
+  animation: breathe 1.6s var(--ease) infinite;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.45;
+    transform: scale(0.94);
+  }
+}
+
+/* ——— Tablet and phone ——— */
+@media (max-width: 1080px) {
+  .save-status {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The rail becomes a drawer with labels, areas and favorite pages. */
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 50;
+    width: min(300px, 86vw);
+    align-items: stretch;
+    gap: 6px;
+    padding: 18px 12px 12px;
+    box-shadow: var(--shadow-lg);
+    transform: translateX(-104%);
+    transition: transform 220ms var(--ease);
+  }
+
+  .sidebar.open {
+    transform: none;
+  }
+
+  .sidebar-top {
+    justify-content: flex-start;
+    padding: 0 8px 12px;
+  }
+
+  .sidebar .brand-name,
+  .sidebar .sidebar-section,
+  .sidebar .profile-text,
+  .search-trigger .label {
+    display: revert;
+  }
+
+  .sidebar .brand-name {
+    color: var(--rail-active);
+  }
+
+  .search-trigger {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 0 12px;
+    background: rgb(255 255 255 / 0.06);
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 42px;
+    padding: 6px 10px;
+    font-size: 0.92rem;
+    font-weight: 550;
+    text-align: left;
+  }
+
+  .nav-item .icon {
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    background: none !important;
+  }
+
+  .nav-item.active {
+    background: var(--volt);
+    color: var(--ink);
+  }
+
+  .nav-item.active .icon {
+    color: var(--ink);
+  }
+
+  .nav-item .dot {
+    margin: 0 6px;
+  }
+
+  .nav-label {
+    flex: 1;
+  }
+
+  .nav-count {
+    position: static;
+    border: 0;
+  }
+
+  .sidebar-bottom {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 6px 2px;
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+  }
+
+  .topbar .mobile-only {
+    display: inline-grid;
+  }
+
+  .topbar {
+    min-height: 56px;
+    padding: 8px 12px;
+    gap: 6px;
+  }
+
+  .breadcrumb-root,
+  .breadcrumb-sep,
+  .topbar .theme-switch,
+  .topbar .button .label {
+    display: none;
+  }
+
+  .topbar .button {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .view {
+    padding: 4px 16px calc(100px + env(safe-area-inset-bottom));
+  }
+
+  .sync-banner {
+    margin-inline: 16px;
+  }
+
+  .tabbar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    background: var(--rail);
+  }
+
+  .tabbar button {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 4px 0;
+    color: var(--rail-text);
+    font-size: 0.66rem;
+    font-weight: 600;
+  }
+
+  .tabbar button .icon {
+    width: 46px;
+    height: 28px;
+    padding: 4px 13px;
+    border-radius: 999px;
+  }
+
+  .tabbar button.active {
+    color: var(--rail-active);
+  }
+
+  .tabbar button.active .icon {
+    background: var(--volt);
+    color: var(--ink);
+  }
+
+  .toast {
+    bottom: calc(82px + env(safe-area-inset-bottom)) !important;
+  }
+}
