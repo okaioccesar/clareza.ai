@@ -1979,3 +1979,54 @@ button.tile:hover,
 .repeat-hint {
   margin-top: -6px;
 }
+
+/* ——— Profile photo ——— */
+.photo-field {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.profile-preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--volt);
+  color: var(--ink);
+  font: 800 1.6rem var(--font-display);
+}
+
+.profile-preview img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-actions {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+.file-button {
+  position: relative;
+  cursor: pointer;
+}
+
+.file-button input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.file-button:focus-within {
+  box-shadow: var(--ring);
+}

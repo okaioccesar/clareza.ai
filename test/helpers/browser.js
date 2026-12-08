@@ -49,6 +49,7 @@ export async function boot(
   const remote = { revision: remoteData ? 1 : 0, data: remoteData };
   const writes = [];
   const oauthCalls = [];
+  const storageCalls = [];
   const holds = { GET: null, PUT: null };
   let clientOptions;
 
@@ -77,6 +78,19 @@ export async function boot(
     createClient(_url, _key, options) {
       clientOptions = options;
       return {
+        storage: {
+          from: () => ({
+            upload: async (path) => {
+              storageCalls.push(['upload', path]);
+              return {};
+            },
+            createSignedUrl: async (path) => ({ data: { signedUrl: 'https://example.supabase.co/photo.jpg?p=' + path } }),
+            remove: async (paths) => {
+              storageCalls.push(['remove', ...paths]);
+              return {};
+            },
+          }),
+        },
         auth: {
           onAuthStateChange: (fn) => (listener = fn),
           getSession: async () => {
@@ -158,6 +172,7 @@ export async function boot(
     remote,
     writes,
     oauthCalls,
+    storageCalls,
     get clientOptions() {
       return clientOptions;
     },

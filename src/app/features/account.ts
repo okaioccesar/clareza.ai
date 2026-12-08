@@ -49,7 +49,19 @@ interface AuthClient {
     updateUser(input: unknown): Promise<AuthResult<{ user: User }>>;
     signOut(options: unknown): Promise<AuthResult<unknown> | { error?: unknown }>;
   };
+  storage: {
+    from(bucket: string): {
+      upload(path: string, file: Blob, options: unknown): Promise<{ error?: unknown }>;
+      createSignedUrl(path: string, seconds: number): Promise<{ data?: { signedUrl: string } | null; error?: unknown }>;
+      remove(paths: string[]): Promise<{ error?: unknown }>;
+    };
+  };
 }
+
+/** Private bucket created by supabase/migrations/*_private_profile_photos.sql. */
+const PHOTO_BUCKET = 'profile-photos';
+export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+export const PHOTO_MAX_BYTES = 2 * 1024 * 1024;
 declare global {
   interface Window {
     ClarezaAuth?: { createClient(url: string, key: string, options: unknown): AuthClient };
@@ -735,6 +747,28 @@ async function accountAction(action: string) {
 
 /** Used by the profile and assistant modules. */
 const accountApi = {
+  /** Temporary link (1 hour) to a photo in the account's own folder. */
+  async photo(path: string): Promise<string> {
+    await freshSession();
+    if (!path.startsWith(account!.id + '/')) throw new Error('Foto inválida.');
+    const result = await client!.storage.from(PHOTO_BUCKET).createSignedUrl(path, 3600);
+    if (result.error || !result.data?.signedUrl) throw new Error('Não foi possível carregar a foto.');
+    return result.data.signedUrl;
+  },
+  /** Uploads a new photo and returns its storage path (files are never overwritten). */
+  async uploadPhoto(file: File): Promise<string> {
+    await freshSession();
+    if (!PHOTO_TYPES.includes(file.type) || file.size > PHOTO_MAX_BYTES)
+      throw new Error('Escolha uma foto JPG, PNG ou WebP de até 2 MB.');
+    const path = `${account!.id}/${newId()}`;
+    const result = await client!.storage.from(PHOTO_BUCKET).upload(path, file, { contentType: file.type, upsert: false });
+    if (result.error) throw new Error('Não foi possível enviar a foto. Tente novamente.');
+    return path;
+  },
+  async removePhoto(path: string): Promise<void> {
+    await freshSession();
+    if (path.startsWith(account!.id + '/')) await client!.storage.from(PHOTO_BUCKET).remove([path]);
+  },
   async profile(): Promise<User | null> {
     if (!account) return null;
     const result = await client!.auth.getUser();

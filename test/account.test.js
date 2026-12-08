@@ -330,3 +330,44 @@ test('sem contas configuradas, o modo local só aparece em localhost', async (t)
   local.add('Tarefa local');
   assert.equal(JSON.parse(local.w.localStorage.getItem(GUEST_KEY)).tasks[0].title, 'Tarefa local');
 });
+
+test('perfil envia foto privada, mostra a prévia, troca e remove a foto anterior', async (t) => {
+  const app = await boot(t, { signedIn: true });
+  app.w.URL.createObjectURL = () => 'blob:test';
+  app.w.URL.revokeObjectURL = () => {};
+  const choose = (name, type = 'image/jpeg') => {
+    const file = new app.w.File(['image'], name, { type });
+    Object.defineProperty(app.$('#profile-file'), 'files', { value: [file], configurable: true });
+    app.$('#profile-file').dispatchEvent(new app.w.Event('change'));
+  };
+
+  app.$('#profile-open').click();
+  await tick();
+  app.$('#profile-display-name').value = 'Kaio';
+  choose('documento.pdf', 'application/pdf');
+  assert.match(app.text('#profile-message'), /JPG, PNG ou WebP/);
+  choose('foto.jpg');
+  assert.equal(app.$('#profile-preview img').getAttribute('src'), 'blob:test');
+  app.submit('#profile-form');
+  await tick();
+  await tick();
+  const [, firstPath] = app.storageCalls.find(([kind]) => kind === 'upload');
+  assert.ok(firstPath.startsWith(SESSION.user.id + '/'), 'a foto fica na pasta da própria conta');
+  assert.match(app.$('#profile-open img').src, /photo\.jpg/);
+
+  // A new photo replaces the old one, which is removed from storage.
+  app.$('#profile-dialog').close();
+  app.$('#profile-open').click();
+  await tick();
+  choose('outra.png', 'image/png');
+  app.submit('#profile-form');
+  await tick();
+  await tick();
+  assert.deepEqual(app.storageCalls.at(-1), ['remove', firstPath]);
+
+  app.$('#profile-remove').click();
+  app.submit('#profile-form');
+  await tick();
+  await tick();
+  assert.equal(app.$('#profile-open img'), null);
+});

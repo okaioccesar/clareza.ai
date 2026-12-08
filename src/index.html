@@ -356,15 +356,23 @@
                 placeholder="Conte um pouco sobre você…"
               ></textarea>
             </label>
+            <div class="photo-field">
+              <div id="profile-preview" class="profile-preview" aria-label="Prévia da foto">EU</div>
+              <div class="photo-actions">
+                <label class="button secondary file-button"
+                  ><span data-icon="upload"></span>Escolher foto<input
+                    id="profile-file"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                /></label>
+                <button type="button" class="text-button danger" id="profile-remove">Remover foto</button>
+                <small class="muted">JPG, PNG ou WebP, até 2 MB. Salve o perfil para confirmar.</small>
+              </div>
+            </div>
             <label class="field"
-              >Link da foto<input
-                id="profile-photo"
-                class="input"
-                type="url"
-                maxlength="2048"
-                placeholder="https://…"
-              /><small class="muted">Use um link HTTPS. Deixe vazio para usar suas iniciais.</small></label
-            >
+              >Ou use um link da foto <span class="optional">opcional</span
+              ><input id="profile-photo" class="input" type="url" maxlength="2048" placeholder="https://…"
+            /></label>
           </div>
           <p id="profile-message" class="form-message" role="status"></p>
           <div class="dialog-actions">
