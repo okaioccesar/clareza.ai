@@ -2112,9 +2112,6 @@ button.tile:hover,
   color: #f1f2ec;
 }
 
-.onboarding-mark .brand-mark-top {
-  fill: var(--volt);
-}
 
 .choice-grid {
   display: flex;
