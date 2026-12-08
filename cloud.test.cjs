@@ -11,7 +11,7 @@ async function boot(t,{guest=empty(),signedIn=false,sessionWait=null,cache=null,
   w.matchMedia=query=>({matches:mobile&&query.includes('max-width'),addEventListener(){}});w.scrollTo=()=>{};w.structuredClone=structuredClone;w.crypto.randomUUID=crypto.randomUUID;
   Object.defineProperty(w.navigator,'onLine',{get:()=>!networkDown});w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false};
   w.localStorage.setItem(key,JSON.stringify(guest));if(cache)w.localStorage.setItem(key+'.account.'+uid,JSON.stringify(cache));
-  w.ClarezaAuth={createClient:(_url,_key,options)=>{clientOptions=options;return {auth:{onAuthStateChange(fn){listener=fn},getSession:async()=>{if(sessionWait)await sessionWait;return {data:{session:active},error:sessionError}},signInWithOAuth:async options=>{oauthCalls.push(options);return {data:{url:'https://example.supabase.co/auth/v1/authorize'},error:oauthError}},signInWithPassword:async()=>{active=session;listener('SIGNED_IN',active);return {data:{session:active}}},signOut:async()=>{active=null;listener('SIGNED_OUT',null);return {}},signUp:async()=>({data:{session:null}}),resetPasswordForEmail:async()=>({}),getUser:async()=>({data:{user:active?.user}}),updateUser:async({data}={})=>{if(data)active={...active,user:{...active.user,user_metadata:{...active.user.user_metadata,...data}}};return {data:{user:active?.user}}}}}}};
+  w.ClarezaAuth={createClient:(_url,_key,options)=>{clientOptions=options;return {storage:{from:()=>({upload:async()=>({}),createSignedUrl:async()=>({data:{signedUrl:'https://example.supabase.co/photo.jpg'}}),remove:async()=>({})})},auth:{onAuthStateChange(fn){listener=fn},getSession:async()=>{if(sessionWait)await sessionWait;return {data:{session:active},error:sessionError}},signInWithOAuth:async options=>{oauthCalls.push(options);return {data:{url:'https://example.supabase.co/auth/v1/authorize'},error:oauthError}},signInWithPassword:async()=>{active=session;listener('SIGNED_IN',active);return {data:{session:active}}},signOut:async()=>{active=null;listener('SIGNED_OUT',null);return {}},signUp:async()=>({data:{session:null}}),resetPasswordForEmail:async()=>({}),getUser:async()=>({data:{user:active?.user}}),updateUser:async({data}={})=>{if(data)active={...active,user:{...active.user,user_metadata:{...active.user.user_metadata,...data}}};return {data:{user:active?.user}}}}}}};
   w.fetch=async(url,options={})=>{
     if(url==='/api/config')return {ok:true,json:async()=>({configured:true,url:'https://example.supabase.co',publishableKey:'sb_publishable_test'})};
     if(networkDown)throw Error('Network unavailable');
@@ -196,4 +196,18 @@ test('perfil salva nome e descrição na conta e atualiza a barra lateral',async
  assert.equal(app.$('#profile-bio').value,'Empreendedor');
  app.$('#profile-photo').value='javascript:alert(1)';app.$('#profile-form').dispatchEvent(new app.w.Event('submit',{cancelable:true}));await tick();
  assert.match(app.$('#profile-message').textContent,/HTTPS/);
+});
+
+
+test('perfil envia foto privada, mostra prévia salva e permite remover',async t=>{
+ const app=await boot(t,{signedIn:true});app.w.URL.createObjectURL=()=> 'blob:test';app.w.URL.revokeObjectURL=()=>{};
+ app.$('#profile-open').click();await tick();app.$('#profile-display-name').value='Kaio';
+ const file=new app.w.File(['image'],'foto.jpg',{type:'image/jpeg'});
+ Object.defineProperty(app.$('#profile-file'),'files',{value:[file],configurable:true});
+ app.$('#profile-file').dispatchEvent(new app.w.Event('change'));
+ assert.equal(app.$('#profile-preview img').getAttribute('src'),'blob:test');
+ app.$('#profile-form').dispatchEvent(new app.w.Event('submit',{cancelable:true}));await tick();await tick();
+ assert.match(app.$('#profile-open img').src,/photo.jpg/);
+ app.$('#profile-remove').click();app.$('#profile-form').dispatchEvent(new app.w.Event('submit',{cancelable:true}));await tick();
+ assert.equal(app.$('#profile-open img'),null);
 });

@@ -114,7 +114,7 @@
         <p class="muted">Um espaço com a sua cara. Seu perfil fica vinculado à sua conta.</p>
         <label>Nome de exibição<input id="profile-display-name" required maxlength="80" autocomplete="nickname"></label>
         <label>Sobre você<textarea id="profile-bio" maxlength="280" rows="3" placeholder="Conte um pouco sobre você…"></textarea></label>
-        <label>Link da foto<input id="profile-photo" type="url" maxlength="2048" placeholder="https://…"></label>
+        <div id="profile-preview" class="profile-preview" aria-label="Prévia da foto"></div><label>Escolher foto<input id="profile-file" type="file" accept="image/jpeg,image/png,image/webp"></label><p class="small muted">JPG, PNG ou WebP, até 2 MB. Clique em Salvar perfil para confirmar.</p><button type="button" class="text-button" id="profile-remove">Remover foto</button><label>Ou usar link da foto<input id="profile-photo" type="url" maxlength="2048" placeholder="https://…"></label>
         <p class="small muted">Use um link HTTPS de uma imagem. Deixe vazio para usar suas iniciais.</p>
         <p id="profile-message" role="status"></p>
         <button type="submit" id="profile-save" class="button primary">Salvar perfil</button>

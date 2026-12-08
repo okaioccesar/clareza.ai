@@ -514,3 +514,8 @@ dialog .filter-picker[open]>.filter-options { position:relative; top:auto; right
 #profile-form p { margin:0; line-height:1.6; }
 #profile-form label { display:grid; gap:8px; }
 #profile-name { overflow-wrap:anywhere; }
+.account-footer { gap:16px; flex-wrap:wrap; }
+.account-footer .text-button { min-height:44px; padding:10px 14px; border:1px solid var(--line); border-radius:10px; }
+.profile-preview { position:relative; width:88px; height:88px; border-radius:22px; background:var(--accent-soft); display:grid; place-items:center; overflow:hidden; color:var(--ink); font-size:24px; }
+.profile-preview img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+#profile-open { width:40px; height:40px; min-width:40px; }

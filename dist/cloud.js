@@ -259,6 +259,9 @@
   });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
   window.ClarezaAccount={
+    photo:async path=>{await freshSession();if(!path.startsWith(account.id+'/'))throw Error('Foto inválida.');const result=await client.storage.from('profile-photos').createSignedUrl(path,3600);if(result.error)throw Error('Não foi possível carregar a foto.');return result.data.signedUrl;},
+    uploadPhoto:async file=>{await freshSession();if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>2097152)throw Error('Escolha uma foto JPG, PNG ou WebP de até 2 MB.');const path=account.id+'/'+D.id();const result=await client.storage.from('profile-photos').upload(path,file,{contentType:file.type,upsert:false});if(result.error)throw Error('Não foi possível enviar a foto. Tente novamente.');return path;},
+    removePhoto:async path=>{await freshSession();if(path?.startsWith(account.id+'/'))await client.storage.from('profile-photos').remove([path]);},
     profile:async()=>{if(!account)return null;const result=await client.auth.getUser();if(result.error)throw Error('Não foi possível carregar o perfil.');return result.data.user;},
     saveProfile:async data=>{await freshSession();const owner=account.id;const result=await client.auth.updateUser({data});if(result.error)throw Error('Não foi possível salvar o perfil. Tente novamente.');if(account?.id!==owner)throw Error('A sessão mudou.');session.user=result.data.user;update();return result.data.user;},
     accessToken:async()=>account?(await freshSession()).access_token:null};
