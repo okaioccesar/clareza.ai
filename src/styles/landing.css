@@ -42,8 +42,14 @@
 }
 
 .landing-copy h1 em {
-  color: var(--accent);
-  font-style: italic;
+  font-style: normal;
+  background: linear-gradient(transparent 58%, var(--volt) 58%, var(--volt) 92%, transparent 92%);
+  padding: 0 0.06em;
+}
+
+:root[data-theme='dark'] .landing-copy h1 em {
+  background: none;
+  color: var(--volt);
 }
 
 .landing-copy .lead {

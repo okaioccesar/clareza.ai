@@ -1,6 +1,8 @@
-# clarity.ai
+# Step Up
 
-Um espaço pessoal para tarefas, projetos, áreas da vida e páginas de notas, com lembretes, revisão semanal e um assistente que propõe mudanças antes de aplicá-las.
+Tarefas, rotinas e progresso em um só lugar: repetições flexíveis, painel com gráficos, lembretes, revisão semanal e um assistente que propõe mudanças antes de aplicá-las.
+
+> Antes chamado clarity.ai. As chaves de armazenamento (`clareza.*`) foram mantidas para não perder dados de quem já usa o app.
 
 Produção: [clareza-lake.vercel.app](https://clareza-lake.vercel.app/) (branch `main`, publicada pela Vercel).
 
@@ -8,7 +10,9 @@ Produção: [clareza-lake.vercel.app](https://clareza-lake.vercel.app/) (branch 
 
 ## O que o app faz
 
-- **Hoje** — saudação, resumo do dia, captura rápida, filtros (todas, fixadas, atrasadas, concluídas), progresso, intenção do dia e rascunho.
+- **Hoje** — cartão de destaque com progresso do dia, sequência de dias seguidos e minigráfico da semana; resumo, captura rápida, filtros (todas, fixadas, atrasadas, concluídas), progresso, intenção do dia e rascunho.
+- **Painel** — concluídas por dia (7, 14, 30 ou 90 dias), comparação com a semana anterior, sequência atual e recorde, pontualidade, mapa de constância (16 semanas), distribuição por área, melhor período do dia e melhor dia da semana.
+- **Repetição** — todo dia, dias úteis, toda semana, todo mês, todo ano ou personalizada (a cada N dias/semanas/meses/anos, escolhendo os dias da semana). Tarefas também podem ser **duplicadas**.
 - **Tarefas** — lista ou quadro (kanban), filtros por status e projeto, busca.
 - **Semana** — colunas por dia com arrastar e soltar; no celular vira uma agenda vertical.
 - **Revisão semanal** — o que foi concluído, reagendamento em lote das atrasadas (com desfazer), reflexão e três prioridades que aparecem em Hoje. É sugerida de sexta a segunda até ser salva.
@@ -51,6 +55,8 @@ src/
     assistant.ts        comandos locais e validação das propostas da IA
     review.ts           revisão semanal
     reminders.ts        quais lembretes disparar e quando
+    recurrence.ts       regras de repetição
+    stats.ts            números do painel
   app/                  interface
     main.ts             ponto de entrada
     store.ts            espaço em uso e como é salvo
@@ -59,12 +65,12 @@ src/
     views/              Hoje, Semana, Revisão, Meu espaço, página…
     features/           formulário, busca, conta, assistente, notificações…
   styles/               tokens, base, layout, componentes, telas, entrada
-public/                 favicon e service worker (notificações)
+public/                 logo, favicon, ícones do app, manifesto, imagem social e service worker
 api/                    funções da Vercel: config, workspace, chat
 server/                 código compartilhado pelas funções
 supabase/               migrações, políticas de acesso e teste de isolamento
 test/                   testes do núcleo, da interface (jsdom) e das APIs
-scripts/                build e servidor local
+scripts/                build, servidor local e gerador das imagens da marca
 ```
 
 `dist/` é gerado pelo build e não é versionado.

@@ -1,6 +1,14 @@
 # Próximos passos
 
-Concluído nesta versão: **revisão semanal guiada** e **lembretes com horário**.
+Concluído: **revisão semanal**, **lembretes com horário**, **repetições personalizadas**, **painel com gráficos** e a identidade **Step Up**.
+
+## Ideias para as próximas versões
+
+- **Hábitos:** um tipo de item para marcar "fiz hoje" sem prazo, com sequência própria e meta por semana (ex.: treinar 3×).
+- **Metas / sonhos:** um objetivo maior que agrupa projetos e hábitos, com barra de progresso. É a ponte para o app do sonho.
+- **Sessão de foco:** cronômetro (pomodoro) ligado à tarefa, somando minutos ao painel.
+- **Conquistas:** marcos como 7, 30 e 100 dias seguidos, mostrados com discrição.
+- **Resumo semanal compartilhável:** imagem com o gráfico da semana para postar.
 
 ## 1. Aplicativo para Android e iOS
 

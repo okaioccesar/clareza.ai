@@ -6,7 +6,7 @@ export type Color = (typeof COLORS)[number];
 export const STATUSES = ['todo', 'doing', 'done'] as const;
 export type Status = (typeof STATUSES)[number];
 
-export const REPEATS = ['none', 'daily', 'weekly', 'monthly'] as const;
+export const REPEATS = ['none', 'daily', 'weekly', 'monthly', 'yearly'] as const;
 export type Repeat = (typeof REPEATS)[number];
 
 export const BLOCK_TYPES = ['text', 'heading', 'check', 'quote', 'divider'] as const;
@@ -37,6 +37,10 @@ export interface Task {
   completedAt: string | null;
   createdAt: string;
   repeat: Repeat;
+  /** Repeat every N days/weeks/months/years (1 = every time). */
+  repeatEvery: number;
+  /** Weekdays for weekly repetition (0 = Sunday). Empty = the weekday of `date`. */
+  repeatDays: number[];
   /** Day of month kept for monthly repetition (e.g. 31 stays 31 after February). */
   repeatDay: number;
   nextTaskId: string;

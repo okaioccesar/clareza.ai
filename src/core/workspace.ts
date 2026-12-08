@@ -4,7 +4,10 @@
  */
 import { BLOCK_TYPES, COLORS, REPEATS } from './model.ts';
 import type { Area, Block, Color, Page, Project, Review, Status, Subtask, Task, Workspace } from './model.ts';
-import { dateKey, daysInMonth, fromKey, isDateKey, isTime } from './dates.ts';
+import { dateKey, isDateKey, isTime } from './dates.ts';
+import { nextDate, normalizeDays, normalizeEvery, type RepeatRule } from './recurrence.ts';
+
+export { nextDate };
 
 export const newId = (): string => globalThis.crypto.randomUUID();
 
@@ -128,6 +131,8 @@ function normalizeTask(
     completedAt: isTimestamp(t.completedAt) ? t.completedAt : null,
     createdAt: text(t.createdAt, 50),
     repeat: date && REPEATS.includes(t.repeat as Task['repeat']) ? (t.repeat as Task['repeat']) : 'none',
+    repeatEvery: normalizeEvery(t.repeatEvery),
+    repeatDays: normalizeDays(t.repeatDays),
     repeatDay:
       Number.isInteger(repeatDay) && repeatDay >= 1 && repeatDay <= 31 ? repeatDay : date ? Number(date.slice(-2)) : 1,
     nextTaskId: text(t.nextTaskId, 200),
@@ -170,46 +175,9 @@ export function merge(existing: Workspace, incoming: Workspace): Workspace {
   });
 }
 
-/**
- * Next occurrence of a repeating task strictly after `today`.
- * Missed occurrences are skipped so completing a late task never creates a backlog.
- */
-export function nextDate(
-  date: string,
-  repeat: Task['repeat'],
-  today = dateKey(),
-  anchorDay = Number(date.slice(-2)),
-): string {
-  if (!isDateKey(date) || !isDateKey(today) || repeat === 'none') return '';
-
-  if (repeat === 'monthly') {
-    const base = fromKey(date);
-    const current = fromKey(today);
-    let year = base.getFullYear();
-    let month = base.getMonth() + 1;
-    // Jump straight to the current month when the task is several months late.
-    if (year * 12 + month < current.getFullYear() * 12 + current.getMonth()) {
-      year = current.getFullYear();
-      month = current.getMonth();
-    }
-    for (;;) {
-      const normalized = new Date(year, month, 1, 12);
-      const day = Math.min(anchorDay, daysInMonth(normalized.getFullYear(), normalized.getMonth()));
-      const candidate = dateKey(new Date(normalized.getFullYear(), normalized.getMonth(), day, 12));
-      if (candidate > today) return candidate;
-      month++;
-    }
-  }
-
-  const step = repeat === 'daily' ? 1 : 7;
-  const candidate = fromKey(date);
-  candidate.setDate(candidate.getDate() + step);
-  if (dateKey(candidate) <= today) {
-    const elapsed = Math.floor((fromKey(today).getTime() - candidate.getTime()) / 86_400_000);
-    candidate.setDate(candidate.getDate() + (Math.floor(elapsed / step) + 1) * step);
-    while (dateKey(candidate) <= today) candidate.setDate(candidate.getDate() + step);
-  }
-  return dateKey(candidate);
+/** The repetition rule stored on a task. */
+export function ruleOf(task: Pick<Task, 'repeat' | 'repeatEvery' | 'repeatDays' | 'repeatDay'>): RepeatRule {
+  return { repeat: task.repeat, every: task.repeatEvery, days: task.repeatDays, day: task.repeatDay };
 }
 
 /**
@@ -228,7 +196,7 @@ export function changeStatus(tasks: Task[], task: Task, status: Status, now = ne
     task.nextTaskId = existing.id;
     return null;
   }
-  const date = nextDate(task.date, task.repeat, dateKey(now), task.repeatDay || Number(task.date.slice(-2)));
+  const date = nextDate(task.date, ruleOf(task), dateKey(now));
   if (!date) return null;
 
   const next: Task = {
@@ -265,6 +233,8 @@ export function blankTask(fields: Partial<Task> & { title: string }, now = new D
     completedAt: null,
     createdAt: now.toISOString(),
     repeat: 'none',
+    repeatEvery: 1,
+    repeatDays: [],
     repeatDay: fields.date ? Number(fields.date.slice(-2)) : 1,
     nextTaskId: '',
     generatedFrom: '',

@@ -77,13 +77,13 @@
   gap: 6px;
   padding: 4px 2px;
   border-radius: 6px;
-  color: var(--accent);
+  color: var(--link);
   font-size: 0.86rem;
   font-weight: 550;
 }
 
 .text-button:hover {
-  color: var(--accent-hover);
+  color: var(--text);
 }
 
 .text-button .icon {
@@ -1340,7 +1340,8 @@ button.tile:hover,
 }
 
 .tile-title {
-  font: 500 1.15rem/1.25 var(--font-display);
+  font: 700 1.12rem/1.25 var(--font-display);
+  letter-spacing: -0.02em;
   letter-spacing: -0.01em;
   text-align: left;
 }
@@ -1437,7 +1438,7 @@ button.tile:hover,
 
 .dialog h2 {
   margin-bottom: 18px;
-  font: 500 1.5rem/1.2 var(--font-display);
+  font: 700 1.45rem/1.2 var(--font-display);
   letter-spacing: -0.015em;
 }
 
@@ -1901,4 +1902,80 @@ button.tile:hover,
   .filters > * {
     flex: 1;
   }
+}
+
+/* ——— Repetition controls ——— */
+.repeat-custom {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.repeat-every {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+}
+
+.repeat-every input {
+  width: 72px;
+}
+
+.repeat-every .picker {
+  min-width: 130px;
+}
+
+.weekday-picker {
+  display: flex;
+  gap: 6px;
+}
+
+.weekday-picker label {
+  position: relative;
+  cursor: pointer;
+}
+
+.weekday-picker input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.weekday-picker span[aria-hidden] {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 650;
+  transition:
+    background var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.weekday-picker input:checked + span {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.weekday-picker input:focus-visible + span {
+  box-shadow: var(--ring);
+}
+
+.repeat-hint:empty {
+  display: none;
+}
+
+.repeat-hint {
+  margin-top: -6px;
 }

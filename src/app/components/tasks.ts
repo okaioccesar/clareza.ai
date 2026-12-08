@@ -3,12 +3,13 @@ import type { Task } from '../../core/model.ts';
 import { STATUSES } from '../../core/model.ts';
 import { dateKey } from '../../core/dates.ts';
 import { compareTasks } from '../../core/day.ts';
-import { effectiveArea } from '../../core/workspace.ts';
+import { effectiveArea, ruleOf } from '../../core/workspace.ts';
 import { html, type Raw } from '../dom.ts';
 import { icon } from '../icons.ts';
 import { find, store } from '../store.ts';
 import { ui } from '../ui.ts';
-import { REPEAT_LABEL, STATUS_LABEL, dateLabel } from '../format.ts';
+import { STATUS_LABEL, dateLabel } from '../format.ts';
+import { describe } from '../../core/recurrence.ts';
 import { colorDot, emptyState } from './common.ts';
 
 /** Project (or, when absent, area) label shown next to a task. */
@@ -31,7 +32,7 @@ function badges(task: Task): Raw {
   const doneSteps = task.subtasks.filter((s) => s.done).length;
   return html`${task.subtasks.length ? html`<span class="meta-badge" title="Subtarefas concluídas">${icon('check')}${doneSteps}/${task.subtasks.length}</span>` : ''}${
     task.repeat !== 'none'
-      ? html`<span class="meta-badge" title="${REPEAT_LABEL[task.repeat]}">${icon('repeat')}</span>`
+      ? html`<span class="meta-badge" title="${describe(ruleOf(task))}">${icon('repeat')}</span>`
       : ''
   }${task.notes ? html`<span class="meta-badge" title="Tem notas">${icon('file')}</span>` : ''}`;
 }

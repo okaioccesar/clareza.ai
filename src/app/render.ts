@@ -8,6 +8,7 @@ import { hashFor, parseHash, restoreViewPreference, ui, type View } from './ui.t
 import { brand } from '../brand.ts';
 import { colorDot } from './components/common.ts';
 import { todayView } from './views/today.ts';
+import { dashboardView } from './views/dashboard.ts';
 import { allTasksView, areaView, inboxView, projectView, spaceView } from './views/collections.ts';
 import { weekView } from './views/week.ts';
 import { pageView } from './views/page.ts';
@@ -15,6 +16,7 @@ import { reviewView } from './views/review.ts';
 
 const NAVIGATION: [View, IconName, string][] = [
   ['today', 'sun', 'Hoje'],
+  ['dashboard', 'chart', 'Painel'],
   ['all', 'list', 'Tarefas'],
   ['week', 'calendar', 'Semana'],
   ['review', 'sparkle', 'Revisão'],
@@ -23,6 +25,7 @@ const NAVIGATION: [View, IconName, string][] = [
 
 const VIEWS: Record<View, () => Raw> = {
   today: todayView,
+  dashboard: dashboardView,
   all: allTasksView,
   week: weekView,
   review: reviewView,

@@ -45,6 +45,11 @@ const paths = {
   quote: '<path d="M7 7h4v4c0 3-1.5 5-4 6M14 7h4v4c0 3-1.5 5-4 6"/>',
   heading: '<path d="M6 4v16M18 4v16M6 12h12"/>',
   minus: '<path d="M5 12h14"/>',
+  flame:
+    '<path d="M12 3c.6 3.2 4.5 5.4 4.5 10a4.5 4.5 0 0 1-9 0c0-2 .9-3.4 2-4.6.3 1.5 1.1 2.4 2 2.6-.6-2.8-.3-5.4.5-8Z"/>',
+  chart:
+    '<path d="M4 20h16"/><rect x="5" y="11" width="3" height="6" rx="1"/><rect x="10.5" y="7" width="3" height="10" rx="1"/><rect x="16" y="4" width="3" height="13" rx="1"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   text: '<path d="M5 6h14M5 12h14M5 18h9"/>',
 } as const;
 

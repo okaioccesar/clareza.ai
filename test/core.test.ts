@@ -113,18 +113,18 @@ test('áreas e subtarefas sobrevivem à importação sem alterar dados antigos',
 });
 
 test('recorrência mensal mantém o dia original no fim de fevereiro e ano bissexto', () => {
-  assert.equal(nextDate('2026-01-31', 'monthly', '2026-01-31', 31), '2026-02-28');
-  assert.equal(nextDate('2026-02-28', 'monthly', '2026-02-28', 31), '2026-03-31');
-  assert.equal(nextDate('2028-01-31', 'monthly', '2028-01-31', 31), '2028-02-29');
-  assert.equal(nextDate('2026-12-31', 'monthly', '2026-12-31', 31), '2027-01-31');
-  assert.equal(nextDate('2026-03-15', 'monthly', '2026-03-20', 15), '2026-04-15');
+  assert.equal(nextDate('2026-01-31', { repeat: 'monthly', day: 31 }, '2026-01-31'), '2026-02-28');
+  assert.equal(nextDate('2026-02-28', { repeat: 'monthly', day: 31 }, '2026-02-28'), '2026-03-31');
+  assert.equal(nextDate('2028-01-31', { repeat: 'monthly', day: 31 }, '2028-01-31'), '2028-02-29');
+  assert.equal(nextDate('2026-12-31', { repeat: 'monthly', day: 31 }, '2026-12-31'), '2027-01-31');
+  assert.equal(nextDate('2026-03-15', { repeat: 'monthly', day: 15 }, '2026-03-20'), '2026-04-15');
 });
 
 test('recorrência pula datas passadas sem acumular tarefas', () => {
-  assert.equal(nextDate('2026-01-01', 'daily', '2026-10-14'), '2026-10-15');
-  assert.equal(nextDate('2026-10-07', 'weekly', '2026-10-20'), '2026-10-21');
-  assert.equal(nextDate('2026-01-31', 'monthly', '2026-10-14', 31), '2026-10-31');
-  assert.equal(nextDate('2026-01-15', 'monthly', '2026-05-20', 15), '2026-06-15');
+  assert.equal(nextDate('2026-01-01', { repeat: 'daily' }, '2026-10-14'), '2026-10-15');
+  assert.equal(nextDate('2026-10-07', { repeat: 'weekly' }, '2026-10-20'), '2026-10-21');
+  assert.equal(nextDate('2026-01-31', { repeat: 'monthly', day: 31 }, '2026-10-14'), '2026-10-31');
+  assert.equal(nextDate('2026-01-15', { repeat: 'monthly', day: 15 }, '2026-05-20'), '2026-06-15');
 });
 
 test('concluir uma tarefa recorrente cria apenas uma próxima ocorrência e reseta subtarefas', () => {

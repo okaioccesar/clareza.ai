@@ -308,7 +308,7 @@ test('perfil salva nome e descrição na conta, atualiza a barra lateral e recus
   await tick();
   assert.equal(app.text('#profile-name'), 'Kaio César');
   assert.match(app.text('#profile-message'), /salvo/);
-  assert.match(app.text('.today-heading h1'), /, Kaio\.$/, 'a saudação usa o primeiro nome');
+  assert.match(app.text('.today-hero h1'), /, Kaio\.$/, 'a saudação usa o primeiro nome');
   app.$('#profile-dialog').close();
   app.$('#profile-open').click();
   await tick();

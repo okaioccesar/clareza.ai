@@ -3,7 +3,18 @@ import type { DayFilter } from '../core/day.ts';
 import { dateKey } from '../core/dates.ts';
 import { storage } from './dom.ts';
 
-export const VIEWS = ['today', 'all', 'week', 'review', 'space', 'area', 'project', 'page', 'inbox'] as const;
+export const VIEWS = [
+  'today',
+  'dashboard',
+  'all',
+  'week',
+  'review',
+  'space',
+  'area',
+  'project',
+  'page',
+  'inbox',
+] as const;
 export type View = (typeof VIEWS)[number];
 export type Mode = 'list' | 'board';
 export type StatusFilter = 'open' | 'all' | 'done';
@@ -20,6 +31,8 @@ export const ui = {
   dayFilter: 'today' as DayFilter,
   spaceTab: 'areas' as Tab,
   areaTab: 'tasks' as Tab,
+  /** Days shown in the dashboard's main chart. */
+  statsRange: 14 as 7 | 14 | 30 | 90,
 };
 
 /** Old routes (#projects, #pages) open the matching tab of "Meu espaço". */

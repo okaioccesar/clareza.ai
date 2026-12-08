@@ -30,9 +30,8 @@ p {
 }
 
 h1 {
-  font: 450 clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem) / 1.1 var(--font-display);
-  letter-spacing: -0.02em;
-  font-variation-settings: 'opsz' 96;
+  font: 700 clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem) / 1.08 var(--font-display);
+  letter-spacing: -0.035em;
 }
 
 h2 {
@@ -47,7 +46,7 @@ h3 {
 }
 
 a {
-  color: var(--accent);
+  color: var(--link);
 }
 
 button,
@@ -80,7 +79,7 @@ svg {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  background: color-mix(in srgb, var(--volt) 55%, transparent);
 }
 
 /* Focus rings only for keyboard navigation. */
@@ -89,7 +88,7 @@ svg {
 }
 
 body[data-input='keyboard'] :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 

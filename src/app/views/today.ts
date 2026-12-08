@@ -2,6 +2,8 @@
 import { dateKey, weekDates } from '../../core/dates.ts';
 import { dayTasks, summary, type DayFilter } from '../../core/day.ts';
 import { isReviewDue, weekPriorities } from '../../core/review.ts';
+import { dailyCompletions, streak } from '../../core/stats.ts';
+import { sparkBars } from '../components/charts.ts';
 import { html, plural, type Raw } from '../dom.ts';
 import { icon } from '../icons.ts';
 import { store } from '../store.ts';
@@ -75,15 +77,56 @@ export function todayView(): Raw {
     ['done', 'Concluídas', stats.done],
   ];
 
-  return html` <header class="page-heading today-heading">
-      <div>
+  const series = streak(data, today);
+  const recent = dailyCompletions(data, 7, today);
+  const weekTotal = recent.reduce((sum, d) => sum + d.count, 0);
+
+  return html`<header class="today-hero">
+      <div class="hero-main">
         <p class="eyebrow">${longToday()}</p>
         <h1>${greeting()}${name ? ', ' + name : ''}.</h1>
         <p class="lead">${headline(stats)}</p>
+        <div class="heading-actions">
+          <button type="button" class="button primary" data-action="new-task">${icon('plus')}Nova tarefa</button>
+          <button type="button" class="button ghost" data-action="day-assistant">
+            ${icon('sparkle')}Organizar meu dia
+          </button>
+        </div>
       </div>
-      <div class="heading-actions">
-        <button type="button" class="button secondary" data-action="day-assistant">
-          ${icon('sparkle')}Organizar meu dia
+      <div class="hero-stats">
+        <section class="hero-stat">
+          <div class="progress-ring">
+            ${ring(stats.percent)}<span><strong>${stats.percent}</strong>%</span>
+          </div>
+          <div>
+            <strong>Hoje</strong>
+            <span>${stats.total ? `${stats.done} de ${stats.total} concluídas` : 'Nada concluído ainda'}</span>
+          </div>
+          <div
+            role="progressbar"
+            class="sr-only"
+            aria-label="Progresso de hoje"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="${stats.percent}"
+          ></div>
+        </section>
+        <section class="hero-stat streak ${series.current ? 'active' : ''}">
+          <span class="streak-icon">${icon('flame')}</span>
+          <div>
+            <strong>${series.current} ${series.current === 1 ? 'dia' : 'dias'}</strong>
+            <span>${series.current ? 'seguidos concluindo tarefas' : 'Conclua uma tarefa para começar'}</span>
+          </div>
+        </section>
+        <button
+          type="button"
+          class="hero-stat spark-card"
+          data-action="nav"
+          data-view="dashboard"
+          aria-label="Abrir painel: ${weekTotal} concluídas em 7 dias"
+        >
+          ${sparkBars(recent, today)}
+          <div><strong>${weekTotal}</strong><span>em 7 dias · ver painel</span></div>
         </button>
       </div>
     </header>
@@ -137,25 +180,6 @@ export function todayView(): Raw {
         </section>
       </div>
       <aside class="column-side" aria-label="Apoio do dia">
-        <section class="panel progress-panel">
-          <div class="progress-ring">
-            ${ring(stats.percent)}<span><strong>${stats.percent}</strong>%</span>
-          </div>
-          <div>
-            <h2>Seu progresso</h2>
-            <p class="small muted">
-              ${stats.total ? `${stats.done} de ${stats.total} tarefas de hoje concluídas.` : 'Seu progresso aparece conforme você conclui tarefas.'}
-            </p>
-          </div>
-          <div
-            role="progressbar"
-            class="sr-only"
-            aria-label="Progresso de hoje"
-            aria-valuemin="0"
-            aria-valuemax="100"
-            aria-valuenow="${stats.percent}"
-          ></div>
-        </section>
         <section class="panel note-panel">
           <label for="daily-note"
             ><h2>Intenção do dia</h2>

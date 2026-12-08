@@ -120,6 +120,10 @@ function onClick(event: MouseEvent) {
       }
       break;
     }
+    case 'stats-range':
+      ui.statsRange = Number(button.dataset.range) as typeof ui.statsRange;
+      render();
+      break;
     case 'set-mode':
       ui.mode = button.dataset.mode as Mode;
       saveViewPreference();

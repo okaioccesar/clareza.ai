@@ -11,7 +11,7 @@ test('captura cria tarefa para hoje, atualiza o resumo e pode ser desfeita', asy
   app.add('Revisar proposta');
   assert.equal(app.data().tasks.length, 2);
   assert.equal(app.data().tasks[1].date, today);
-  assert.match(app.text('.today-heading .lead'), /1 tarefa em aberto/);
+  assert.match(app.text('.today-hero .lead'), /1 tarefa em aberto/);
   assert.equal(app.w.document.activeElement.id, 'quick-task-title');
   app.$('#toast button').click();
   assert.deepEqual(
@@ -93,13 +93,7 @@ test('títulos com HTML são exibidos como texto', async (t) => {
   assert.match(app.text('.day-results'), /<img src=x/);
 });
 
-test('barra lateral recolhível salva a preferência e o menu móvel isola o fundo', async (t) => {
-  const desktop = await open(t);
-  desktop.$('#sidebar-collapse').click();
-  assert.equal(desktop.w.document.body.dataset.sidebar, 'compact');
-  assert.equal(desktop.w.localStorage.getItem('clareza.sidebar'), 'compact');
-  assert.equal(desktop.$('#sidebar-collapse').getAttribute('aria-expanded'), 'false');
-
+test('menu móvel isola o conteúdo de fundo e devolve o foco', async (t) => {
   const mobile = await open(t, {}, { mobile: true });
   assert.equal(mobile.$('#sidebar').hasAttribute('inert'), true);
   mobile.$('#mobile-menu').click();
@@ -450,4 +444,99 @@ test('o espaço local antigo (v1) é migrado ao abrir em modo local', async (t) 
   app.$('#local-mode-start').click();
   assert.equal(app.data().tasks[0].title, 'Muito antiga');
   assert.equal(app.data().tasks[0].status, 'done');
+});
+
+test('repetição personalizada: a cada 2 semanas, seg e qua', async (t) => {
+  const app = await open(t);
+  app.$('#quick-create').click();
+  const form = app.$('#entity-form');
+  form.elements.title.value = 'Inglês';
+  app.change(form.elements.date, '2026-12-07');
+  app.change(form.elements.repeat, 'custom');
+  assert.equal(app.$('#repeat-custom').hidden, false);
+  form.elements.repeatEvery.value = '2';
+  app.change(form.elements.repeatUnit, 'weekly');
+  for (const box of app.$$('[name="repeatDays"]')) box.checked = ['1', '3'].includes(box.value);
+  app.change(app.$('[name="repeatDays"]'));
+  assert.match(app.text('#repeat-hint'), /A cada 2 semanas: seg, qua/);
+  app.submit('#entity-form');
+  const task = app.data().tasks[0];
+  assert.equal(task.repeat, 'weekly');
+  assert.equal(task.repeatEvery, 2);
+  assert.deepEqual(task.repeatDays, [1, 3]);
+});
+
+test('dias úteis aparecem como atalho ao reabrir a tarefa', async (t) => {
+  const app = await open(t, {
+    tasks: [{ id: 'd', title: 'Stand-up', date: today, repeat: 'weekly', repeatDays: [1, 2, 3, 4, 5] }],
+  });
+  await app.go('#all');
+  app.$('[data-action="edit-task"][data-id="d"]').click();
+  assert.equal(app.$('#entity-form').elements.repeat.value, 'weekdays');
+  assert.equal(app.$('#repeat-custom').hidden, true);
+});
+
+test('duplicar cria uma cópia aberta, sem vínculo com a original, e pode ser desfeito', async (t) => {
+  const app = await open(t, {
+    tasks: [
+      {
+        id: 'o',
+        title: 'Relatório',
+        date: today,
+        done: true,
+        completedAt: new Date().toISOString(),
+        subtasks: [{ id: 's', title: 'Passo', done: true }],
+      },
+    ],
+  });
+  await app.go('#all');
+  app.change('[data-change="filter-status"]', 'all');
+  app.$('[data-action="edit-task"][data-id="o"]').click();
+  app.$('#entity-duplicate').click();
+  const tasks = app.data().tasks;
+  assert.equal(tasks.length, 2);
+  assert.equal(tasks[1].title, 'Relatório (cópia)');
+  assert.equal(tasks[1].done, false);
+  assert.equal(tasks[1].subtasks[0].done, false);
+  assert.equal(app.$('#entity-dialog').open, true, 'a cópia abre para edição');
+  app.$('#entity-dialog').close();
+  app.$('#toast button').click();
+  assert.equal(app.data().tasks.length, 1);
+});
+
+test('painel mostra indicadores, gráficos e troca o período', async (t) => {
+  const done = (daysAgo, hour) => {
+    const d = new Date();
+    d.setDate(d.getDate() - daysAgo);
+    d.setHours(hour, 0, 0, 0);
+    return d.toISOString();
+  };
+  const app = await open(t, {
+    areas: [{ id: 'a', title: '<b>Saúde</b>', color: 'green' }],
+    tasks: [
+      { id: '1', title: 'A', done: true, completedAt: done(0, 9), areaId: 'a' },
+      { id: '2', title: 'B', done: true, completedAt: done(1, 9) },
+      { id: '3', title: 'C', done: true, completedAt: done(2, 15) },
+    ],
+  });
+  await app.go('#dashboard');
+  assert.match(app.text('.kpis'), /Concluídas em 7 dias\s*3/);
+  assert.match(app.text('.kpis'), /3 dias/);
+  assert.equal(app.$$('.bar-chart .bar').length, 14);
+  app.$('[data-action="stats-range"][data-range="30"]').click();
+  assert.equal(app.$$('.bar-chart .bar').length, 30);
+  assert.equal(app.$('.legend-list b'), null, 'nomes de áreas são escapados');
+  assert.match(app.text('.legend-list'), /<b>Saúde<\/b>/);
+  assert.match(app.text('.insight'), /manhã/);
+});
+
+test('Hoje mostra a sequência de dias e o resumo da semana', async (t) => {
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const app = await open(t, { tasks: [{ id: 'y', title: 'Ontem', done: true, completedAt: yesterday.toISOString() }] });
+  assert.match(app.text('.streak'), /1 dia/);
+  assert.match(app.text('.spark-card'), /1\s*em 7 dias/);
+  app.$('.spark-card').click();
+  await tick();
+  assert.equal(app.w.location.hash, '#dashboard');
 });

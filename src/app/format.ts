@@ -8,6 +8,7 @@ export const REPEAT_LABEL: Record<Repeat, string> = {
   daily: 'Todos os dias',
   weekly: 'Toda semana',
   monthly: 'Todo mês',
+  yearly: 'Todo ano',
 };
 export const COLOR_LABEL = {
   blue: 'Azul',

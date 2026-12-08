@@ -6,23 +6,38 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"
     />
-    <meta name="theme-color" content="#f7f6f3" />
+    <meta name="theme-color" content="#f3f3ef" />
     <meta name="description" content="%BRAND% — %TAGLINE%" />
     <title>%BRAND%</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta property="og:title" content="%BRAND%" />
+    <meta property="og:description" content="%TAGLINE%" />
+    <meta property="og:image" content="/og.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..500&family=Inter:wght@400..650&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400..650&display=swap"
     />
     <script src="theme.js"></script>
     <link rel="stylesheet" href="app.css" />
   </head>
   <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <!-- Step Up mark: three rising steps; the highest one carries the brand color. -->
+      <symbol id="brand-mark" viewBox="0 0 32 32">
+        <rect x="3" y="19" width="7.5" height="10" rx="2.5" fill="currentColor" />
+        <rect x="12.25" y="12" width="7.5" height="17" rx="2.5" fill="currentColor" />
+        <rect x="21.5" y="4" width="7.5" height="25" rx="2.5" class="brand-mark-top" />
+      </symbol>
+    </svg>
     <!-- Shown until the session is restored. -->
     <section id="session-loading" class="session-loading" role="status" aria-live="polite">
-      <span class="brand-mark" aria-hidden="true"></span>
+      <svg class="brand-mark" aria-hidden="true"><use href="#brand-mark" /></svg>
       <p>Preparando seu espaço…</p>
       <noscript>Ative o JavaScript para acessar sua conta.</noscript>
     </section>
@@ -32,7 +47,8 @@
       <div class="landing-story">
         <div class="landing-top">
           <a class="brand" href="/" aria-label="%BRAND%, início"
-            ><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">%BRAND%</span></a
+            ><svg class="brand-mark" aria-hidden="true"><use href="#brand-mark" /></svg
+            ><span class="brand-name">%BRAND%</span></a
           >
           <div class="theme-switch" role="group" aria-label="Aparência">
             <button
@@ -56,24 +72,29 @@
           </div>
         </div>
         <div class="landing-copy">
-          <p class="eyebrow">Menos ruído. Mais direção.</p>
-          <h1>Um lugar para <em>clarear</em> suas ideias.</h1>
+          <p class="eyebrow">Tarefas · Hábitos · Progresso</p>
+          <h1>Suba um degrau <em>por dia.</em></h1>
           <p class="lead">
-            Tarefas, projetos e anotações em um só espaço, com lembretes na hora certa e uma revisão semanal para não
-            perder o rumo.
+            Organize o que importa, repita o que constrói você e veja seu progresso crescer em gráficos, semana após
+            semana.
           </p>
           <ul class="landing-points">
             <li>
-              <span data-icon="sun"></span
-              ><span><strong>Seu dia em uma tela.</strong> O que importa hoje, sem distrações.</span>
+              <span data-icon="repeat"></span
+              ><span
+                ><strong>Rotinas que se repetem.</strong> Todo dia, dias úteis, a cada duas semanas — do seu
+                jeito.</span
+              >
+            </li>
+            <li>
+              <span data-icon="chart"></span
+              ><span><strong>Progresso visível.</strong> Sequência de dias, constância e onde vai seu esforço.</span>
             </li>
             <li>
               <span data-icon="bell"></span
-              ><span><strong>Lembretes no horário.</strong> Avisos para as tarefas com hora marcada.</span>
-            </li>
-            <li>
-              <span data-icon="sparkle"></span
-              ><span><strong>Revisão da semana.</strong> Feche a semana e escolha três prioridades.</span>
+              ><span
+                ><strong>Lembretes e revisão semanal.</strong> Avisos na hora certa e três prioridades por semana.</span
+              >
             </li>
           </ul>
         </div>
@@ -91,18 +112,9 @@
       <aside id="sidebar" class="sidebar" aria-label="Barra lateral">
         <div class="sidebar-top">
           <a class="brand" href="#today" aria-label="%BRAND%, início"
-            ><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">%BRAND%</span></a
+            ><svg class="brand-mark" aria-hidden="true"><use href="#brand-mark" /></svg
+            ><span class="brand-name">%BRAND%</span></a
           >
-          <button
-            id="sidebar-collapse"
-            class="icon-button"
-            type="button"
-            aria-label="Recolher barra lateral"
-            aria-expanded="true"
-            title="Recolher barra lateral"
-          >
-            <span data-icon="sidebar"></span>
-          </button>
         </div>
         <button id="command-open" class="search-trigger" type="button">
           <span data-icon="search"></span><span class="label">Buscar</span><kbd>Ctrl K</kbd>
@@ -223,6 +235,7 @@
           <div id="entity-fields" class="fields"></div>
           <div class="dialog-actions">
             <button type="button" id="entity-delete" class="text-button danger" hidden>Excluir</button>
+            <button type="button" id="entity-duplicate" class="text-button" hidden>Duplicar</button>
             <span class="spacer"></span>
             <button type="button" class="button secondary" data-close>Cancelar</button>
             <button type="submit" class="button primary">Salvar</button>

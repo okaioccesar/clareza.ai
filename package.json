@@ -1,6 +1,6 @@
 {
-  "name": "clareza-ai",
-  "version": "0.3.0",
+  "name": "step-up",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "Tarefas, projetos e ideias em um espaço pessoal.",

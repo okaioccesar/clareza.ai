@@ -1,14 +1,15 @@
 /** One dialog to create and edit tasks, projects, pages and areas. */
-import { COLORS, REPEATS, STATUSES } from '../../core/model.ts';
-import type { Area, Block, Page, Project, Status, Subtask, Task } from '../../core/model.ts';
-import { dateKey, isDateKey, isTime } from '../../core/dates.ts';
+import { COLORS, STATUSES } from '../../core/model.ts';
+import type { Area, Block, Page, Project, Repeat, Status, Subtask, Task } from '../../core/model.ts';
+import { dateKey, fromKey, isDateKey, isTime } from '../../core/dates.ts';
+import { describe, MAX_EVERY, nextDate, normalizeDays, normalizeEvery, WEEKDAYS_ONLY } from '../../core/recurrence.ts';
 import { blankTask, changeStatus, newId } from '../../core/workspace.ts';
 import { $, html, maybe, type Raw } from '../dom.ts';
 import { hydrateIcons, icon } from '../icons.ts';
 import { find, store } from '../store.ts';
 import { ui } from '../ui.ts';
 import { toast } from '../toast.ts';
-import { COLOR_LABEL, REPEAT_LABEL, STATUS_LABEL } from '../format.ts';
+import { COLOR_LABEL, STATUS_LABEL, dateLabel } from '../format.ts';
 import { commit, navigate } from '../render.ts';
 
 export type Kind = 'task' | 'project' | 'page' | 'area';
@@ -58,6 +59,124 @@ function areaOptions(selected: string, inherited: boolean): Raw {
 
 const contextArea = () => (ui.route.view === 'area' ? ui.route.id : '');
 const contextProject = () => (ui.route.view === 'project' ? ui.route.id : '');
+
+// ——— Repetition ———
+// The select offers common presets; "Personalizar" exposes interval, unit and weekdays.
+type Preset = 'none' | 'daily' | 'weekdays' | 'weekly' | 'monthly' | 'yearly' | 'custom';
+const PRESETS: [Preset, string][] = [
+  ['none', 'Não repetir'],
+  ['daily', 'Todo dia'],
+  ['weekdays', 'Dias úteis (seg a sex)'],
+  ['weekly', 'Toda semana'],
+  ['monthly', 'Todo mês'],
+  ['yearly', 'Todo ano'],
+  ['custom', 'Personalizar…'],
+];
+const UNITS: [Exclude<Repeat, 'none'>, string][] = [
+  ['daily', 'dias'],
+  ['weekly', 'semanas'],
+  ['monthly', 'meses'],
+  ['yearly', 'anos'],
+];
+const WEEKDAY_LETTERS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+const WEEKDAY_NAMES = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+
+function presetOf(task: Task | undefined): Preset {
+  if (!task || task.repeat === 'none') return 'none';
+  const days = task.repeatDays.join();
+  if (task.repeatEvery !== 1) return 'custom';
+  if (task.repeat === 'weekly') {
+    if (days === WEEKDAYS_ONLY.join()) return 'weekdays';
+    return !days || days === String(fromKey(task.date).getDay()) ? 'weekly' : 'custom';
+  }
+  return task.repeat;
+}
+
+function repeatFields(task: Task | undefined, date: string): Raw {
+  const preset = presetOf(task);
+  const unit = task && task.repeat !== 'none' ? task.repeat : 'weekly';
+  const days = task?.repeatDays.length ? task.repeatDays : date ? [fromKey(date).getDay()] : [];
+  return html`<div class="field">
+      <span>Repetir</span>
+      <select class="select" name="repeat" aria-label="Repetir">
+        ${PRESETS.map(([key, label]) => html`<option value="${key}" ${key === preset ? 'selected' : ''}>${label}</option>`)}
+      </select>
+    </div>
+    <div class="repeat-custom" id="repeat-custom" ${preset === 'custom' ? '' : 'hidden'}>
+      <div class="repeat-every">
+        <span>A cada</span>
+        <input
+          class="input compact"
+          name="repeatEvery"
+          type="number"
+          min="1"
+          max="${MAX_EVERY}"
+          value="${task?.repeatEvery ?? 1}"
+          aria-label="Intervalo"
+        />
+        <select class="select compact" name="repeatUnit" aria-label="Unidade">
+          ${UNITS.map(([key, label]) => html`<option value="${key}" ${key === unit ? 'selected' : ''}>${label}</option>`)}
+        </select>
+      </div>
+      <div
+        class="weekday-picker"
+        id="repeat-days"
+        role="group"
+        aria-label="Dias da semana"
+        ${unit === 'weekly' ? '' : 'hidden'}
+      >
+        ${WEEKDAY_LETTERS.map(
+          (letter, day) =>
+            html`<label title="${WEEKDAY_NAMES[day]}"
+              ><input type="checkbox" name="repeatDays" value="${day}" ${days.includes(day) ? 'checked' : ''} /><span
+                aria-hidden="true"
+                >${letter}</span
+              ><span class="sr-only">${WEEKDAY_NAMES[day]}</span></label
+            >`,
+        )}
+      </div>
+    </div>
+    <p class="small muted repeat-hint" id="repeat-hint"></p>`;
+}
+
+/** Reads the repetition controls into task fields. */
+function readRepeat(form: HTMLFormElement, date: string): Pick<Task, 'repeat' | 'repeatEvery' | 'repeatDays'> {
+  const preset = (form.elements.namedItem('repeat') as HTMLSelectElement).value as Preset;
+  if (!date || preset === 'none') return { repeat: 'none', repeatEvery: 1, repeatDays: [] };
+  if (preset === 'weekdays') return { repeat: 'weekly', repeatEvery: 1, repeatDays: [...WEEKDAYS_ONLY] };
+  if (preset !== 'custom') return { repeat: preset, repeatEvery: 1, repeatDays: [] };
+  const repeat = (form.elements.namedItem('repeatUnit') as HTMLSelectElement).value as Exclude<Repeat, 'none'>;
+  const days = [...form.querySelectorAll<HTMLInputElement>('[name="repeatDays"]:checked')].map((box) =>
+    Number(box.value),
+  );
+  return {
+    repeat,
+    repeatEvery: normalizeEvery((form.elements.namedItem('repeatEvery') as HTMLInputElement).value),
+    repeatDays: repeat === 'weekly' ? normalizeDays(days) : [],
+  };
+}
+
+/** Shows or hides the custom controls and describes the rule in words. */
+function syncRepeat() {
+  const element = form();
+  const preset = (element.elements.namedItem('repeat') as HTMLSelectElement | null)?.value;
+  if (!preset) return;
+  const custom = maybe('#repeat-custom', element);
+  if (custom) custom.hidden = preset !== 'custom';
+  const unit = (element.elements.namedItem('repeatUnit') as HTMLSelectElement | null)?.value;
+  const days = maybe('#repeat-days', element);
+  if (days) days.hidden = unit !== 'weekly';
+  const date = (element.elements.namedItem('date') as HTMLInputElement).value;
+  const hint = maybe('#repeat-hint', element);
+  if (!hint) return;
+  if (preset === 'none') hint.textContent = '';
+  else if (!date) hint.textContent = 'Defina um prazo para repetir.';
+  else {
+    const rule = readRepeat(element, date);
+    const next = nextDate(date, { repeat: rule.repeat, every: rule.repeatEvery, days: rule.repeatDays }, date);
+    hint.textContent = `${describe({ repeat: rule.repeat, every: rule.repeatEvery, days: rule.repeatDays })}. Próxima: ${dateLabel(next).toLocaleLowerCase('pt-BR')}.`;
+  }
+}
 
 function taskFields(task: Task | undefined, d: Defaults): Raw {
   const date = task?.date ?? d.date ?? (ui.route.view === 'today' ? dateKey() : '');
@@ -121,17 +240,9 @@ function taskFields(task: Task | undefined, d: Defaults): Raw {
     <label class="check-label"
       ><input class="check small" name="pinned" type="checkbox" ${task?.pinned ? 'checked' : ''} />Fixar em Hoje</label
     >
-    <details class="details" ${subtasks.length || (task && task.repeat !== 'none') ? 'open' : ''}>
-      <summary>
-        Passos e repetição${subtasks.length ? html` <span class="count">${subtasks.length}</span>` : ''}
-      </summary>
-      <label class="field"
-        >Repetir<select class="select" name="repeat">
-          ${options(REPEATS, REPEAT_LABEL, task?.repeat ?? 'none')}</select
-        ><small class="muted"
-          >Ao concluir, a próxima ocorrência é criada com os passos desmarcados. Requer um prazo.</small
-        ></label
-      >
+    ${repeatFields(task, date)}
+    <details class="details" ${subtasks.length ? 'open' : ''}>
+      <summary>Passos${subtasks.length ? html` <span class="count">${subtasks.length}</span>` : ''}</summary>
       <div class="field">
         <span>Passos desta tarefa</span>
         <div id="subtask-editor" class="subtasks"></div>
@@ -233,6 +344,7 @@ export function openEntity(kind: Kind, entity?: Entity | null, defaults: Default
   $('#entity-kind').textContent = eyebrow;
   $('#entity-title').textContent = entity ? `Editar ${noun}` : `${article} ${noun}`;
   $('#entity-delete').hidden = !entity;
+  $('#entity-duplicate').hidden = !entity || kind !== 'task';
   subtasks = kind === 'task' ? structuredClone((entity as Task | undefined)?.subtasks ?? []) : [];
 
   const body =
@@ -247,6 +359,7 @@ export function openEntity(kind: Kind, entity?: Entity | null, defaults: Default
   container.innerHTML = body.html;
   hydrateIcons(container);
   renderSubtasks();
+  syncRepeat();
   const dialog = $<HTMLDialogElement>('#entity-dialog');
   if (!dialog.open) dialog.showModal();
   fields().title!.focus();
@@ -320,6 +433,7 @@ function submit() {
     if (date && !isDateKey(date)) return invalid(v.date!, 'Escolha uma data válida.');
     if (time && !isTime(time)) return invalid(v.time!, 'Escolha um horário válido.');
     if (v.repeat!.value !== 'none' && !date) return invalid(v.date!, 'Defina o prazo para repetir esta tarefa.');
+    const repetition = readRepeat(form(), date);
     addSubtask();
     let task = find.task(id);
     if (!task) {
@@ -327,7 +441,7 @@ function submit() {
       data.tasks.push(task);
       created = task;
     }
-    const scheduleChanged = task.date !== date || task.repeat !== v.repeat!.value;
+    const scheduleChanged = task.date !== date || task.repeat !== repetition.repeat;
     Object.assign(task, {
       title,
       notes: v.notes!.value.trim(),
@@ -337,7 +451,7 @@ function submit() {
       projectId: v.projectId!.value,
       areaId: v.areaId!.value,
       pinned: v.pinned!.checked,
-      repeat: date ? v.repeat!.value : 'none',
+      ...repetition,
       repeatDay: scheduleChanged || !task.repeatDay ? Number(date.slice(-2)) || 1 : task.repeatDay,
       subtasks: subtasks.map((s) => ({ ...s, title: s.title.trim() })).filter((s) => s.title),
     });
@@ -433,6 +547,32 @@ function remove() {
   });
 }
 
+/** Copies the task being edited (open, unchecked steps, no link to the original) and opens the copy. */
+function duplicate() {
+  const original = editing?.kind === 'task' ? find.task(editing.id) : undefined;
+  if (!original) return;
+  const copy: Task = {
+    ...structuredClone(original),
+    id: newId(),
+    title: original.title.slice(0, 192) + ' (cópia)',
+    status: 'todo',
+    done: false,
+    completedAt: null,
+    nextTaskId: '',
+    generatedFrom: '',
+    createdAt: new Date().toISOString(),
+    subtasks: original.subtasks.map((s) => ({ ...s, id: newId(), done: false })),
+  };
+  store.data.tasks.push(copy);
+  $<HTMLDialogElement>('#entity-dialog').close();
+  commit('Tarefa duplicada.', () => {
+    const index = store.data.tasks.findIndex((t) => t.id === copy.id);
+    if (index >= 0) store.data.tasks.splice(index, 1);
+    commit('Cópia removida.');
+  });
+  openEntity('task', copy);
+}
+
 export function setupEntityForm() {
   const element = form();
   element.addEventListener('submit', (event) => {
@@ -440,9 +580,11 @@ export function setupEntityForm() {
     submit();
   });
   $('#entity-delete').addEventListener('click', remove);
+  $('#entity-duplicate').addEventListener('click', duplicate);
   element.addEventListener('input', (event) => {
     const target = event.target as HTMLInputElement;
     target.setCustomValidity?.('');
+    if (['date', 'repeat', 'repeatEvery', 'repeatUnit', 'repeatDays'].includes(target.name)) syncRepeat();
     if (target.name === 'date' || target.name === 'repeat') {
       const v = fields();
       v.date?.setCustomValidity('');
@@ -457,6 +599,7 @@ export function setupEntityForm() {
   element.addEventListener('change', (event) => {
     const target = event.target as HTMLInputElement;
     if (target.name === 'date') target.dispatchEvent(new Event('input', { bubbles: true }));
+    if (['repeat', 'repeatUnit', 'repeatDays'].includes(target.name)) syncRepeat();
     if (target.dataset.subtaskDone) {
       const step = subtasks.find((s) => s.id === target.dataset.subtaskDone);
       if (step) step.done = target.checked;

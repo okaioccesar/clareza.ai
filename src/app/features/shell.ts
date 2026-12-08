@@ -1,8 +1,6 @@
-/** Sidebar (collapsible on desktop, drawer on mobile) and keyboard/pointer detection. */
-import { $, all, storage } from '../dom.ts';
+/** Navigation rail (desktop) / drawer (mobile) and keyboard/pointer detection. */
+import { $, all } from '../dom.ts';
 import { LOCKED_EVENT } from '../session.ts';
-
-const STORAGE_KEY = 'clareza.sidebar';
 
 export function setupShell() {
   const body = document.body;
@@ -10,11 +8,9 @@ export function setupShell() {
   const main = $('main');
   const menu = $('#mobile-menu');
   const backdrop = $('#sidebar-backdrop');
-  const collapse = $('#sidebar-collapse');
   const skip = $<HTMLAnchorElement>('.skip-link');
   const tabbar = document.getElementById('tabbar');
   const mobile = window.matchMedia('(max-width: 760px)');
-  let compact = storage.get(STORAGE_KEY) === 'compact';
 
   // Focus rings appear only for keyboard users.
   body.dataset.input = 'keyboard';
@@ -25,7 +21,6 @@ export function setupShell() {
 
   function sync() {
     const open = isOpen();
-    body.dataset.sidebar = compact ? 'compact' : 'expanded';
     body.classList.toggle('mobile-nav-open', open);
     sidebar.toggleAttribute('inert', mobile.matches && !open);
     main.toggleAttribute('inert', open);
@@ -33,10 +28,6 @@ export function setupShell() {
     if (tabbar) tabbar.toggleAttribute('inert', open);
     backdrop.hidden = !open;
     menu.setAttribute('aria-expanded', String(open));
-    collapse.setAttribute('aria-expanded', String(!compact));
-    const label = compact ? 'Expandir barra lateral' : 'Recolher barra lateral';
-    collapse.setAttribute('aria-label', label);
-    collapse.title = label;
   }
 
   function close({ restoreFocus = false } = {}) {
@@ -81,11 +72,6 @@ export function setupShell() {
   skip.addEventListener('click', (event) => {
     event.preventDefault();
     focusContent();
-  });
-  collapse.addEventListener('click', () => {
-    compact = !compact;
-    storage.set(STORAGE_KEY, compact ? 'compact' : 'expanded');
-    sync();
   });
   $('#areas-toggle').addEventListener('click', () => {
     const nav = $('#area-nav');
