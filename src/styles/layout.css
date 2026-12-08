@@ -42,13 +42,6 @@
   color: var(--text);
 }
 
-.brand-mark-top {
-  fill: var(--volt-strong);
-}
-
-:root[data-theme='dark'] .brand-mark-top {
-  fill: var(--volt);
-}
 
 .brand-name {
   font: 800 1.25rem/1 var(--font-display);
@@ -86,9 +79,6 @@
   color: var(--rail-active);
 }
 
-.sidebar .brand-mark-top {
-  fill: var(--volt);
-}
 
 .sidebar .brand-name,
 .sidebar .sidebar-section,
