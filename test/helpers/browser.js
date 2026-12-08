@@ -84,7 +84,9 @@ export async function boot(
               storageCalls.push(['upload', path]);
               return {};
             },
-            createSignedUrl: async (path) => ({ data: { signedUrl: 'https://example.supabase.co/photo.jpg?p=' + path } }),
+            createSignedUrl: async (path) => ({
+              data: { signedUrl: 'https://example.supabase.co/photo.jpg?p=' + path },
+            }),
             remove: async (paths) => {
               storageCalls.push(['remove', ...paths]);
               return {};

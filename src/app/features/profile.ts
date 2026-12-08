@@ -66,7 +66,8 @@ export function setupProfile() {
     img.referrerPolicy = 'no-referrer';
     img.onerror = () => {
       img.remove();
-      if (target === preview) status.textContent = 'Não foi possível abrir essa imagem. Escolha um arquivo ou outro link.';
+      if (target === preview)
+        status.textContent = 'Não foi possível abrir essa imagem. Escolha um arquivo ou outro link.';
     };
     img.src = url;
     target.append(img);

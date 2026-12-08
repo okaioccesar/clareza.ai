@@ -761,7 +761,9 @@ const accountApi = {
     if (!PHOTO_TYPES.includes(file.type) || file.size > PHOTO_MAX_BYTES)
       throw new Error('Escolha uma foto JPG, PNG ou WebP de até 2 MB.');
     const path = `${account!.id}/${newId()}`;
-    const result = await client!.storage.from(PHOTO_BUCKET).upload(path, file, { contentType: file.type, upsert: false });
+    const result = await client!.storage
+      .from(PHOTO_BUCKET)
+      .upload(path, file, { contentType: file.type, upsert: false });
     if (result.error) throw new Error('Não foi possível enviar a foto. Tente novamente.');
     return path;
   },
