@@ -540,3 +540,129 @@ test('Hoje mostra a sequência de dias e o resumo da semana', async (t) => {
   await tick();
   assert.equal(app.w.location.hash, '#dashboard');
 });
+
+test('primeiros passos: conta nova escolhe nome, áreas e rotinas, e tudo pode ser desfeito', async (t) => {
+  const app = await open(t);
+  await tick();
+  assert.equal(app.$('#onboarding-dialog').open, true, 'o guia abre para uma conta vazia');
+  app.$('#onboarding-name').value = 'Kaio';
+  const next = () => app.$('[data-onboarding="next"]').click();
+  next();
+  // Areas: keep Trabalho/Saúde/Estudos (default) and add Finanças.
+  const finance = app.$('[data-onboarding-area="Finanças"]');
+  finance.checked = true;
+  app.change(finance);
+  next();
+  // Routines: default water, train, plan + monthly finances; add a first task.
+  const money = app.$('[data-onboarding-routine="money"]');
+  money.checked = true;
+  app.change(money);
+  app.$('#onboarding-task').value = 'Responder e-mails';
+  next();
+  assert.ok(app.$('[data-install]'), 'último passo oferece instalar');
+  app.$('[data-onboarding="finish"]').click();
+  await tick();
+
+  const data = app.data();
+  assert.deepEqual(data.areas.map((a) => a.title).sort(), ['Estudos', 'Finanças', 'Saúde', 'Trabalho']);
+  const byTitle = Object.fromEntries(data.tasks.map((task) => [task.title, task]));
+  assert.equal(byTitle['Treinar'].repeat, 'weekly');
+  assert.deepEqual(byTitle['Treinar'].repeatDays, [1, 3, 5]);
+  assert.equal(byTitle['Treinar'].time, '07:00');
+  assert.ok([1, 3, 5].includes(new Date(byTitle['Treinar'].date + 'T12:00:00').getDay()), 'começa num dia da regra');
+  assert.equal(byTitle['Beber 2 litros de água'].date, today);
+  assert.equal(byTitle['Revisar as finanças'].repeat, 'monthly');
+  assert.equal(byTitle['Revisar as finanças'].areaId, data.areas.find((a) => a.title === 'Finanças').id);
+  assert.equal(byTitle['Responder e-mails'].date, today);
+  assert.match(app.text('.today-hero h1'), /Kaio/);
+
+  app.$('#toast button').click();
+  assert.equal(app.data().tasks.length, 0);
+  assert.equal(app.data().areas.length, 0);
+  await app.go('#week');
+  assert.equal(app.$('#onboarding-dialog').open, false, 'não aparece de novo depois de concluído');
+});
+
+test('primeiros passos: pular não mostra de novo e quem já tem dados não vê o guia', async (t) => {
+  const fresh = await open(t);
+  await tick();
+  fresh.$('[data-onboarding="skip"]').click();
+  assert.equal(fresh.$('#onboarding-dialog').open, false);
+  await fresh.go('#week');
+  await tick();
+  assert.equal(fresh.$('#onboarding-dialog').open, false);
+
+  const existing = await open(t, { tasks: [{ id: 'x', title: 'Já uso o app' }] });
+  await tick();
+  assert.equal(existing.$('#onboarding-dialog').open, false);
+});
+
+test('push: ao ativar lembretes, o aparelho é registrado e a agenda dos próximos dias é enviada', async (t) => {
+  const subscribed = [];
+  const app = await open(
+    t,
+    { tasks: [{ id: 'r', title: 'Reunião', date: addDays(today, 1), time: '10:00' }] },
+    {
+      push: {
+        configured: true,
+        publicKey: 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U',
+      },
+      beforeStart(w) {
+        w.Notification = class {
+          static permission = 'granted';
+          static async requestPermission() {
+            return 'granted';
+          }
+        };
+        const subscription = {
+          endpoint: 'https://push.example/device-1',
+          toJSON: () => ({ keys: { p256dh: 'device-key', auth: 'device-auth' } }),
+          unsubscribe: async () => true,
+        };
+        const registration = {
+          showNotification: async () => {},
+          pushManager: {
+            getSubscription: async () => (subscribed.length ? subscription : null),
+            subscribe: async (options) => {
+              subscribed.push(options);
+              return subscription;
+            },
+          },
+        };
+        Object.defineProperty(w.navigator, 'serviceWorker', {
+          value: { register: async () => registration, ready: Promise.resolve(registration), addEventListener() {} },
+        });
+      },
+    },
+  );
+  await tick();
+  app.$('#account-open').click();
+  app.$('#settings-open').click();
+  const toggle = app.$('#notify-enabled');
+  toggle.checked = true;
+  app.change(toggle);
+  await tick(30);
+
+  assert.equal(subscribed.length, 1);
+  assert.equal(subscribed[0].userVisibleOnly, true);
+  const save = app.rpcCalls.find(([name]) => name === 'save_push_subscription');
+  assert.deepEqual(JSON.parse(JSON.stringify(save[1])), {
+    p_endpoint: 'https://push.example/device-1',
+    p_p256dh: 'device-key',
+    p_auth: 'device-auth',
+  });
+  const upload = app.rpcCalls.find(([name]) => name === 'replace_push_reminders');
+  const tags = upload[1].items.map((item) => item.tag);
+  assert.ok(
+    tags.some((tag) => tag.startsWith('task:r:')),
+    'a tarefa de amanhã entra na agenda',
+  );
+  assert.match(app.text('#notification-status'), /app fechado/);
+
+  // Turning reminders off clears the schedule and the subscription.
+  toggle.checked = false;
+  app.change(toggle);
+  await tick(30);
+  assert.ok(app.rpcCalls.some(([name, args]) => name === 'replace_push_reminders' && args.items.length === 0));
+  assert.ok(app.rpcCalls.some(([name]) => name === 'delete_push_subscription'));
+});

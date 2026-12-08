@@ -1,6 +1,6 @@
 # Próximos passos
 
-Concluído: **revisão semanal**, **lembretes com horário**, **repetições personalizadas**, **painel com gráficos** e a identidade **Step Up**.
+Concluído: **primeiros passos**, **app instalável**, **lembretes com o app fechado**, **exclusão de conta e política de privacidade**, **revisão semanal**, **lembretes com horário**, **repetições personalizadas**, **painel com gráficos** e a identidade **Step Up**.
 
 ## Ideias para as próximas versões
 

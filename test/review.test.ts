@@ -115,3 +115,21 @@ test('lembretes vencidos há muito tempo não disparam em sequência', () => {
 test('configurações inválidas voltam ao padrão', () => {
   assert.deepEqual(normalizeSettings({ enabled: 'sim', lead: 7, summaryTime: '8h' }), defaultSettings());
 });
+
+test('agenda dos próximos dias inclui só lembretes futuros, de vários dias', async () => {
+  const { upcomingReminders } = await import('../src/core/reminders.ts');
+  const state = normalize({
+    tasks: [
+      { id: 'past', title: 'Já passou', date: '2026-10-20', time: '08:00' },
+      { id: 'later', title: 'Mais tarde', date: '2026-10-20', time: '18:00' },
+      { id: 'next', title: 'Amanhã', date: '2026-10-21', time: '09:00' },
+      { id: 'far', title: 'Longe', date: '2026-11-30', time: '09:00' },
+    ],
+  });
+  const settings = { ...defaultSettings(), enabled: true, lead: 0, summary: false };
+  const list = upcomingReminders(state, settings, new Date(2026, 9, 20, 12), 7);
+  assert.deepEqual(
+    list.map((r) => r.taskId),
+    ['later', 'next'],
+  );
+});

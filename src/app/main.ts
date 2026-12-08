@@ -14,6 +14,9 @@ import { setupProfile } from './features/profile.ts';
 import { setupSettings } from './features/settings.ts';
 import { setupNotifications } from './features/notifications.ts';
 import { setupAccount } from './features/account.ts';
+import { setupPWA } from './features/pwa.ts';
+import { setupOnboarding } from './features/onboarding.ts';
+import { setupPush } from './features/push.ts';
 
 function start() {
   loadGuest();
@@ -28,7 +31,10 @@ function start() {
   setupAssistant();
   setupProfile();
   setupSettings();
+  setupPWA();
+  setupOnboarding();
   setupNotifications();
+  setupPush();
   setupPickers();
   setupAccount();
 

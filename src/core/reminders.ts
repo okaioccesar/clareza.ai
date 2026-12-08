@@ -107,3 +107,20 @@ export function dueReminders(
     .flatMap((day) => remindersFor(workspace, settings, day))
     .filter((r) => r.at.getTime() > from && r.at.getTime() <= now.getTime());
 }
+
+/** Reminders still to come in the next `days` days, for scheduling on a server. */
+export function upcomingReminders(
+  workspace: Workspace,
+  settings: ReminderSettings,
+  now = new Date(),
+  days = 7,
+): Reminder[] {
+  const today = dateKey(now);
+  return Array.from({ length: days }, (_, i) => {
+    const day = new Date(now);
+    day.setDate(day.getDate() + i);
+    return remindersFor(workspace, settings, i ? dateKey(day) : today);
+  })
+    .flat()
+    .filter((reminder) => reminder.at.getTime() > now.getTime());
+}

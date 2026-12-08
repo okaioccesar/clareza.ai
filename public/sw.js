@@ -1,7 +1,102 @@
-/* Service worker: shows notifications and brings the app to the front when one is clicked.
-   It intentionally does not cache anything, so deployments are always up to date. */
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
+/*
+ * Step Up service worker.
+ *
+ * - Offline: the app shell is cached. Requests go to the network first and fall back to the
+ *   cache, so a deploy is picked up on the next visit and the app still opens offline.
+ *   API calls are never cached.
+ * - Notifications: shows push reminders and focuses the app when one is clicked.
+ *
+ * The build replaces the version below, so each deploy gets a fresh cache.
+ */
+const VERSION = '%VERSION%';
+const CACHE = `step-up-${VERSION}`;
+const SHELL = [
+  '/',
+  '/index.html',
+  '/app.js',
+  '/app.css',
+  '/theme.js',
+  '/cloud-client.js',
+  '/favicon.svg',
+  '/manifest.webmanifest',
+  '/icons/icon-192.png',
+  '/privacidade.html',
+];
+const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      .then((cache) => cache.addAll(SHELL))
+      .then(() => self.skipWaiting()),
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    (async () => {
+      for (const key of await caches.keys()) if (key !== CACHE) await caches.delete(key);
+      await self.clients.claim();
+    })(),
+  );
+});
+
+async function networkFirst(request, fallback) {
+  const cache = await caches.open(CACHE);
+  try {
+    const response = await fetch(request);
+    if (response.ok) cache.put(request, response.clone());
+    return response;
+  } catch (error) {
+    const cached = (await cache.match(request, { ignoreSearch: true })) || (fallback && (await cache.match(fallback)));
+    if (cached) return cached;
+    throw error;
+  }
+}
+
+/** Fonts rarely change: serve from cache and refresh in the background. */
+async function staleWhileRevalidate(request) {
+  const cache = await caches.open(CACHE);
+  const cached = await cache.match(request);
+  const network = fetch(request)
+    .then((response) => {
+      if (response.ok || response.type === 'opaque') cache.put(request, response.clone());
+      return response;
+    })
+    .catch(() => cached);
+  return cached || network;
+}
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (FONT_HOSTS.includes(url.hostname)) return event.respondWith(staleWhileRevalidate(request));
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
+  if (request.mode === 'navigate') return event.respondWith(networkFirst(request, '/index.html'));
+  event.respondWith(networkFirst(request));
+});
+
+// ——— Notifications ———
+
+self.addEventListener('push', (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { title: 'Step Up', body: event.data ? event.data.text() : '' };
+  }
+  event.waitUntil(
+    self.registration.showNotification(data.title || 'Step Up', {
+      body: data.body || '',
+      tag: data.tag,
+      icon: '/icons/icon-192.png',
+      badge: '/favicon.svg',
+      data: { taskId: data.taskId || '' },
+    }),
+  );
+});
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
