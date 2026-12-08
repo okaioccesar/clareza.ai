@@ -5,6 +5,8 @@
  * background). Settings are per device because notification permission is per device.
  * The schedule itself comes from core/reminders.ts, so native apps can reuse it later.
  */
+import { installState, serviceWorker } from './pwa.ts';
+import { pushActive, schedulePushSync } from './push.ts';
 import { dueReminders, normalizeSettings, type Reminder, type ReminderSettings } from '../../core/reminders.ts';
 import { $, maybe, storage } from '../dom.ts';
 import { find, store } from '../store.ts';
@@ -42,6 +44,7 @@ export function updateSettings(patch: Partial<ReminderSettings>) {
   settings = normalizeSettings({ ...settings, ...patch });
   storage.set(SETTINGS_KEY, JSON.stringify(settings));
   renderSettings();
+  schedulePushSync(0);
 }
 
 /** Tags already shown (shared between tabs through localStorage). */
@@ -95,7 +98,7 @@ export function check(now = new Date()) {
   }
 }
 
-async function enable(on: boolean) {
+export async function enable(on: boolean) {
   if (!on) return updateSettings({ enabled: false });
   if (!supported()) return statusText('Este navegador não oferece notificações.');
   // Asking again is harmless: when the person blocked notifications, the browser answers "denied" without a prompt.
@@ -132,19 +135,19 @@ export function renderSettings() {
       : permission() === 'denied'
         ? 'As notificações estão bloqueadas para este site. Libere-as nas configurações do navegador.'
         : enabled.checked
-          ? 'Ativas neste dispositivo enquanto o app estiver aberto em uma aba.'
+          ? pushActive()
+            ? 'Ativas, inclusive com o app fechado.'
+            : installState() === 'ios'
+              ? 'Ativas com o app aberto. No iPhone, instale o app (Adicionar à Tela de Início) para receber com ele fechado.'
+              : 'Ativas enquanto o app estiver aberto. Entre na sua conta para receber com ele fechado.'
           : 'Receba avisos das tarefas com horário e um resumo do dia.',
   );
 }
 
 export function setupNotifications() {
-  // The service worker is only used to display notifications and handle their clicks.
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker
-      .register('/sw.js')
-      .then(() => navigator.serviceWorker.ready)
-      .then((registration) => (worker = registration))
-      .catch(() => (worker = null));
+  // The service worker (registered by pwa.ts) shows notifications and handles their clicks.
+  serviceWorker().then((registration) => (worker = registration));
+  if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener?.('message', (event) => {
       if (event.data?.type === 'open-task') openTarget(event.data.taskId);
     });

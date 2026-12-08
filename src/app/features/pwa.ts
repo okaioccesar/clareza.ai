@@ -1,0 +1,90 @@
+/**
+ * Installable app (PWA): registers the service worker and offers "Instalar aplicativo".
+ *
+ * Chrome/Edge/Android fire `beforeinstallprompt`, which we keep and replay from our button.
+ * iPhone/iPad have no such event: installing is done from the Share menu, so we explain it.
+ */
+import { $, all, maybe } from '../dom.ts';
+import { toast } from '../toast.ts';
+
+interface InstallPromptEvent extends Event {
+  prompt(): Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+let deferred: InstallPromptEvent | null = null;
+let registration: Promise<ServiceWorkerRegistration | null> = Promise.resolve(null);
+
+export type InstallState = 'installed' | 'available' | 'ios' | 'unsupported';
+
+const isStandalone = () =>
+  window.matchMedia?.('(display-mode: standalone)').matches ||
+  (navigator as { standalone?: boolean }).standalone === true;
+const isIOS = () =>
+  /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+export function installState(): InstallState {
+  if (isStandalone()) return 'installed';
+  if (deferred) return 'available';
+  if (isIOS()) return 'ios';
+  return 'unsupported';
+}
+
+/** The active service worker registration, once ready (null where unsupported). */
+export function serviceWorker(): Promise<ServiceWorkerRegistration | null> {
+  return registration;
+}
+
+export async function install(): Promise<boolean> {
+  if (!deferred) return false;
+  const prompt = deferred;
+  deferred = null;
+  await prompt.prompt();
+  const { outcome } = await prompt.userChoice;
+  renderInstall();
+  if (outcome === 'accepted') toast('Step Up instalado. Abra pelo ícone na tela inicial.');
+  return outcome === 'accepted';
+}
+
+const MESSAGES: Record<InstallState, string> = {
+  installed: 'O app já está instalado neste dispositivo.',
+  available: 'Instale para abrir pelo ícone, em tela cheia, e usar sem internet.',
+  ios: 'No iPhone: toque em Compartilhar (□↑) e depois em “Adicionar à Tela de Início”.',
+  unsupported: 'No menu do navegador, procure “Instalar app” ou “Adicionar à tela inicial”.',
+};
+
+/** Updates every install area on the page ([data-install] containers). */
+export function renderInstall() {
+  const state = installState();
+  for (const area of all('[data-install]')) {
+    const text = maybe('[data-install-text]', area);
+    const button = maybe<HTMLButtonElement>('[data-install-button]', area);
+    if (text) text.textContent = MESSAGES[state];
+    if (button) button.hidden = state !== 'available';
+    area.dataset.state = state;
+  }
+}
+
+export function setupPWA() {
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    registration = navigator.serviceWorker
+      .register('/sw.js')
+      .then(() => navigator.serviceWorker.ready)
+      .catch(() => null);
+  }
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferred = event as InstallPromptEvent;
+    renderInstall();
+  });
+  window.addEventListener('appinstalled', () => {
+    deferred = null;
+    renderInstall();
+  });
+  document.addEventListener('click', (event) => {
+    if ((event.target as HTMLElement).closest('[data-install-button]')) install();
+  });
+  renderInstall();
+  // Settings may be opened later; keep its install area current.
+  maybe('#settings-dialog') && $('#settings-dialog').addEventListener('toggle', renderInstall);
+}

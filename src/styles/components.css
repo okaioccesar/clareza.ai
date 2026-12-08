@@ -1838,6 +1838,7 @@ button.tile:hover,
   position: fixed;
   bottom: 24px;
   left: 50%;
+  width: max-content;
   z-index: 200;
   display: flex;
   align-items: center;
@@ -2029,4 +2030,219 @@ button.tile:hover,
 
 .file-button:focus-within {
   box-shadow: var(--ring);
+}
+
+/* ——— Destructive action and legal links ——— */
+.button.danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+.button.danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 85%, black);
+}
+
+.account-legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 12px;
+  font-size: 0.84rem;
+}
+
+.account-legal a {
+  color: var(--muted);
+}
+
+/* ——— First steps (onboarding) ——— */
+.onboarding-dialog {
+  width: min(520px, calc(100vw - 32px));
+}
+
+.onboarding-dialog h2 {
+  margin: 6px 0 8px;
+  font-size: 1.6rem;
+  letter-spacing: -0.03em;
+}
+
+.onboarding-dialog .muted {
+  margin-bottom: 18px;
+}
+
+.onboarding-dots {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.onboarding-dots i {
+  width: 22px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--bg-sunken);
+  transition:
+    background var(--fast) var(--ease),
+    width var(--fast) var(--ease);
+}
+
+.onboarding-dots i.done {
+  background: var(--volt-strong);
+}
+
+.onboarding-dots i.current {
+  width: 36px;
+  background: var(--accent);
+}
+
+.onboarding-mark {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 4px 0 10px;
+  border-radius: 18px;
+  background: var(--ink);
+}
+
+.onboarding-mark .brand-mark {
+  width: 38px;
+  height: 38px;
+  color: #f1f2ec;
+}
+
+.onboarding-mark .brand-mark-top {
+  fill: var(--volt);
+}
+
+.choice-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choice input,
+.routine input.visually-hidden {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.choice span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.9rem;
+  font-weight: 550;
+  cursor: pointer;
+  transition:
+    background var(--fast) var(--ease),
+    border-color var(--fast) var(--ease);
+}
+
+.choice input:checked + span {
+  border-color: transparent;
+  background: var(--volt);
+  color: var(--ink);
+}
+
+.choice input:focus-visible + span {
+  box-shadow: var(--ring);
+}
+
+.routine-list {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.routine {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.routine:has(input:checked) {
+  border-color: color-mix(in srgb, var(--volt-strong) 50%, var(--border));
+  background: var(--accent-soft);
+}
+
+.routine > span {
+  display: grid;
+  gap: 2px;
+}
+
+.routine small {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.routine small .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.onboarding-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.onboarding-card > div {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+}
+
+.onboarding-card small {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.onboarding-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 12px;
+  background: var(--bg-sunken);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--volt);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.badge .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.onboarding-dialog .button .icon:last-child {
+  margin-left: 2px;
 }

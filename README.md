@@ -20,7 +20,11 @@ Produção: [clareza-lake.vercel.app](https://clareza-lake.vercel.app/) (branch 
 - **Meu espaço** — áreas da vida, projetos (com progresso) e páginas com blocos (texto, título, checklist, citação, divisor).
 - **Assistente** — com a IA online configurada, conversa e propõe mudanças; sem ela, entende comandos simples localmente ("Crie revisar proposta amanhã", "Organize meu dia"). Nada muda sem **Aplicar proposta**, e tudo pode ser desfeito.
 - **Busca** (`Ctrl K` ou `/`), atalho para nova tarefa (`Ctrl Enter`), temas claro/escuro/sistema e layout para celular.
-- **Conta** — login por e-mail ou Google (Supabase), cópia offline por conta, sincronização com detecção de conflitos e importação explícita dos dados locais.
+- **Primeiros passos** — contas novas escolhem nome, áreas da vida e rotinas sugeridas (já com repetição), ativam lembretes e instalam o app.
+- **App instalável** — manifesto e service worker: abre pelo ícone, em tela cheia, e funciona sem internet.
+- **Lembretes com o app fechado** — Web Push agendado pelo Supabase (pg_cron) e entregue por `/api/push`. Configuração em [docs/CONFIGURAR.md](docs/CONFIGURAR.md).
+- **Privacidade** — [política de privacidade](src/privacidade.html) (LGPD), exportação dos dados e exclusão da conta dentro do app.
+- **Conta** — login por e-mail ou Google (Supabase), foto de perfil privada, cópia offline por conta, sincronização com detecção de conflitos e importação explícita dos dados locais.
 
 ## Desenvolvimento
 
@@ -66,7 +70,7 @@ src/
     features/           formulário, busca, conta, assistente, notificações…
   styles/               tokens, base, layout, componentes, telas, entrada
 public/                 logo, favicon, ícones do app, manifesto, imagem social e service worker
-api/                    funções da Vercel: config, workspace, chat
+api/                    funções da Vercel: config, workspace, chat, account (exclusão), push
 server/                 código compartilhado pelas funções
 supabase/               migrações, políticas de acesso e teste de isolamento
 test/                   testes do núcleo, da interface (jsdom) e das APIs

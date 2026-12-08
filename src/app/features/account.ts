@@ -49,11 +49,13 @@ interface AuthClient {
     updateUser(input: unknown): Promise<AuthResult<{ user: User }>>;
     signOut(options: unknown): Promise<AuthResult<unknown> | { error?: unknown }>;
   };
+  rpc(name: string, args?: object): Promise<{ data: unknown; error?: unknown }>;
   storage: {
     from(bucket: string): {
       upload(path: string, file: Blob, options: unknown): Promise<{ error?: unknown }>;
       createSignedUrl(path: string, seconds: number): Promise<{ data?: { signedUrl: string } | null; error?: unknown }>;
       remove(paths: string[]): Promise<{ error?: unknown }>;
+      list(folder: string, options?: unknown): Promise<{ data?: { name: string }[] | null; error?: unknown }>;
     };
   };
 }
@@ -724,6 +726,14 @@ async function accountAction(action: string) {
     }
     return;
   }
+  if (action === 'delete') {
+    $('#delete-message').textContent = '';
+    $<HTMLInputElement>('#delete-confirm').value = '';
+    $<HTMLButtonElement>('#delete-submit').disabled = true;
+    $<HTMLDialogElement>('#delete-dialog').showModal();
+    $('#delete-confirm').focus();
+    return;
+  }
   if (action === 'logout') {
     if (!saveAccount()) return;
     busy = true;
@@ -742,6 +752,51 @@ async function accountAction(action: string) {
       busy = false;
       update();
     }
+  }
+}
+
+/**
+ * Permanently deletes the account: profile photos, the synced workspace (cascade) and the
+ * login itself. The browser's offline copy of this account is cleared as well; the guest
+ * (local mode) data of this browser is left untouched.
+ */
+async function deleteAccount() {
+  if (!account || !client) return;
+  const owner = account.id;
+  busy = true;
+  update();
+  message('Excluindo sua conta…');
+  try {
+    const active = await freshSession(owner);
+    // Photos live in Storage, outside the database cascade. Best effort: a missing bucket is fine.
+    try {
+      const listed = await client.storage.from(PHOTO_BUCKET).list(owner, { limit: 100 });
+      const paths = (listed.data ?? []).map((file) => `${owner}/${file.name}`);
+      if (paths.length) await client.storage.from(PHOTO_BUCKET).remove(paths);
+    } catch {
+      /* Continue: the account deletion matters more than leftover files. */
+    }
+    const response = await fetch('/api/account', {
+      method: 'DELETE',
+      headers: { Authorization: 'Bearer ' + active.access_token },
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || 'Não foi possível excluir a conta agora. Tente novamente.');
+
+    for (const key of Object.keys(localStorage)) if (key.startsWith(cacheKey(owner))) localStorage.removeItem(key);
+    lastCacheRaw = '';
+    $<HTMLDialogElement>('#delete-dialog').close();
+    await client.auth.signOut({ scope: 'local' }).catch(() => {});
+    session = null;
+    connecting = false;
+    restoreGuest();
+    message('Sua conta e os dados dela foram excluídos.');
+  } catch (error) {
+    $('#delete-message').textContent = (error as Error).message;
+    message('');
+  } finally {
+    busy = false;
+    update();
   }
 }
 
@@ -789,6 +844,16 @@ const accountApi = {
     return result.data.user;
   },
   accessToken: async (): Promise<string | null> => (account ? (await freshSession()).access_token : null),
+  /** Calls a database function as the signed-in person (row-level security applies). */
+  async rpc(name: string, args?: object): Promise<unknown> {
+    await freshSession();
+    const result = await client!.rpc(name, args);
+    if (result.error) throw new Error('Não foi possível falar com o servidor.');
+    return result.data;
+  },
+  get id(): string {
+    return account?.id ?? '';
+  },
   get signedIn() {
     return !!account;
   },
@@ -875,7 +940,20 @@ async function initialize() {
   }
 }
 
+function setupDeleteDialog() {
+  const input = $<HTMLInputElement>('#delete-confirm');
+  const submit = $<HTMLButtonElement>('#delete-submit');
+  input.addEventListener('input', () => {
+    submit.disabled = input.value.trim().toUpperCase() !== 'EXCLUIR';
+  });
+  $('#delete-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!submit.disabled && !busy) deleteAccount();
+  });
+}
+
 export function setupAccount() {
+  setupDeleteDialog();
   guestError = store.loadError;
   dialog().before(dialogHome);
   window.ClarezaAccount = accountApi;

@@ -117,3 +117,31 @@ test('sem configuração, API mantém um erro explícito e não inicia conexão'
   assert.equal(result.status, 503);
   assert.equal(stub.calls.length, 0);
 });
+
+test('exclusão de conta valida o token e só chama a função que apaga a própria conta', async () => {
+  const { makeHandler: accountHandler } = await import('../api/account.ts');
+  const stub = factory({ rpcData: null });
+  const handler = accountHandler({ env, clientFactory: stub.clientFactory });
+  assert.equal((await request(handler, { method: 'GET' })).status, 405);
+  assert.equal((await request(handler, { method: 'DELETE', headers: { host: 'clareza.example' } })).status, 401);
+  assert.equal(
+    (
+      await request(handler, {
+        method: 'DELETE',
+        headers: { host: 'clareza.example', origin: 'https://evil.example', authorization: 'Bearer x' },
+      })
+    ).status,
+    403,
+  );
+  const result = await request(handler, { method: 'DELETE' });
+  assert.equal(result.status, 200);
+  assert.deepEqual(result.body, { deleted: true });
+  assert.equal(stub.calls.at(-1).name, 'delete_own_account');
+  assert.equal(stub.calls.at(-1).args, undefined, 'nenhum identificador vem do cliente');
+  const expired = factory({ authError: true });
+  assert.equal(
+    (await request(accountHandler({ env, clientFactory: expired.clientFactory }), { method: 'DELETE' })).status,
+    401,
+  );
+  assert.equal(expired.calls.length, 1, 'sessão inválida não chega ao banco');
+});

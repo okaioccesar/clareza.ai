@@ -371,3 +371,27 @@ test('perfil envia foto privada, mostra a prévia, troca e remove a foto anterio
   await tick();
   assert.equal(app.$('#profile-open img'), null);
 });
+
+test('excluir conta exige digitar EXCLUIR, apaga fotos, dados da conta e volta para a entrada', async (t) => {
+  const app = await boot(t, { signedIn: true, guest: guestWith('local', 'Fica neste navegador') });
+  app.storedPhotos.push('foto-1');
+  app.add('Tarefa da conta');
+  await app.sync();
+  app.$('#account-open').click();
+  app.$('[data-account-action="delete"]').click();
+  assert.equal(app.$('#delete-dialog').open, true);
+  assert.equal(app.$('#delete-submit').disabled, true);
+  app.input('#delete-confirm', 'excluir');
+  assert.equal(app.$('#delete-submit').disabled, false, 'aceita minúsculas');
+  app.submit('#delete-form');
+  await tick();
+  await tick();
+  assert.equal(app.accountDeletes.length, 1);
+  assert.equal(app.accountDeletes[0].method, 'DELETE');
+  assert.equal(app.accountDeletes[0].headers.Authorization, 'Bearer test-session-token');
+  assert.deepEqual(app.storageCalls.at(-1), ['remove', SESSION.user.id + '/foto-1']);
+  assert.equal(app.w.localStorage.getItem(cacheKey), null, 'a cópia offline da conta é apagada');
+  assert.equal(JSON.parse(app.w.localStorage.getItem(GUEST_KEY)).tasks[0].title, 'Fica neste navegador');
+  assert.equal(app.$('#login-landing').hidden, false);
+  assert.match(app.text('#account-message'), /excluídos/);
+});

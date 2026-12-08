@@ -32,6 +32,7 @@ export async function boot(
     oauthError = null,
     sessionError = null,
     configured = true,
+    push = { configured: false },
     url = 'https://clareza.example/',
     beforeStart = () => {},
   } = {},
@@ -50,6 +51,9 @@ export async function boot(
   const writes = [];
   const oauthCalls = [];
   const storageCalls = [];
+  const storedPhotos = [];
+  const accountDeletes = [];
+  const rpcCalls = [];
   const holds = { GET: null, PUT: null };
   let clientOptions;
 
@@ -78,6 +82,10 @@ export async function boot(
     createClient(_url, _key, options) {
       clientOptions = options;
       return {
+        rpc: async (name, args) => {
+          rpcCalls.push([name, args]);
+          return { data: null, error: null };
+        },
         storage: {
           from: () => ({
             upload: async (path) => {
@@ -91,6 +99,7 @@ export async function boot(
               storageCalls.push(['remove', ...paths]);
               return {};
             },
+            list: async (folder) => ({ data: storedPhotos.map((name) => ({ name })), folder }),
           }),
         },
         auth: {
@@ -142,6 +151,11 @@ export async function boot(
     if (input === 'https://example.supabase.co/auth/v1/settings')
       return response(200, { external: { google: googleEnabled } });
     if (input === '/api/chat') return response(200, { configured: false });
+    if (input === '/api/push') return response(200, push);
+    if (input === '/api/account') {
+      accountDeletes.push(options);
+      return response(200, { deleted: true });
+    }
     assert.equal(input, '/api/workspace');
     assert.equal(options.headers.Authorization, 'Bearer test-session-token');
     if (options.method === 'PUT') {
@@ -175,6 +189,9 @@ export async function boot(
     writes,
     oauthCalls,
     storageCalls,
+    storedPhotos,
+    accountDeletes,
+    rpcCalls,
     get clientOptions() {
       return clientOptions;
     },

@@ -98,7 +98,10 @@
             </li>
           </ul>
         </div>
-        <p class="landing-foot">Seus dados ficam na sua conta e em uma cópia neste navegador.</p>
+        <p class="landing-foot">
+          Seus dados ficam na sua conta e em uma cópia neste navegador.
+          <a href="privacidade.html">Política de Privacidade</a>
+        </p>
       </div>
       <div class="landing-access">
         <div id="login-auth-slot"></div>
@@ -280,13 +283,22 @@
             </select></label
           >
         </section>
+        <section class="settings-section install-area" data-install>
+          <h3>Aplicativo</h3>
+          <div class="setting-row">
+            <span><strong>Instalar o Step Up</strong><small data-install-text></small></span>
+            <button type="button" class="button primary" data-install-button hidden>
+              <span data-icon="download"></span>Instalar
+            </button>
+          </div>
+        </section>
         <section class="settings-section" id="notification-settings" aria-labelledby="notification-heading">
           <h3 id="notification-heading">Notificações</h3>
           <p id="notification-status" class="small muted" role="status"></p>
           <label class="setting-row"
             ><span
               ><strong>Ativar lembretes neste dispositivo</strong
-              ><small>Funcionam enquanto o app estiver aberto em uma aba.</small></span
+              ><small>Avisos das tarefas com horário e um resumo do dia.</small></span
             ><input type="checkbox" class="switch" id="notify-enabled"
           /></label>
           <div id="notify-options" class="settings-options">
@@ -327,6 +339,10 @@
             ><input id="import-file" type="file" accept="application/json,.json" hidden />
           </div>
         </section>
+      </dialog>
+
+      <dialog id="onboarding-dialog" class="dialog onboarding-dialog" aria-labelledby="onboarding-title">
+        <div id="onboarding-body"></div>
       </dialog>
 
       <dialog id="profile-dialog" class="dialog" aria-labelledby="profile-title">
@@ -432,6 +448,10 @@
           ><button type="button" class="text-button" data-account-action="reconnect">Entrar novamente</button
           ><button type="button" class="text-button danger" data-account-action="logout">Sair</button>
         </div>
+        <div class="account-legal">
+          <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>
+          <button type="button" class="text-button danger" data-account-action="delete">Excluir minha conta</button>
+        </div>
       </section>
       <section id="account-auth">
         <div id="account-google-section">
@@ -500,6 +520,34 @@
           </button>
         </div>
       </section>
+    </dialog>
+
+    <dialog id="delete-dialog" class="dialog" aria-labelledby="delete-title">
+      <form id="delete-form" method="dialog">
+        <div class="dialog-top">
+          <span class="eyebrow">Excluir conta</span
+          ><button type="button" class="icon-button" data-close aria-label="Fechar"><span data-icon="x"></span></button>
+        </div>
+        <h2 id="delete-title">Excluir sua conta para sempre?</h2>
+        <p class="muted">
+          Isso apaga seu login, todas as tarefas, projetos, páginas, revisões e sua foto de perfil. Não dá para
+          desfazer.
+        </p>
+        <p class="small muted">
+          Quer guardar uma cópia antes?
+          <button type="button" class="text-button" data-account-action="export">Exportar meu espaço</button>
+        </p>
+        <label class="field"
+          >Para confirmar, digite <strong>EXCLUIR</strong
+          ><input id="delete-confirm" class="input" autocomplete="off" autocapitalize="characters" spellcheck="false"
+        /></label>
+        <p id="delete-message" class="form-message error" role="status"></p>
+        <div class="dialog-actions">
+          <span class="spacer"></span>
+          <button type="button" class="button secondary" data-close>Cancelar</button>
+          <button type="submit" class="button danger" id="delete-submit" disabled>Excluir definitivamente</button>
+        </div>
+      </form>
     </dialog>
 
     <dialog id="assistant-dialog" class="dialog assistant-dialog" aria-labelledby="assistant-title">
