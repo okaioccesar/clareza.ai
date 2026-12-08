@@ -8,7 +8,7 @@ export const brand = {
   slug: 'step-up',
   tagline: 'Um passo de cada vez, todos os dias.',
   /** Public support / privacy contact shown in the privacy policy. Empty until defined. */
-  contactEmail: '',
+  contactEmail: 'stepuporg.sac@gmail.com',
   /** Date the privacy policy was last updated (shown on the page). */
   privacyUpdated: '8 de dezembro de 2026',
 } as const;
