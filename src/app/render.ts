@@ -13,12 +13,14 @@ import { allTasksView, areaView, inboxView, projectView, spaceView } from './vie
 import { weekView } from './views/week.ts';
 import { pageView } from './views/page.ts';
 import { reviewView } from './views/review.ts';
+import { financeView } from './views/finance.ts';
 
 const NAVIGATION: [View, IconName, string][] = [
   ['today', 'sun', 'Hoje'],
   ['dashboard', 'chart', 'Painel'],
   ['all', 'list', 'Tarefas'],
   ['week', 'calendar', 'Semana'],
+  ['finance', 'wallet', 'Finanças'],
   ['review', 'sparkle', 'Revisão'],
   ['space', 'folder', 'Meu espaço'],
 ];
@@ -29,6 +31,7 @@ const VIEWS: Record<View, () => Raw> = {
   all: allTasksView,
   week: weekView,
   review: reviewView,
+  finance: financeView,
   space: spaceView,
   area: areaView,
   project: projectView,
@@ -99,7 +102,7 @@ export function renderNav() {
 
   const tabbar = maybe('#tabbar');
   if (tabbar)
-    tabbar.innerHTML = html`${NAVIGATION.filter(([view]) => view !== 'review').map(
+    tabbar.innerHTML = html`${NAVIGATION.filter(([view]) => view !== 'review' && view !== 'dashboard').map(
       ([view, symbol, label]) =>
         html`<button
           type="button"

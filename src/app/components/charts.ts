@@ -8,6 +8,14 @@ import { shortDate, weekday } from '../format.ts';
 
 const plural = (n: number) => `${n} ${n === 1 ? 'tarefa' : 'tarefas'}`;
 
+/** How chart values are written: tasks by default; finance passes money formatters. */
+export interface ChartFormat {
+  value: (n: number) => string;
+  axis: (n: number) => string;
+  average: (n: number) => string;
+}
+const TASKS: ChartFormat = { value: plural, axis: String, average: (n) => n.toFixed(1) };
+
 /** A "nice" axis maximum: 1, 2, 5, 10, 20, 50… */
 function niceMax(value: number): number {
   if (value <= 4) return Math.max(value, 1);
@@ -16,11 +24,17 @@ function niceMax(value: number): number {
 }
 
 /** Vertical bars over time, with gridlines, average line and today highlighted. */
-export function barChart(days: DayCount[], today: string, label: string, compact = false): Raw {
+export function barChart(
+  days: DayCount[],
+  today: string,
+  label: string,
+  compact = false,
+  format: ChartFormat = TASKS,
+): Raw {
   // A narrower canvas on phones keeps the axis text readable once the SVG is scaled down.
   const width = compact ? 360 : 960;
   const height = compact ? 220 : 260;
-  const pad = { top: 12, right: 8, bottom: 26, left: 28 };
+  const pad = { top: 12, right: 8, bottom: 26, left: format === TASKS ? 28 : 70 };
   const max = niceMax(Math.max(...days.map((d) => d.count)));
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
@@ -35,7 +49,7 @@ export function barChart(days: DayCount[], today: string, label: string, compact
   const bars = days.map((d, i) => {
     const x = pad.left + i * slot + (slot - barW) / 2;
     const h = Math.max(d.count ? 3 : 0, (d.count / max) * plotH);
-    const name = `${weekday(d.date)}, ${shortDate(d.date)}: ${plural(d.count)}`;
+    const name = `${weekday(d.date)}, ${shortDate(d.date)}: ${format.value(d.count)}`;
     return `<rect class="bar ${d.date === today ? 'today' : ''}" x="${x.toFixed(1)}" y="${(pad.top + plotH - h).toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(6, barW / 2).toFixed(1)}"><title>${name}</title></rect>`;
   });
   const labels = days
@@ -48,18 +62,18 @@ export function barChart(days: DayCount[], today: string, label: string, compact
   const grid = ticks
     .map(
       (t) =>
-        `<line class="grid" x1="${pad.left}" x2="${width - pad.right}" y1="${y(t)}" y2="${y(t)}"/><text class="axis" x="${pad.left - 8}" y="${y(t) + 4}" text-anchor="end">${t}</text>`,
+        `<line class="grid" x1="${pad.left}" x2="${width - pad.right}" y1="${y(t)}" y2="${y(t)}"/><text class="axis" x="${pad.left - 8}" y="${y(t) + 4}" text-anchor="end">${format.axis(t)}</text>`,
     )
     .join('');
   const avg = average
-    ? `<line class="average" x1="${pad.left}" x2="${width - pad.right}" y1="${y(average).toFixed(1)}" y2="${y(average).toFixed(1)}"><title>Média: ${average.toFixed(1)} por dia</title></line>`
+    ? `<line class="average" x1="${pad.left}" x2="${width - pad.right}" y1="${y(average).toFixed(1)}" y2="${y(average).toFixed(1)}"><title>Média: ${format.average(average)} por dia</title></line>`
     : '';
 
   return html`<svg
     class="chart bar-chart"
     viewBox="0 0 ${width} ${height}"
     role="img"
-    aria-label="${label}: ${plural(total)} em ${days.length} dias, média de ${average.toFixed(1)} por dia"
+    aria-label="${label}: ${format.value(total)} em ${days.length} dias, média de ${format.average(average)} por dia"
   >
     ${raw(grid + avg + bars.join('') + labels)}
   </svg>`;
@@ -104,7 +118,12 @@ export interface Slice {
 }
 
 /** Donut with the total in the middle. Colors are CSS color names or variables. */
-export function donutChart(slices: Slice[], centerLabel: string): Raw {
+export function donutChart(
+  slices: Slice[],
+  centerLabel: string,
+  format: ChartFormat = TASKS,
+  centerValue?: string,
+): Raw {
   const total = slices.reduce((sum, s) => sum + s.value, 0);
   const radius = 52;
   const circumference = 2 * Math.PI * radius;
@@ -115,16 +134,23 @@ export function donutChart(slices: Slice[], centerLabel: string): Raw {
       const length = (s.value / total) * circumference;
       // A small gap between slices keeps them distinguishable without relying on color alone.
       const gap = slices.length > 1 ? Math.min(3, length / 3) : 0;
-      const arc = `<circle cx="70" cy="70" r="${radius}" fill="none" stroke="${esc(s.color)}" stroke-width="18" stroke-dasharray="${(length - gap).toFixed(2)} ${(circumference - length + gap).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 70 70)"><title>${esc(s.label)}: ${plural(s.value)}</title></circle>`;
+      const arc = `<circle cx="70" cy="70" r="${radius}" fill="none" stroke="${esc(s.color)}" stroke-width="18" stroke-dasharray="${(length - gap).toFixed(2)} ${(circumference - length + gap).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 70 70)"><title>${esc(s.label)}: ${format.value(s.value)}</title></circle>`;
       offset += length;
       return arc;
     })
     .join('');
-  const summary = slices.map((s) => `${s.label} ${s.value}`).join(', ');
+  const summary = slices.map((s) => `${s.label} ${format.value(s.value)}`).join(', ');
   return html`<svg class="chart donut" viewBox="0 0 140 140" role="img" aria-label="${centerLabel}: ${summary}">
     <circle cx="70" cy="70" r="${radius}" fill="none" class="donut-track" stroke-width="18" />
     ${raw(arcs)}
-    <text x="70" y="68" text-anchor="middle" class="donut-total">${total}</text>
+    <text
+      x="70"
+      y="68"
+      text-anchor="middle"
+      class="donut-total ${String(centerValue ?? total).length > 4 ? 'long' : ''}"
+    >
+      ${centerValue ?? total}
+    </text>
     <text x="70" y="86" text-anchor="middle" class="axis">${centerLabel}</text>
   </svg>`;
 }

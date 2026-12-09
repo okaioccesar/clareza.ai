@@ -12,6 +12,7 @@ Produção: [clareza-lake.vercel.app](https://clareza-lake.vercel.app/) (branch 
 
 - **Hoje** — cartão de destaque com progresso do dia, sequência de dias seguidos e minigráfico da semana; resumo, captura rápida, filtros (todas, fixadas, atrasadas, concluídas), progresso, intenção do dia e rascunho.
 - **Painel** — concluídas por dia (7, 14, 30 ou 90 dias), comparação com a semana anterior, sequência atual e recorde, pontualidade, mapa de constância (16 semanas), distribuição por área, melhor período do dia e melhor dia da semana.
+- **Finanças** — contas (dinheiro, corrente, poupança), cartões de crédito (limite, uso, fatura com fechamento e vencimento, compras parceladas) e financiamentos (parcelas pagas, saldo devedor, próxima parcela). Gastos, receitas e transferências com categorias, resumo do mês, patrimônio, gastos por categoria e por dia, próximos vencimentos e lembrete mensal opcional nas tarefas. Tudo lançado à mão, sem conexão com banco; valores guardados em centavos (`src/core/finance.ts`).
 - **Repetição** — todo dia, dias úteis, toda semana, todo mês, todo ano ou personalizada (a cada N dias/semanas/meses/anos, escolhendo os dias da semana). Tarefas também podem ser **duplicadas**.
 - **Tarefas** — lista ou quadro (kanban), filtros por status e projeto, busca.
 - **Semana** — colunas por dia com arrastar e soltar; no celular vira uma agenda vertical.

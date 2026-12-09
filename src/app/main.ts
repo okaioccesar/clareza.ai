@@ -17,6 +17,7 @@ import { setupAccount } from './features/account.ts';
 import { setupPWA } from './features/pwa.ts';
 import { setupOnboarding } from './features/onboarding.ts';
 import { setupPush } from './features/push.ts';
+import { setupFinance } from './features/finance.ts';
 
 function start() {
   loadGuest();
@@ -37,6 +38,7 @@ function start() {
   setupPush();
   setupPickers();
   setupAccount();
+  setupFinance();
 
   window.addEventListener('hashchange', readRoute);
   window.addEventListener('beforeunload', () => {

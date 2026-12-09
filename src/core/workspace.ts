@@ -5,6 +5,7 @@
 import { BLOCK_TYPES, COLORS, REPEATS } from './model.ts';
 import type { Area, Block, Color, Page, Project, Review, Status, Subtask, Task, Workspace } from './model.ts';
 import { dateKey, isDateKey, isTime } from './dates.ts';
+import { emptyFinance, normalizeFinance } from './finance.ts';
 import { nextDate, normalizeDays, normalizeEvery, type RepeatRule } from './recurrence.ts';
 
 export { nextDate };
@@ -34,7 +35,17 @@ function lastById<T extends { id: string }>(items: T[]): T[] {
 }
 
 export function emptyWorkspace(): Workspace {
-  return { version: 3, areas: [], tasks: [], projects: [], pages: [], daily: {}, scratch: '', reviews: {} };
+  return {
+    version: 3,
+    areas: [],
+    tasks: [],
+    projects: [],
+    pages: [],
+    daily: {},
+    scratch: '',
+    reviews: {},
+    finance: emptyFinance(),
+  };
 }
 
 export function normalize(raw: unknown): Workspace {
@@ -95,7 +106,17 @@ export function normalize(raw: unknown): Workspace {
     for (const [key, value] of Object.entries(raw.reviews))
       if (isDateKey(key) && isObject(value)) reviews[key] = normalizeReview(value);
 
-  return { version: 3, areas, tasks, projects, pages, daily, scratch: text(raw.scratch, 20000), reviews };
+  return {
+    version: 3,
+    areas,
+    tasks,
+    projects,
+    pages,
+    daily,
+    scratch: text(raw.scratch, 20000),
+    reviews,
+    finance: normalizeFinance(raw.finance),
+  };
 }
 
 function normalizeBlock(b: Raw): Block {
@@ -172,6 +193,10 @@ export function merge(existing: Workspace, incoming: Workspace): Workspace {
     daily: { ...incoming.daily, ...existing.daily },
     reviews: { ...incoming.reviews, ...existing.reviews },
     scratch: existing.scratch || incoming.scratch,
+    finance: {
+      accounts: lastById([...incoming.finance.accounts, ...existing.finance.accounts]),
+      transactions: lastById([...incoming.finance.transactions, ...existing.finance.transactions]),
+    },
   });
 }
 

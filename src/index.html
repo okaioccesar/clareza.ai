@@ -247,6 +247,26 @@
         </form>
       </dialog>
 
+      <dialog id="money-dialog" class="dialog money-dialog" aria-labelledby="money-title">
+        <form id="money-form" novalidate>
+          <div class="dialog-top">
+            <span id="money-kind" class="eyebrow"></span
+            ><button type="button" class="icon-button" data-close aria-label="Fechar">
+              <span data-icon="x"></span>
+            </button>
+          </div>
+          <h2 id="money-title"></h2>
+          <div id="money-fields" class="fields"></div>
+          <p id="money-message" class="form-message error" role="alert"></p>
+          <div class="dialog-actions">
+            <button type="button" id="money-delete" class="text-button danger" hidden>Excluir</button>
+            <span class="spacer"></span>
+            <button type="button" class="button secondary" data-close>Cancelar</button>
+            <button type="submit" class="button primary">Salvar</button>
+          </div>
+        </form>
+      </dialog>
+
       <dialog id="command-dialog" class="dialog command-dialog" aria-label="Busca">
         <div class="command-input">
           <span data-icon="search"></span

@@ -1,0 +1,134 @@
+// Finance screen: accounts, card purchases in installments, payments and undo.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { dateKey } from '../src/core/dates.ts';
+import { open } from './helpers/browser.js';
+
+const today = dateKey();
+
+const checking = {
+  id: 'acc-bank',
+  name: 'Banco',
+  kind: 'checking',
+  color: 'blue',
+  openingBalance: 500000,
+};
+const card = {
+  id: 'acc-card',
+  name: 'Roxinho',
+  kind: 'credit',
+  color: 'purple',
+  limit: 300000,
+  closingDay: 5,
+  dueDay: 12,
+};
+
+function fill(app, values) {
+  for (const [name, value] of Object.entries(values)) {
+    const element = app.$('#money-form').elements.namedItem(name);
+    element.value = value;
+    element.dispatchEvent(new app.w.Event('input', { bubbles: true }));
+  }
+}
+
+test('lista vazia oferece começar e cria cartão com lembrete mensal nas tarefas', async (t) => {
+  const app = await open(t);
+  await app.go('#finance');
+  assert.match(app.text('.finance-start'), /Comece cadastrando/);
+  app.$('.finance-start [data-kind="credit"]').click();
+  assert.equal(app.$('#money-dialog').open, true);
+  assert.equal(app.$('[name="kind"]:checked').value, 'credit');
+  fill(app, { name: 'Nubank', limit: '2.500,00', closingDay: '5', dueDay: '12' });
+  app.submit('#money-form');
+
+  const { finance, tasks } = app.data();
+  assert.equal(finance.accounts.length, 1);
+  const [account] = finance.accounts;
+  assert.deepEqual([account.kind, account.limit, account.closingDay, account.dueDay], ['credit', 250000, 5, 12]);
+  assert.equal(tasks.length, 1);
+  assert.match(tasks[0].title, /Pagar fatura do Nubank/);
+  assert.equal(tasks[0].repeat, 'monthly');
+  assert.equal(tasks[0].date.slice(-2), '12');
+  assert.match(app.text('.accounts-grid'), /Nubank/);
+  assert.match(app.text('.accounts-grid'), /R\$\s2\.500,00/);
+});
+
+test('valor inválido mostra erro e não salva', async (t) => {
+  const app = await open(t, { finance: { accounts: [checking], transactions: [] } });
+  await app.go('#finance');
+  app.$('.page-heading [data-action="finance-new-tx"]').click();
+  fill(app, { amount: 'abc' });
+  app.submit('#money-form');
+  assert.equal(app.$('#money-dialog').open, true);
+  assert.match(app.text('#money-message'), /Valor/);
+  assert.equal(app.data().finance.transactions.length, 0);
+});
+
+test('compra parcelada no cartão gera parcelas, usa o limite e exclui o grupo com desfazer', async (t) => {
+  const app = await open(t, { finance: { accounts: [checking, card], transactions: [] } });
+  await app.go('#finance');
+  app.$('.page-heading [data-action="finance-new-tx"]').click();
+  app.change(app.$('[name="accountId"]'), card.id);
+  assert.ok(app.$('[name="installments"]'), 'parcelas aparecem para cartão');
+  fill(app, { amount: '1000', description: 'Geladeira' });
+  app.change(app.$('[name="installments"]'), '3');
+  assert.match(app.text('#money-hint'), /3x de R\$\s333,33/);
+  app.submit('#money-form');
+
+  let txs = app.data().finance.transactions;
+  assert.equal(txs.length, 3);
+  assert.deepEqual(
+    txs.map((t) => t.amount),
+    [33334, 33333, 33333],
+  );
+  assert.equal(new Set(txs.map((t) => t.group)).size, 1);
+  assert.match(app.text('.account-tile.purple'), /Usado R\$\s1\.000,00/);
+
+  app.$(`[data-action="finance-edit-tx"][data-id="${txs[0].id}"]`).click();
+  assert.match(app.text('#money-delete'), /3 parcelas/);
+  app.$('#money-delete').click();
+  assert.equal(app.data().finance.transactions.length, 0);
+  app.$('#toast button').click();
+  assert.equal(app.data().finance.transactions.length, 3);
+});
+
+test('pagar fatura abre transferência já preenchida e reduz o saldo da conta', async (t) => {
+  const purchase = {
+    id: 'tx-1',
+    kind: 'expense',
+    amount: 12000,
+    date: today,
+    description: 'Mercado',
+    category: 'food',
+    accountId: card.id,
+    createdAt: new Date().toISOString(),
+  };
+  const app = await open(t, { finance: { accounts: [checking, card], transactions: [purchase] } });
+  await app.go('#finance');
+  app.$(`[data-action="finance-pay-card"][data-id="${card.id}"]`).click();
+  assert.equal(app.$('[name="txKind"]:checked').value, 'transfer');
+  assert.equal(app.$('[name="amount"]').value, '120,00');
+  assert.equal(app.$('[name="toAccountId"]').value, card.id);
+  app.submit('#money-form');
+
+  const { transactions } = app.data().finance;
+  assert.equal(transactions.length, 2);
+  assert.match(app.text('.account-tile.blue'), /R\$\s4\.880,00/);
+  assert.match(app.text('.account-tile.purple'), /Disponível: R\$\s3\.000,00/);
+});
+
+test('receita entra no resumo do mês e o filtro por conta funciona', async (t) => {
+  const cash = { id: 'acc-cash', name: 'Carteira', kind: 'cash', color: 'green', openingBalance: 5000 };
+  const app = await open(t, { finance: { accounts: [checking, cash], transactions: [] } });
+  await app.go('#finance');
+  app.$('.page-heading [data-action="finance-new-tx"]').click();
+  app.$('[name="txKind"][value="income"]').checked = true;
+  app.change(app.$('[name="txKind"][value="income"]'));
+  fill(app, { amount: '3.200,50', description: 'Salário' });
+  app.submit('#money-form');
+  assert.match(app.text('.kpis'), /Entrou no mês\s*R\$\s3\.200,50/);
+
+  app.$('[data-action="finance-filter"][data-id="acc-cash"]').click();
+  assert.match(app.text('.finance-columns'), /Só Carteira/);
+  assert.doesNotMatch(app.text('.finance-columns'), /Salário/);
+});
