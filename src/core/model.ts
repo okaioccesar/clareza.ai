@@ -1,3 +1,5 @@
+import type { Finance } from './finance.ts';
+
 /** Shared data model. The workspace is stored as one JSON document (format version 3). */
 
 export const COLORS = ['blue', 'green', 'orange', 'rose', 'purple'] as const;
@@ -100,4 +102,5 @@ export interface Workspace {
   daily: Record<string, string>;
   scratch: string;
   reviews: Record<string, Review>;
+  finance: Finance;
 }

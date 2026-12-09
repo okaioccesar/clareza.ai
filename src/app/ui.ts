@@ -6,6 +6,7 @@ import { storage } from './dom.ts';
 export const VIEWS = [
   'today',
   'dashboard',
+  'finance',
   'all',
   'week',
   'review',
@@ -33,6 +34,9 @@ export const ui = {
   areaTab: 'tasks' as Tab,
   /** Days shown in the dashboard's main chart. */
   statsRange: 14 as 7 | 14 | 30 | 90,
+  /** Finance: months away from the current one, and an optional account filter. */
+  financeMonth: 0,
+  financeAccount: '',
 };
 
 /** Old routes (#projects, #pages) open the matching tab of "Meu espaço". */

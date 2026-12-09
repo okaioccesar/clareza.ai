@@ -50,6 +50,17 @@ const paths = {
   chart:
     '<path d="M4 20h16"/><rect x="5" y="11" width="3" height="6" rx="1"/><rect x="10.5" y="7" width="3" height="10" rx="1"/><rect x="16" y="4" width="3" height="13" rx="1"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  wallet:
+    '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><path d="M4 7.5V17a2.5 2.5 0 0 0 2.5 2.5H20V8H6.5A2.5 2.5 0 0 1 4 7.5Z"/><circle cx="16" cy="13.75" r="1" fill="currentColor"/>',
+  bank: '<path d="M3 10 12 4l9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',
+  card: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/>',
+  cash: '<rect x="2.5" y="6.5" width="19" height="11" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v5M18 9.5v5"/>',
+  piggy:
+    '<path d="M5 11a7 6 0 0 1 12-2.5h2.5V12l-1.5 1v3h-3v2h-3v-1.5H9V18H6v-2.6A6 6 0 0 1 5 11Z"/><circle cx="15" cy="10.5" r=".8" fill="currentColor"/><path d="M10 6.5h3"/>',
+  loan: '<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/><path d="M12 7.5v2.5"/>',
+  transfer: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
+  arrowUp: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  arrowDown: '<path d="M12 5v14M6 13l6 6 6-6"/>',
   text: '<path d="M5 6h14M5 12h14M5 18h9"/>',
 } as const;
 

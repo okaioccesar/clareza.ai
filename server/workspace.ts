@@ -1,4 +1,5 @@
 import { normalize } from '../src/core/workspace.ts';
+import { MAX_TRANSACTIONS } from '../src/core/finance.ts';
 import type { Workspace } from '../src/core/model.ts';
 
 export type { Workspace };
@@ -29,7 +30,15 @@ export function validateWrite(body: unknown): WorkspaceWrite {
     Array.isArray(data.daily)
   )
     throw new Error('O formato do espaço não é válido.');
-  if (data.tasks.length > 10000 || data.projects.length > 1000 || data.pages.length > 1000 || data.areas.length > 200)
+  const finance = (data.finance ?? {}) as { accounts?: unknown[]; transactions?: unknown[] };
+  if (
+    data.tasks.length > 10000 ||
+    data.projects.length > 1000 ||
+    data.pages.length > 1000 ||
+    data.areas.length > 200 ||
+    (finance.accounts?.length ?? 0) > 200 ||
+    (finance.transactions?.length ?? 0) > MAX_TRANSACTIONS
+  )
     throw new Error('O espaço excedeu o limite de registros desta versão. Exporte uma cópia.');
   if (Buffer.byteLength(JSON.stringify(data)) > 2 * 1024 * 1024)
     throw new Error('O espaço excedeu 2 MB. Exporte uma cópia antes de reduzir o conteúdo.');
