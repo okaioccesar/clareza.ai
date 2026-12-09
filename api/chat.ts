@@ -1,7 +1,8 @@
 /**
- * Assistant endpoint. The OpenAI key stays on the server; the endpoint only returns a
- * proposal, which the browser validates and the person applies.
+ * Assistant endpoint, powered by Claude. The Anthropic key stays on the server; the endpoint
+ * only returns a proposal, which the browser validates and the person applies.
  */
+import Anthropic, { type ClientOptions } from '@anthropic-ai/sdk';
 import { createClient } from '@supabase/supabase-js';
 import { json, sameOrigin, type Request, type Response } from '../server/http.ts';
 import { assistantPrompt, sanitizeContext, sanitizeHistory } from '../server/assistant.ts';
@@ -11,16 +12,60 @@ const MAX_MESSAGE = 4000;
 const RATE_LIMIT = 12; // messages per minute per account
 const WINDOW = 60_000;
 
-const PROVIDER_ERRORS: Record<number, string> = {
-  401: 'Não foi possível autorizar a conexão com a OpenAI. Verifique a configuração do servidor.',
-  403: 'Não foi possível autorizar a conexão com a OpenAI. Verifique a configuração do servidor.',
-  429: 'O limite de uso da IA foi atingido. Verifique o saldo e os limites da API ou tente mais tarde.',
+export const DEFAULT_MODEL = 'claude-opus-5-5';
+const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'] as const;
+const effortFrom = (value: unknown) =>
+  EFFORTS.find((effort) => effort === value) ?? ('low' as (typeof EFFORTS)[number]);
+
+const PROVIDER_ERRORS = {
+  auth: 'Não foi possível autorizar a conexão com a IA. Verifique a configuração do servidor.',
+  rate: 'O limite de uso da IA foi atingido. Verifique o saldo e os limites da API ou tente mais tarde.',
+};
+
+const text = { type: 'string' };
+const priority = { type: 'string', enum: ['normal', 'high'] };
+/** The reply format: a message plus proposed task changes (the browser validates them again). */
+const PROPOSAL_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['message', 'actions'],
+  properties: {
+    message: text,
+    actions: {
+      type: 'array',
+      items: {
+        anyOf: [
+          {
+            type: 'object',
+            additionalProperties: false,
+            required: ['type', 'title', 'date', 'priority', 'areaId'],
+            properties: { type: { type: 'string', enum: ['create'] }, title: text, date: text, priority, areaId: text },
+          },
+          {
+            type: 'object',
+            additionalProperties: false,
+            required: ['type', 'id'],
+            properties: {
+              type: { type: 'string', enum: ['update'] },
+              id: text,
+              title: text,
+              date: text,
+              priority,
+              pinned: { type: 'boolean' },
+              status: { type: 'string', enum: ['todo', 'doing', 'done'] },
+            },
+          },
+        ],
+      },
+    },
+  },
 };
 
 interface Options {
   fetchImpl?: typeof fetch;
   env?: NodeJS.ProcessEnv;
   now?: () => number;
+  anthropicFactory?: (options: ClientOptions) => Anthropic;
   clientFactory?: (
     url: string,
     key: string,
@@ -39,6 +84,7 @@ export function makeHandler({
   env = process.env,
   now = Date.now,
   clientFactory = createClient as never,
+  anthropicFactory = (options) => new Anthropic(options),
 }: Options = {}) {
   const limits = new Map<string, { start: number; count: number }>();
 
@@ -52,7 +98,7 @@ export function makeHandler({
   }
 
   return async function handler(req: Request, res: Response) {
-    const token = env.OPENAI_API_KEY;
+    const token = env.ANTHROPIC_API_KEY;
     if (req.method === 'GET') return json(res, 200, { configured: !!token });
     if (req.method !== 'POST') {
       res.setHeader('Allow', 'GET, POST');
@@ -103,48 +149,51 @@ export function makeHandler({
       return json(res, 429, { error: 'Aguarde um minuto antes de enviar mais mensagens.' });
 
     const context = sanitizeContext(body.context, new Date(stamp).toISOString().slice(0, 10));
+    const client = anthropicFactory({ apiKey: token, fetch: fetchImpl, timeout: 25_000, maxRetries: 0 });
+    let response;
     try {
-      const upstream = await fetchImpl('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        signal: AbortSignal.timeout(24000),
-        body: JSON.stringify({
-          model: env.OPENAI_MODEL || 'gpt-4.1-mini',
-          messages: [
-            { role: 'system', content: assistantPrompt(context) },
-            ...sanitizeHistory(body.history),
-            { role: 'user', content: body.message },
-          ],
-          response_format: { type: 'json_object' },
-          max_completion_tokens: 1800,
-          store: false,
-          temperature: 0.3,
-        }),
+      response = await client.beta.messages.create({
+        model: env.ANTHROPIC_MODEL || DEFAULT_MODEL,
+        max_tokens: 8000,
+        // Short planning replies: low effort keeps answers quick and cheaper; override per deployment.
+        output_config: {
+          effort: effortFrom(env.ANTHROPIC_EFFORT),
+          format: { type: 'json_schema', schema: PROPOSAL_SCHEMA },
+        },
+        // If a safety classifier declines, the API retries on a suitable model in the same call.
+        betas: ['server-side-fallback-2026-07-01'],
+        fallbacks: 'default',
+        system: assistantPrompt(context),
+        messages: [...sanitizeHistory(body.history), { role: 'user', content: body.message }],
       });
-      if (!upstream.ok)
-        return json(res, upstream.status === 429 ? 429 : 503, {
-          error:
-            PROVIDER_ERRORS[upstream.status] ?? 'A IA online não está disponível agora. Tente novamente em instantes.',
-        });
-      const data = await upstream.json();
-      const content = data?.choices?.[0]?.message?.content;
-      if (typeof content !== 'string' || content.length > 30000)
-        return json(res, 502, { error: 'A IA não retornou uma proposta válida. Tente novamente.' });
-      let proposal: { message?: unknown; actions?: unknown };
-      try {
-        proposal = JSON.parse(content);
-      } catch {
-        return json(res, 502, { error: 'A IA retornou um formato inválido. Tente novamente.' });
-      }
-      if (typeof proposal.message !== 'string' || !Array.isArray(proposal.actions) || proposal.actions.length > 20)
-        return json(res, 502, { error: 'A IA não retornou uma proposta válida. Tente novamente.' });
-      return json(res, 200, { message: proposal.message.slice(0, 6000), actions: proposal.actions });
     } catch (error) {
-      const timedOut = error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError');
-      return json(res, timedOut ? 504 : 502, {
-        error: 'Não foi possível receber a resposta da IA. Tente novamente em instantes.',
-      });
+      if (error instanceof Anthropic.RateLimitError) return json(res, 429, { error: PROVIDER_ERRORS.rate });
+      if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError)
+        return json(res, 503, { error: PROVIDER_ERRORS.auth });
+      if (error instanceof Anthropic.APIConnectionTimeoutError)
+        return json(res, 504, { error: 'A IA demorou para responder. Tente novamente em instantes.' });
+      if (error instanceof Anthropic.APIError)
+        return json(res, 503, { error: 'A IA online não está disponível agora. Tente novamente em instantes.' });
+      return json(res, 502, { error: 'Não foi possível receber a resposta da IA. Tente novamente em instantes.' });
     }
+
+    if (response.stop_reason === 'refusal')
+      return json(res, 200, { message: 'Não posso ajudar com esse pedido. Que tal reformular?', actions: [] });
+    const content = response.content
+      .filter((block) => block.type === 'text')
+      .map((block) => block.text)
+      .join('');
+    if (response.stop_reason === 'max_tokens' || !content || content.length > 30000)
+      return json(res, 502, { error: 'A IA não retornou uma proposta válida. Tente novamente.' });
+    let proposal: { message?: unknown; actions?: unknown };
+    try {
+      proposal = JSON.parse(content);
+    } catch {
+      return json(res, 502, { error: 'A IA retornou um formato inválido. Tente novamente.' });
+    }
+    if (typeof proposal.message !== 'string' || !Array.isArray(proposal.actions) || proposal.actions.length > 20)
+      return json(res, 502, { error: 'A IA não retornou uma proposta válida. Tente novamente.' });
+    return json(res, 200, { message: proposal.message.slice(0, 6000), actions: proposal.actions });
   };
 }
 

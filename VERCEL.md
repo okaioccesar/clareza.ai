@@ -12,7 +12,7 @@ O código da interface fica em `src/` e o build gera `dist/`; as funções TypeS
 
 O seletor de tema oferece Claro, Escuro e Sistema, com preferência salva no navegador. O assistente começa no modo **Comandos locais**, que não envia tarefas a serviços externos. Ele prepara propostas para criação em lote, resumo, planejamento, conclusão e reagendamento; só altera tarefas após o clique em **Aplicar proposta**.
 
-Para **IA online**, configure `AI_GATEWAY_API_KEY` no ambiente de produção da Vercel e publique novamente, ou use o OIDC automático da Vercel quando autorizado ao AI Gateway. O modelo padrão `openai/gpt-4.1-mini` foi verificado na lista oficial; `AI_GATEWAY_MODEL` permite selecionar outro ID válido. O uso online depende de credenciais, acesso e créditos do AI Gateway. Nenhuma chave deve ser colocada em `dist/`, no chat ou no Git. Não houve compra ou ativação de cobrança automática.
+Para o **assistente com IA**, crie `ANTHROPIC_API_KEY` (Secret) no ambiente Production e faça um Redeploy. Detalhes, modelos e custos em [IA.md](IA.md).
 
 O modo online envia mensagem, títulos, prazos, prioridades, nomes de áreas/projetos e histórico recente. Não envia notas ou conteúdo das páginas. A interface informa isso antes do envio. A resposta da IA é tratada como proposta não confiável e validada antes da confirmação. No domínio público, `/api/chat` também é acessível sem login e atualmente informa que não há IA configurada. O limite de frequência da função é apenas uma proteção local por instância; habilitar um provedor pago para visitantes exige considerar autenticação, limites compartilhados e orçamento.
 

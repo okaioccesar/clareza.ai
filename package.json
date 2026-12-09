@@ -25,6 +25,7 @@
     "typescript": "7.0.2"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.18.0",
     "@supabase/supabase-js": "2.118.0",
     "web-push": "3.6.7"
   }
