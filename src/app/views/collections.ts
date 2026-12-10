@@ -1,5 +1,8 @@
 /** Task list, inbox, "Meu espaço", areas and projects. */
 import { effectiveArea, isInbox } from '../../core/workspace.ts';
+import { milestoneProgress, milestonesOf } from '../../core/milestones.ts';
+import { dateKey } from '../../core/dates.ts';
+import { dateLabel } from '../format.ts';
 import { html, plural, type Raw } from '../dom.ts';
 import { icon } from '../icons.ts';
 import { find, store } from '../store.ts';
@@ -47,8 +50,10 @@ export function spaceView(): Raw {
       </div>
       ${
         archived.length
-          ? html`${sectionHeading('Arquivados')}
-              <div class="grid">${archived.map(projectCard)}</div>`
+          ? html`<details class="archived-projects">
+              <summary>${plural(archived.length, 'projeto arquivado', 'projetos arquivados')}</summary>
+              <div class="grid">${archived.map(projectCard)}</div>
+            </details>`
           : ''
       }`;
   } else if (ui.spaceTab === 'pages') {
@@ -154,6 +159,70 @@ export function areaView(): Raw {
   ${content}`;
 }
 
+/** Milestones of a project, or an offer to split a big project into weekly ones. */
+function milestonesPanel(projectId: string, open: number): Raw {
+  const data = store.data;
+  const today = dateKey();
+  const list = milestonesOf(data, projectId).map((m) => milestoneProgress(data, m, today));
+  const loose = data.tasks.filter((t) => t.projectId === projectId && !t.done && !t.milestoneId).length;
+  const splitForm = (label: string) =>
+    html`<div class="milestone-split">
+      <label
+        >Tarefas por semana
+        <input id="milestone-per-week" class="input compact" type="number" min="1" max="50" value="5"
+      /></label>
+      <button type="button" class="button secondary" data-action="milestone-split" data-id="${projectId}">
+        ${label}
+      </button>
+    </div>`;
+  if (!list.length)
+    return open >= 8
+      ? html`<section class="callout subtle milestone-offer">
+          <span class="callout-icon">${icon('flag')}</span>
+          <div>
+            <strong>${open} tarefas em aberto é muita coisa de uma vez.</strong>
+            <p>Divida em marcos semanais com prazo: cada semana fica com um pedaço possível.</p>
+            ${splitForm('Criar marcos semanais')}
+          </div>
+        </section>`
+      : html``;
+  return html`<section class="panel milestones" aria-labelledby="milestones-heading">
+    <div class="section-heading">
+      <h2 id="milestones-heading">Marcos</h2>
+      <button type="button" class="text-button danger" data-action="milestone-clear" data-id="${projectId}">
+        Remover marcos
+      </button>
+    </div>
+    <div class="milestone-list">
+      ${list.map(
+        (p) =>
+          html`<button
+            type="button"
+            class="milestone ${p.late ? 'late' : ''} ${p.tasks.length && p.done === p.tasks.length ? 'complete' : ''}"
+            data-action="milestone-filter"
+            data-id="${p.milestone.id}"
+            aria-pressed="${ui.milestoneFilter === p.milestone.id}"
+          >
+            <span class="milestone-top"
+              ><strong>${p.milestone.title}</strong
+              ><small
+                >${p.milestone.dueDate ? (p.late ? 'Atrasado · ' : 'Até ') + dateLabel(p.milestone.dueDate).toLocaleLowerCase('pt-BR') : 'Sem prazo'}</small
+              ></span
+            >
+            <span class="progress" aria-hidden="true"><i style="width:${p.percent}%"></i></span>
+            <small>${p.done} de ${p.tasks.length} · ${p.percent}%</small>
+          </button>`,
+      )}
+    </div>
+    ${
+      loose
+        ? html`<p class="small muted">${plural(loose, 'tarefa ainda sem marco', 'tarefas ainda sem marco')}.</p>
+            ${splitForm('Distribuir em novas semanas')}`
+        : ''
+    }
+  </section>`;
+}
+
 export function projectView(): Raw {
   const data = store.data;
   const project = find.project(ui.route.id);
@@ -165,13 +234,16 @@ export function projectView(): Raw {
   const tasks = data.tasks.filter((t) => t.projectId === project.id);
   const open = tasks.filter((t) => !t.done).length;
   const pages = data.pages.filter((p) => p.projectId === project.id);
+  const shown = ui.milestoneFilter ? tasks.filter((t) => t.milestoneId === ui.milestoneFilter) : tasks;
   const area = find.area(project.areaId);
 
   return html`${pageHeading(
       'Projeto' + (project.archived ? ' · arquivado' : '') + (area ? ' · ' + area.title : ''),
       project.title,
       project.description,
-      html`<button type="button" class="button secondary" data-action="edit-project" data-id="${project.id}">
+      html`<button type="button" class="button ghost" data-action="archive-project" data-id="${project.id}">
+          ${project.archived ? 'Reativar' : 'Arquivar'}</button
+        ><button type="button" class="button secondary" data-action="edit-project" data-id="${project.id}">
           Editar projeto</button
         >${button('Nova tarefa', 'new-task', 'primary', 'plus')}`,
     )}
@@ -179,7 +251,7 @@ export function projectView(): Raw {
       ${colorDot(project.color)}<strong>${plural(open, 'tarefa em aberto', 'tarefas em aberto')}</strong
       ><span>${plural(tasks.length - open, 'concluída', 'concluídas')}</span>
     </p>
-    ${taskSection(tasks, false)}
+    ${milestonesPanel(project.id, open)} ${taskSection(shown, false)}
     ${sectionHeading('Páginas do projeto', button('Nova página', 'new-page', 'ghost', 'plus'))}
     <div class="grid">
       ${pages.length ? pages.map(pageCard) : html`<p class="muted">Guarde decisões, ideias e referências em uma página deste projeto.</p>`}

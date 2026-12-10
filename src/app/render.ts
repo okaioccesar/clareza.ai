@@ -250,6 +250,7 @@ export function readRoute() {
   ui.route = parseHash(location.hash);
   ui.query = '';
   ui.projectFilter = '';
+  ui.milestoneFilter = '';
   restoreViewPreference();
   render();
   window.scrollTo?.(0, 0);

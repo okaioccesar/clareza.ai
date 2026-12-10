@@ -1,0 +1,92 @@
+// Today screen: habits, suggestions to fill the day and the money summary.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { addDays, dateKey } from '../src/core/dates.ts';
+import { blankTask } from '../src/core/workspace.ts';
+import { open } from './helpers/browser.js';
+
+const today = dateKey();
+
+test('cria hábito, marca hoje, mostra a sequência e desfaz', async (t) => {
+  const app = await open(t);
+  await app.go('#today');
+  app.$('.habits-panel [data-action="habit-new"]').click();
+  assert.equal(app.$('#habit-dialog').open, true);
+  const form = app.$('#habit-form');
+  form.elements.namedItem('title').value = 'Bíblia';
+  app.submit('#habit-form');
+  assert.equal(app.data().habits.length, 1);
+  assert.deepEqual(app.data().habits[0].days, []);
+
+  app.$('[data-action="habit-toggle"]').click();
+  assert.deepEqual(app.data().habits[0].log, [today]);
+  assert.match(app.text('.habits-panel'), /1\/1/);
+  assert.equal(app.$('.habit-streak').textContent.trim(), '1');
+  assert.equal(app.$('[data-action="habit-toggle"]').getAttribute('aria-pressed'), 'true');
+
+  app.$('[data-action="habit-toggle"]').click();
+  assert.deepEqual(app.data().habits[0].log, []);
+});
+
+test('tarefa vira hábito com os dias da repetição', async (t) => {
+  const task = { ...blankTask({ title: 'Treino', date: today }), repeat: 'weekly', repeatDays: [1, 3, 5] };
+  const app = await open(t, { tasks: [task] });
+  await app.go('#today');
+  app.$(`[data-action="edit-task"][data-id="${task.id}"]`).click();
+  app.$('#entity-habit').click();
+  assert.equal(app.$('#habit-dialog').open, true);
+  const checked = [...app.$('#habit-form').querySelectorAll('[name="days"]:checked')].map((b) => Number(b.value));
+  assert.deepEqual(checked, [1, 3, 5]);
+  app.submit('#habit-form');
+  const data = app.data();
+  assert.equal(data.tasks.length, 0);
+  assert.deepEqual([data.habits[0].title, data.habits[0].days], ['Treino', [1, 3, 5]]);
+  app.$('#toast button').click();
+  assert.equal(app.data().tasks.length, 1);
+  assert.equal(app.data().habits.length, 0);
+});
+
+test('dia vazio recebe sugestões e traz para hoje', async (t) => {
+  const soon = blankTask({ title: 'Entregar trabalho', date: addDays(today, 2) });
+  const app = await open(t, { tasks: [soon] });
+  await app.go('#today');
+  assert.match(app.text('.suggestions'), /Entregar trabalho/);
+  assert.match(app.text('.suggestions'), /Vence em 2 dias/);
+  app.$(`.suggestions [data-action="plan-today"][data-id="${soon.id}"]`).click();
+  assert.equal(app.data().tasks[0].date, today);
+  app.$('#toast button').click();
+  assert.equal(app.data().tasks[0].date, addDays(today, 2));
+  app.$('.suggestions [data-action="plan-all"]').click();
+  assert.equal(app.data().tasks[0].date, today);
+});
+
+test('resumo do dinheiro na Hoje: conta principal e contas vencendo', async (t) => {
+  const app = await open(t, {
+    finance: {
+      accounts: [
+        { id: 'a1', name: 'Carteira', kind: 'cash', color: 'green', openingBalance: 1000 },
+        { id: 'a2', name: 'Banco', kind: 'checking', color: 'blue', openingBalance: 250000, primary: true },
+      ],
+      transactions: [
+        {
+          id: 't1',
+          kind: 'income',
+          accountId: 'a2',
+          amount: 100000,
+          date: today,
+          description: 'Salário',
+          category: 'salary',
+        },
+      ],
+      bills: [{ id: 'b1', kind: 'bill', title: 'Internet', amount: 9990, dueDate: today, monthly: true }],
+    },
+  });
+  await app.go('#today');
+  const panel = app.text('.money-today');
+  assert.match(panel, /Banco/);
+  assert.match(panel, /3\.500,00/);
+  assert.match(panel, /Entrou no mês/);
+  assert.match(panel, /1\.000,00/);
+  assert.match(panel, /Internet/);
+  assert.ok(app.$('.money-today [data-action="finance-pay-bill"][data-id="b1"]'));
+});

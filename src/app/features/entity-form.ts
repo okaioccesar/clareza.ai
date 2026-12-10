@@ -11,6 +11,10 @@ import { ui } from '../ui.ts';
 import { toast } from '../toast.ts';
 import { COLOR_LABEL, STATUS_LABEL, dateLabel } from '../format.ts';
 import { commit, navigate } from '../render.ts';
+import { openHabitForm } from './habits.ts';
+import { googleCalendarUrl } from './calendar.ts';
+import { warnSecret } from '../secret-warning.ts';
+import { milestonesOf } from '../../core/milestones.ts';
 
 export type Kind = 'task' | 'project' | 'page' | 'area';
 type Entity = Task | Project | Page | Area;
@@ -60,6 +64,23 @@ function areaOptions(selected: string, inherited: boolean): Raw {
 const contextArea = () => (ui.route.view === 'area' ? ui.route.id : '');
 const contextProject = () => (ui.route.view === 'project' ? ui.route.id : '');
 
+/** Milestone select, shown only when the task's project has milestones. */
+function milestoneField(projectId: string, selected: string): Raw {
+  const list = milestonesOf(store.data, projectId);
+  if (!list.length) return html``;
+  return html`<label class="field"
+    >Marco<select class="select" name="milestoneId">
+      <option value="">Sem marco</option>
+      ${list.map(
+        (m) =>
+          html`<option value="${m.id}" ${m.id === selected ? 'selected' : ''}>
+            ${m.title}${m.dueDate ? ' · até ' + dateLabel(m.dueDate).toLocaleLowerCase('pt-BR') : ''}
+          </option>`,
+      )}
+    </select></label
+  >`;
+}
+
 // ——— Repetition ———
 // The select offers common presets; "Personalizar" exposes interval, unit and weekdays.
 type Preset = 'none' | 'daily' | 'weekdays' | 'weekly' | 'monthly' | 'yearly' | 'custom';
@@ -78,8 +99,8 @@ const UNITS: [Exclude<Repeat, 'none'>, string][] = [
   ['monthly', 'meses'],
   ['yearly', 'anos'],
 ];
-const WEEKDAY_LETTERS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
-const WEEKDAY_NAMES = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+export const WEEKDAY_LETTERS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+export const WEEKDAY_NAMES = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 
 function presetOf(task: Task | undefined): Preset {
   if (!task || task.repeat === 'none') return 'none';
@@ -233,6 +254,7 @@ function taskFields(task: Task | undefined, d: Defaults): Raw {
         </select></label
       >
     </div>
+    ${milestoneField(task?.projectId ?? d.projectId ?? contextProject(), task?.milestoneId ?? (ui.route.view === 'project' ? ui.milestoneFilter : ''))}
     <label class="field"
       >Notas <span class="optional">opcional</span
       ><textarea class="input" name="notes" rows="3" maxlength="2000">${task?.notes ?? d.notes ?? ''}</textarea>
@@ -345,6 +367,10 @@ export function openEntity(kind: Kind, entity?: Entity | null, defaults: Default
   $('#entity-title').textContent = entity ? `Editar ${noun}` : `${article} ${noun}`;
   $('#entity-delete').hidden = !entity;
   $('#entity-duplicate').hidden = !entity || kind !== 'task';
+  $('#entity-habit').hidden = !entity || kind !== 'task';
+  const gcal = kind === 'task' && entity ? googleCalendarUrl(entity as Task) : '';
+  $('#entity-gcal').hidden = !gcal;
+  if (gcal) $<HTMLAnchorElement>('#entity-gcal').href = gcal;
   subtasks = kind === 'task' ? structuredClone((entity as Task | undefined)?.subtasks ?? []) : [];
 
   const body =
@@ -450,6 +476,9 @@ function submit() {
       priority: v.priority!.value === 'high' ? 'high' : 'normal',
       projectId: v.projectId!.value,
       areaId: v.areaId!.value,
+      milestoneId: milestonesOf(data, v.projectId!.value).some((m) => m.id === v.milestoneId?.value)
+        ? v.milestoneId!.value
+        : '',
       pinned: v.pinned!.checked,
       ...repetition,
       repeatDay: scheduleChanged || !task.repeatDay ? Number(date.slice(-2)) || 1 : task.repeatDay,
@@ -581,6 +610,10 @@ export function setupEntityForm() {
   });
   $('#entity-delete').addEventListener('click', remove);
   $('#entity-duplicate').addEventListener('click', duplicate);
+  $('#entity-habit').addEventListener('click', () => {
+    const task = editing?.kind === 'task' ? find.task(editing.id) : undefined;
+    if (task) openHabitForm(undefined, task);
+  });
   element.addEventListener('input', (event) => {
     const target = event.target as HTMLInputElement;
     target.setCustomValidity?.('');
@@ -591,6 +624,7 @@ export function setupEntityForm() {
       if (v.time) v.time.disabled = !v.date?.value;
       maybe('[data-clear-date]', element)?.setAttribute('aria-pressed', String(!v.date?.value));
     }
+    if (target.name === 'notes' || target.name === 'description') warnSecret('entity-' + target.name, target.value);
     if (target.dataset.subtaskTitle) {
       const step = subtasks.find((s) => s.id === target.dataset.subtaskTitle);
       if (step) step.title = target.value;

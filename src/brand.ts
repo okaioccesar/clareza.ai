@@ -10,5 +10,5 @@ export const brand = {
   /** Public support / privacy contact shown in the privacy policy. Empty until defined. */
   contactEmail: 'stepuporg.sac@gmail.com',
   /** Date the privacy policy was last updated (shown on the page). */
-  privacyUpdated: '9 de dezembro de 2026',
+  privacyUpdated: '10 de dezembro de 2026',
 } as const;

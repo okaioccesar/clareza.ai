@@ -33,6 +33,7 @@ export async function boot(
     sessionError = null,
     configured = true,
     push = { configured: false },
+    rpcResults = {},
     url = 'https://clareza.example/',
     beforeStart = () => {},
   } = {},
@@ -84,7 +85,8 @@ export async function boot(
       return {
         rpc: async (name, args) => {
           rpcCalls.push([name, args]);
-          return { data: null, error: null };
+          const result = rpcResults[name];
+          return { data: typeof result === 'function' ? result(args) : (result ?? null), error: null };
         },
         storage: {
           from: () => ({

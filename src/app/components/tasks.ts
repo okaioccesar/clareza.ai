@@ -169,9 +169,12 @@ export function toolbar(showProjectFilter = true): Raw {
         showProjectFilter
           ? html`<select class="select" aria-label="Filtrar por projeto" data-change="filter-project">
               <option value="">Todos os projetos</option>
-              ${store.data.projects.map(
-                (p) => html`<option value="${p.id}" ${ui.projectFilter === p.id ? 'selected' : ''}>${p.title}</option>`,
-              )}
+              ${store.data.projects
+                .filter((p) => !p.archived || p.id === ui.projectFilter)
+                .map(
+                  (p) =>
+                    html`<option value="${p.id}" ${ui.projectFilter === p.id ? 'selected' : ''}>${p.title}</option>`,
+                )}
             </select>`
           : ''
       }

@@ -6,20 +6,30 @@ import {
   ASSET_KINDS,
   ACCOUNT_KINDS,
   cardStatus,
-  EXPENSE_CATEGORIES,
-  INCOME_CATEGORIES,
+  CATEGORY_COLORS,
+  categoriesOf,
+  categoryUsage,
+  debtStatus,
+  FIXED_CATEGORIES,
   loanStatus,
+  mainAccount,
   MAX_CENTS,
   money,
   parseMoney,
+  payBill,
+  removeCategory,
   splitInstallments,
   type Account,
   type AccountKind,
+  type Bill,
+  type BillKind,
+  type Category,
+  type Finance,
   type Transaction,
   type TransactionKind,
 } from '../../core/finance.ts';
 import { COLORS, type Color } from '../../core/model.ts';
-import { dateKey, isDateKey } from '../../core/dates.ts';
+import { dateKey, fromKey, isDateKey } from '../../core/dates.ts';
 import { blankTask, newId } from '../../core/workspace.ts';
 import { $, html, maybe, type Raw } from '../dom.ts';
 import { hydrateIcons, icon } from '../icons.ts';
@@ -29,7 +39,7 @@ import { COLOR_LABEL } from '../format.ts';
 import { commit } from '../render.ts';
 import { KIND_ICON, KIND_LABEL } from '../views/finance.ts';
 
-type Editing = { type: 'account'; id: string } | { type: 'tx'; id: string };
+type Editing = { type: 'account' | 'tx' | 'bill' | 'pay' | 'budget' | 'categories'; id: string };
 
 let editing: Editing | null = null;
 
@@ -189,6 +199,14 @@ function accountFields(account: Account | undefined, kind: AccountKind): Raw {
         : ''
     }
     ${
+      ASSET_KINDS.includes(kind)
+        ? html`<label class="check-label"
+            ><input class="check small" type="checkbox" name="primary" ${account?.primary ? 'checked' : ''} />Conta
+            principal <span class="optional">o saldo dela aparece na tela Hoje</span></label
+          >`
+        : ''
+    }
+    ${
       isNew && (kind === 'credit' || kind === 'loan')
         ? html`<label class="check-label"
             ><input class="check small" type="checkbox" name="reminder" checked />Criar lembrete mensal do vencimento
@@ -258,12 +276,15 @@ function saveAccount() {
     paidBefore: 0,
     firstDueDate: '',
     archived: false,
+    primary: false,
   };
   const changes: Partial<Account> = { name: name.slice(0, 80), color: (value('color') as Color) || 'blue' };
   if (ASSET_KINDS.includes(kind)) {
     const opening = readMoney('openingBalance', 'Saldo', { required: false, allowNegative: true });
     if (opening === null) return;
     changes.openingBalance = opening;
+    changes.primary = !!field<HTMLInputElement>('primary')?.checked;
+    if (changes.primary) for (const other of finance().accounts) other.primary = false;
   } else if (kind === 'credit') {
     const limit = readMoney('limit', 'Limite');
     const closingDay = limit === null ? null : readDay('closingDay', 'Fechamento');
@@ -348,7 +369,7 @@ function txFields(tx: Transaction | undefined, d: TxDefaults): Raw {
     d.accountId ??
     (ui.financeAccount && from.some((a) => a.id === ui.financeAccount) ? ui.financeAccount : (from[0]?.id ?? ''));
   const to = accountsFor(kind, 'to').filter((a) => a.id !== accountId);
-  const categories = kind === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+  const categories = categoriesOf(finance(), kind === 'income' ? 'income' : 'expense');
   const selectedCategory = tx?.category ?? d.category ?? categories[0]!.id;
   const onCard = accountById(accountId)?.kind === 'credit';
   return html` <div class="segmented block tx-kind" role="radiogroup" aria-label="Tipo de lançamento">
@@ -496,7 +517,7 @@ function saveTx() {
     dialog().close();
     return commit('Lançamento atualizado.');
   }
-  const base = { ...fields, kind, createdAt: new Date().toISOString() };
+  const base = { ...fields, kind, billId: '', createdAt: new Date().toISOString() };
   const count =
     kind === 'expense' && accountById(accountId)?.kind === 'credit' ? Number(value('installments') || 1) : 1;
   const created = splitInstallments(base, count, newId);
@@ -512,23 +533,382 @@ function saveTx() {
 
 function deleteTx(tx: Transaction) {
   const data = finance();
+  const before = snapshot();
   const removed = tx.group ? data.transactions.filter((t) => t.group === tx.group) : [tx];
   data.transactions = data.transactions.filter((t) => !removed.includes(t));
+  // Removing the payment of a one-off bill or a finished debt opens it again.
+  const bill = tx.billId ? data.bills.find((b) => b.id === tx.billId) : undefined;
+  if (bill && bill.paidAt) bill.paidAt = '';
   dialog().close();
-  commit(removed.length > 1 ? `Compra excluída (${removed.length} parcelas).` : 'Lançamento excluído.', () => {
-    finance().transactions.push(...removed);
-    commit('Lançamento restaurado.');
-  });
+  commit(removed.length > 1 ? `Compra excluída (${removed.length} parcelas).` : 'Lançamento excluído.', () =>
+    restore(before, 'Lançamento restaurado.'),
+  );
+}
+
+// ——— Snapshots for undo ———
+
+const snapshot = (): Finance => structuredClone(finance());
+function restore(before: Finance, message: string) {
+  store.data.finance = before;
+  commit(message);
+}
+
+// ——— Bills and debts ———
+
+const today = () => dateKey();
+const billById = (id: string) => finance().bills.find((b) => b.id === id);
+const payableAccounts = () => finance().accounts.filter((a) => !a.archived && a.kind !== 'loan');
+
+function categoryOptions(kind: Category['kind'], selected: string): Raw {
+  return html`${categoriesOf(finance(), kind).map(
+    (c) => html`<option value="${c.id}" ${c.id === selected ? 'selected' : ''}>${c.label}</option>`,
+  )}`;
+}
+
+function billFields(bill: Bill | undefined, kind: BillKind): Raw {
+  const debt = kind === 'debt';
+  return html`<div class="segmented block" role="radiogroup" aria-label="Tipo">
+      ${(
+        [
+          ['bill', 'Conta a pagar'],
+          ['debt', 'Dívida'],
+        ] as const
+      ).map(
+        ([k, label]) =>
+          html`<label class="${bill ? 'disabled' : ''}"
+            ><input
+              type="radio"
+              name="billKind"
+              value="${k}"
+              ${k === kind ? 'checked' : ''}
+              ${bill ? 'disabled' : ''}
+            /><span>${label}</span></label
+          >`,
+      )}
+    </div>
+    <label class="field"
+      >Nome<input
+        class="input"
+        name="title"
+        maxlength="120"
+        required
+        value="${bill?.title ?? ''}"
+        placeholder="${debt ? 'Ex.: Empréstimo com o João' : 'Ex.: Aluguel, luz, internet'}"
+    /></label>
+    ${debt ? moneyField('total', bill ? 'Total da dívida' : 'Quanto deve hoje', bill?.total ?? 0) : ''}
+    <div class="fields two">
+      ${moneyField('amount', debt ? 'Parcela por mês' : 'Valor', bill?.amount ?? 0, debt ? 'opcional' : '')}
+      <label class="field"
+        >${debt ? 'Próximo pagamento' : 'Vencimento'}<input
+          class="input"
+          name="dueDate"
+          type="date"
+          required
+          value="${bill?.dueDate ?? ''}"
+      /></label>
+    </div>
+    ${
+      debt
+        ? html`<label class="field"
+            >Meta: quitar até <span class="optional">opcional</span
+            ><input class="input" name="goalDate" type="date" value="${bill?.goalDate ?? ''}"
+          /></label>`
+        : html`<label class="check-label"
+            ><input
+              class="check small"
+              type="checkbox"
+              name="monthly"
+              ${bill ? (bill.monthly ? 'checked' : '') : 'checked'}
+            />Repete todo mês</label
+          >`
+    }
+    <div class="fields two">
+      <label class="field"
+        >Categoria<select class="select" name="category">
+          ${categoryOptions('expense', bill?.category ?? (debt ? 'debts' : 'bills'))}
+        </select></label
+      >
+      <label class="field"
+        >Pagar com<select class="select" name="accountId">
+          <option value="">Escolher na hora</option>
+          ${accountOptions(payableAccounts(), bill?.accountId ?? '')}
+        </select></label
+      >
+    </div>
+    <p class="small muted" id="money-hint"></p>`;
+}
+
+export function openBillForm(bill?: Bill, kind: BillKind = bill?.kind ?? 'bill') {
+  editing = { type: 'bill', id: bill?.id ?? '' };
+  open(
+    bill ? `Editar ${bill.title}` : kind === 'debt' ? 'Nova dívida' : 'Nova conta a pagar',
+    'Finanças',
+    billFields(bill, kind),
+    !!bill,
+  );
+  updateBillHint();
+}
+
+function updateBillHint() {
+  const hint = maybe('#money-hint');
+  if (!hint || editing?.type !== 'bill') return;
+  const kind = (form().querySelector<HTMLInputElement>('[name="billKind"]:checked')?.value as BillKind) || 'bill';
+  if (kind !== 'debt') return void (hint.textContent = '');
+  const total = parseMoney(value('total'));
+  const amount = parseMoney(value('amount'));
+  const goal = value('goalDate');
+  const existing = editing.id ? billById(editing.id) : undefined;
+  const paid = existing ? debtStatus(finance(), existing).paid : 0;
+  const left = Number.isFinite(total) ? Math.max(0, total - paid) : 0;
+  const parts: string[] = [];
+  if (left && isDateKey(goal) && goal >= today()) {
+    const [g, t] = [fromKey(goal), fromKey(today())];
+    const months = (g.getFullYear() - t.getFullYear()) * 12 + g.getMonth() - t.getMonth() + 1;
+    parts.push(`Para quitar até a meta: ${money(Math.ceil(left / Math.max(1, months)))} por mês.`);
+  }
+  if (left && Number.isFinite(amount) && amount > 0)
+    parts.push(`Pagando ${money(amount)} por mês, são ${Math.ceil(left / amount)} pagamentos.`);
+  hint.textContent = parts.join(' ');
+}
+
+function saveBill() {
+  const existing = editing?.id ? billById(editing.id) : undefined;
+  const kind =
+    existing?.kind ??
+    ((form().querySelector<HTMLInputElement>('[name="billKind"]:checked')?.value as BillKind) || 'bill');
+  const title = value('title');
+  if (!title) return fail('Dê um nome.', 'title');
+  const total = kind === 'debt' ? readMoney('total', 'Total da dívida') : 0;
+  if (total === null) return;
+  const amount = readMoney('amount', kind === 'debt' ? 'Parcela' : 'Valor', { required: kind !== 'debt' });
+  if (amount === null) return;
+  const dueDate = value('dueDate');
+  if (!isDateKey(dueDate)) return fail('Escolha a data de vencimento.', 'dueDate');
+  const goalDate = kind === 'debt' ? value('goalDate') : '';
+  if (goalDate && !isDateKey(goalDate)) return fail('Escolha uma data válida para a meta.', 'goalDate');
+  const fields = {
+    title: title.slice(0, 120),
+    amount,
+    dueDate,
+    dueDay: fromKey(dueDate).getDate(),
+    monthly: kind === 'debt' ? true : !!field<HTMLInputElement>('monthly')?.checked,
+    category: value('category') || 'other',
+    accountId: value('accountId'),
+    total: total ?? 0,
+    goalDate,
+  };
+  const before = snapshot();
+  if (existing) {
+    Object.assign(existing, fields);
+    if (
+      existing.paidAt &&
+      (kind !== 'debt' || debtStatus(finance(), existing).remaining > 0) &&
+      existing.dueDate >= today()
+    )
+      existing.paidAt = '';
+  } else
+    finance().bills.push({
+      id: newId(),
+      kind,
+      ...fields,
+      paidAt: '',
+      archived: false,
+      createdAt: new Date().toISOString(),
+    });
+  dialog().close();
+  commit(existing ? 'Atualizado.' : kind === 'debt' ? 'Dívida adicionada.' : 'Conta a pagar adicionada.', () =>
+    restore(before, 'Desfeito.'),
+  );
+}
+
+function deleteBill(bill: Bill) {
+  const before = snapshot();
+  finance().bills = finance().bills.filter((b) => b !== bill);
+  // Payments already made stay as expenses.
+  for (const t of finance().transactions) if (t.billId === bill.id) t.billId = '';
+  dialog().close();
+  commit('Excluído. Os pagamentos já feitos continuam nos lançamentos.', () => restore(before, 'Restaurado.'));
+}
+
+export function openPayForm(bill: Bill) {
+  editing = { type: 'pay', id: bill.id };
+  const debt = bill.kind === 'debt' && bill.total ? debtStatus(finance(), bill) : null;
+  const amount = debt ? Math.min(bill.amount || debt.remaining, debt.remaining) : bill.amount;
+  const accounts = payableAccounts();
+  const from = bill.accountId || mainAccount(finance())?.id || accounts[0]?.id || '';
+  if (!accounts.length) return openAccountForm(undefined, 'checking');
+  open(
+    `Pagar ${bill.title}`,
+    bill.kind === 'debt' ? 'Dívida' : 'Conta a pagar',
+    html`${moneyField('amount', 'Valor pago', amount)}
+      <div class="fields two">
+        <label class="field"
+          >Pago com<select class="select" name="accountId">
+            ${accountOptions(accounts, from)}
+          </select></label
+        >
+        <label class="field">Data<input class="input" name="date" type="date" value="${today()}" /></label>
+      </div>
+      <p class="small muted">
+        ${
+          debt
+            ? `Faltam ${money(debt.remaining)} desta dívida.`
+            : bill.monthly
+              ? 'Depois de pago, o vencimento passa para o mês seguinte.'
+              : 'Depois de pago, sai da lista de contas a pagar.'
+        }
+      </p>`,
+    false,
+  );
+}
+
+function savePayment() {
+  const bill = editing ? billById(editing.id) : undefined;
+  if (!bill) return;
+  const amount = readMoney('amount', 'Valor');
+  if (amount === null) return;
+  const date = value('date');
+  if (!isDateKey(date)) return fail('Escolha uma data válida.', 'date');
+  const accountId = value('accountId');
+  if (!accountById(accountId)) return fail('Escolha a conta usada.', 'accountId');
+  const before = snapshot();
+  payBill(finance(), bill, { amount, date, accountId }, newId);
+  dialog().close();
+  const done = bill.paidAt
+    ? bill.kind === 'debt'
+      ? 'Dívida quitada! 🎉'
+      : 'Conta paga.'
+    : `Pago. Próximo vencimento: ${fromKey(bill.dueDate).toLocaleDateString('pt-BR')}.`;
+  commit(done, () => restore(before, 'Pagamento desfeito.'));
+}
+
+// ——— Budgets ———
+
+export function openBudgetForm() {
+  editing = { type: 'budget', id: '' };
+  const budgets = finance().budgets;
+  open(
+    'Orçamento do mês',
+    'Finanças',
+    html`<p class="small muted">Quanto você quer gastar por mês em cada categoria. Deixe em branco para não limitar.</p>
+      <div class="budget-fields">
+        ${categoriesOf(finance(), 'expense').map(
+          (c) =>
+            html`<label class="budget-field"
+              ><span><i style="background:${c.color}"></i>${c.label}</span
+              ><span class="money-input"
+                ><span aria-hidden="true">R$</span
+                ><input
+                  class="input"
+                  name="budget-${c.id}"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  placeholder="—"
+                  value="${centsToInput(budgets[c.id] ?? 0)}" /></span
+            ></label>`,
+        )}
+      </div>`,
+    false,
+  );
+}
+
+function saveBudget() {
+  const budgets: Record<string, number> = {};
+  for (const c of categoriesOf(finance(), 'expense')) {
+    const raw = value(`budget-${c.id}`);
+    if (!raw) continue;
+    const cents = parseMoney(raw);
+    if (!Number.isFinite(cents) || cents < 0 || cents > MAX_CENTS)
+      return fail(`${c.label}: escreva um valor como 300 ou 1.200,00.`, `budget-${c.id}`);
+    if (cents) budgets[c.id] = cents;
+  }
+  const before = snapshot();
+  finance().budgets = budgets;
+  dialog().close();
+  commit('Orçamento salvo.', () => restore(before, 'Orçamento desfeito.'));
+}
+
+// ——— Categories ———
+
+function categoryRow(c: Category): Raw {
+  const used = categoryUsage(finance(), c.id);
+  const fixed = FIXED_CATEGORIES.includes(c.id);
+  return html`<div class="category-row">
+    <input type="color" name="color-${c.id}" value="${c.color}" aria-label="Cor de ${c.label}" />
+    <input class="input" name="label-${c.id}" maxlength="40" value="${c.label}" aria-label="Nome da categoria" />
+    ${
+      fixed
+        ? html`<span class="small muted category-note">fixa</span>`
+        : html`<label class="check-label small" title="${used ? `${used} lançamento(s) passam para Outros` : ''}"
+            ><input class="check small" type="checkbox" name="remove-${c.id}" />Excluir</label
+          >`
+    }
+  </div>`;
+}
+
+export function openCategoriesForm() {
+  editing = { type: 'categories', id: '' };
+  open(
+    'Categorias',
+    'Finanças',
+    html`<h3 class="form-section">Gastos</h3>
+      ${categoriesOf(finance(), 'expense').map(categoryRow)}
+      <h3 class="form-section">Receitas</h3>
+      ${categoriesOf(finance(), 'income').map(categoryRow)}
+      <h3 class="form-section">Nova categoria</h3>
+      <div class="category-row">
+        <input
+          type="color"
+          name="new-color"
+          value="${CATEGORY_COLORS[finance().categories.length % CATEGORY_COLORS.length]}"
+          aria-label="Cor"
+        />
+        <input
+          class="input"
+          name="new-label"
+          maxlength="40"
+          placeholder="Ex.: Combustível, Pets, Igreja"
+          aria-label="Nome"
+        />
+        <select class="select" name="new-kind" aria-label="Tipo">
+          <option value="expense">Gasto</option>
+          <option value="income">Receita</option>
+        </select>
+      </div>
+      <p class="small muted">Ao excluir, os lançamentos, contas e orçamento da categoria passam para "Outros".</p>`,
+    false,
+  );
+  maybe<HTMLInputElement>('[name="new-label"]')?.focus();
+}
+
+function saveCategories() {
+  const data = finance();
+  const before = snapshot();
+  for (const c of [...data.categories]) {
+    const label = value(`label-${c.id}`);
+    if (!label) return fail('Toda categoria precisa de um nome.', `label-${c.id}`);
+    c.label = label.slice(0, 40);
+    c.color = value(`color-${c.id}`) || c.color;
+    if (field<HTMLInputElement>(`remove-${c.id}`)?.checked) removeCategory(data, c.id);
+  }
+  const label = value('new-label');
+  if (label) {
+    if (data.categories.some((c) => c.label.toLowerCase() === label.toLowerCase()))
+      return restore(before, 'Já existe uma categoria com esse nome.');
+    data.categories.push({
+      id: newId(),
+      label: label.slice(0, 40),
+      color: value('new-color') || '#9a9c93',
+      kind: value('new-kind') === 'income' ? 'income' : 'expense',
+    });
+  }
+  dialog().close();
+  commit('Categorias salvas.', () => restore(before, 'Categorias restauradas.'));
 }
 
 // ——— Shortcuts from the account tiles ———
 
-function firstAsset() {
-  return (
-    finance().accounts.find((a) => !a.archived && a.kind === 'checking') ??
-    finance().accounts.find((a) => !a.archived && ASSET_KINDS.includes(a.kind))
-  );
-}
+const firstAsset = () => mainAccount(finance());
 
 function payCard(card: Account) {
   const status = cardStatus(finance(), card);
@@ -561,8 +941,13 @@ function payLoan(loan: Account) {
 export function setupFinance() {
   form().addEventListener('submit', (event) => {
     event.preventDefault();
-    if (editing?.type === 'account') saveAccount();
-    else saveTx();
+    const type = editing?.type;
+    if (type === 'account') saveAccount();
+    else if (type === 'tx') saveTx();
+    else if (type === 'bill') saveBill();
+    else if (type === 'pay') savePayment();
+    else if (type === 'budget') saveBudget();
+    else if (type === 'categories') saveCategories();
   });
   $('#money-delete').addEventListener('click', () => {
     if (editing?.type === 'account') {
@@ -571,6 +956,9 @@ export function setupFinance() {
     } else if (editing?.type === 'tx') {
       const tx = finance().transactions.find((t) => t.id === editing!.id);
       if (tx) deleteTx(tx);
+    } else if (editing?.type === 'bill') {
+      const bill = billById(editing.id);
+      if (bill) deleteBill(bill);
     }
   });
   form().addEventListener('change', (event) => {
@@ -581,10 +969,16 @@ export function setupFinance() {
     }
     if (editing?.type === 'tx' && !editing.id && (target.name === 'txKind' || target.name === 'accountId'))
       rerenderTx();
+    if (editing?.type === 'bill' && !editing.id && target.name === 'billKind') {
+      openBillForm(undefined, target.value as BillKind);
+      form().querySelector<HTMLInputElement>(`[name="billKind"][value="${target.value}"]`)?.focus();
+    }
     if (target.name === 'installments') updateHint();
+    if (editing?.type === 'bill') updateBillHint();
   });
   form().addEventListener('input', (event) => {
     if ((event.target as HTMLInputElement).name === 'amount') updateHint();
+    if (editing?.type === 'bill') updateBillHint();
     $('#money-message').textContent = '';
   });
 
@@ -607,7 +1001,16 @@ export function setupFinance() {
     } else if (action === 'finance-pay-loan') {
       const loan = accountById(id);
       if (loan) payLoan(loan);
-    } else if (action === 'finance-filter') {
+    } else if (action === 'finance-new-bill') openBillForm(undefined, (button.dataset.kind as BillKind) || 'bill');
+    else if (action === 'finance-edit-bill') {
+      const bill = billById(id);
+      if (bill) openBillForm(bill);
+    } else if (action === 'finance-pay-bill') {
+      const bill = billById(id);
+      if (bill) openPayForm(bill);
+    } else if (action === 'finance-budget') openBudgetForm();
+    else if (action === 'finance-categories') openCategoriesForm();
+    else if (action === 'finance-filter') {
       ui.financeAccount = ui.financeAccount === id ? '' : id;
       commit();
     } else if (action === 'finance-month') {

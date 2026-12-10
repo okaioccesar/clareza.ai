@@ -1,6 +1,6 @@
 /** What belongs on "today" and how quick capture creates tasks. */
 import type { Task, Workspace } from './model.ts';
-import { dateKey, isDateKey, isTime } from './dates.ts';
+import { addDays, dateKey, fromKey, isDateKey, isTime } from './dates.ts';
 import { blankTask, normalize } from './workspace.ts';
 
 export type DayFilter = 'today' | 'focus' | 'late' | 'done';
@@ -44,6 +44,7 @@ export interface CaptureInput {
   time?: string;
   areaId?: string;
   projectId?: string;
+  milestoneId?: string;
 }
 
 /** Validates quick-capture input and returns a normalized task (not yet added). */
@@ -59,6 +60,7 @@ export function createTask(input: CaptureInput, workspace: Workspace, now = new 
       time: input.date ? input.time || '' : '',
       areaId: input.areaId || '',
       projectId: input.projectId || '',
+      milestoneId: input.milestoneId || '',
     },
     now,
   );
@@ -74,4 +76,63 @@ export function compareTasks(a: Task, b: Task): number {
     (a.time || '99').localeCompare(b.time || '99') ||
     Number(b.priority === 'high') - Number(a.priority === 'high')
   );
+}
+
+export type SuggestionReason = 'doing' | 'priority' | 'soon' | 'milestone' | 'high' | 'oldest';
+export interface Suggestion {
+  task: Task;
+  reason: SuggestionReason;
+  /** Days until the deadline (for 'soon'). */
+  days: number;
+}
+
+/**
+ * Tasks worth pulling into today when the day is light: the ones already in progress, the
+ * week's priorities, deadlines in the next days, high priority ones, then the oldest open.
+ * Tasks already on today's list are left out.
+ */
+export function suggestForToday(
+  workspace: Workspace,
+  today = dateKey(),
+  limit = 5,
+  priorities: string[] = [],
+): Suggestion[] {
+  const onToday = new Set(dayTasks(workspace, 'today', today).map((t) => t.id));
+  const archived = new Set(workspace.projects.filter((p) => p.archived).map((p) => p.id));
+  const candidates = workspace.tasks.filter((t) => !t.done && !onToday.has(t.id) && !archived.has(t.projectId));
+  const soonLimit = addDays(today, 3);
+  const picked: Suggestion[] = [];
+  const add = (task: Task, reason: SuggestionReason) => {
+    if (picked.length >= limit || picked.some((s) => s.task.id === task.id)) return;
+    const days = task.date ? Math.round((fromKey(task.date).getTime() - fromKey(today).getTime()) / 86_400_000) : 0;
+    picked.push({ task, reason, days });
+  };
+  const byDate = (a: Task, b: Task) => (a.date || '9999').localeCompare(b.date || '9999');
+  candidates
+    .filter((t) => t.status === 'doing')
+    .sort(byDate)
+    .forEach((t) => add(t, 'doing'));
+  candidates.filter((t) => priorities.includes(t.id)).forEach((t) => add(t, 'priority'));
+  candidates
+    .filter((t) => t.date && t.date <= soonLimit)
+    .sort(byDate)
+    .forEach((t) => add(t, 'soon'));
+  // Tasks of a milestone that ends within a week.
+  const weekEnd = addDays(today, 7);
+  const urgent = new Set(
+    (workspace.milestones ?? []).filter((m) => m.dueDate && m.dueDate <= weekEnd).map((m) => m.id),
+  );
+  candidates
+    .filter((t) => urgent.has(t.milestoneId))
+    .sort(byDate)
+    .forEach((t) => add(t, 'milestone'));
+  candidates
+    .filter((t) => t.priority === 'high')
+    .sort(byDate)
+    .forEach((t) => add(t, 'high'));
+  candidates
+    .filter((t) => !t.date && t.repeat === 'none')
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    .forEach((t) => add(t, 'oldest'));
+  return picked;
 }

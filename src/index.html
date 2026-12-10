@@ -240,6 +240,8 @@
           <div class="dialog-actions">
             <button type="button" id="entity-delete" class="text-button danger" hidden>Excluir</button>
             <button type="button" id="entity-duplicate" class="text-button" hidden>Duplicar</button>
+            <button type="button" id="entity-habit" class="text-button" hidden>Virar hábito</button>
+            <a id="entity-gcal" class="text-button" target="_blank" rel="noopener noreferrer" hidden>Google Agenda</a>
             <span class="spacer"></span>
             <button type="button" class="button secondary" data-close>Cancelar</button>
             <button type="submit" class="button primary">Salvar</button>
@@ -260,6 +262,26 @@
           <p id="money-message" class="form-message error" role="alert"></p>
           <div class="dialog-actions">
             <button type="button" id="money-delete" class="text-button danger" hidden>Excluir</button>
+            <span class="spacer"></span>
+            <button type="button" class="button secondary" data-close>Cancelar</button>
+            <button type="submit" class="button primary">Salvar</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog id="habit-dialog" class="dialog" aria-labelledby="habit-title">
+        <form id="habit-form" novalidate>
+          <div class="dialog-top">
+            <span class="eyebrow">Hábito</span
+            ><button type="button" class="icon-button" data-close aria-label="Fechar">
+              <span data-icon="x"></span>
+            </button>
+          </div>
+          <h2 id="habit-title"></h2>
+          <div id="habit-fields" class="fields"></div>
+          <p id="habit-message" class="form-message error" role="alert"></p>
+          <div class="dialog-actions">
+            <button type="button" id="habit-archive" class="text-button danger" hidden>Arquivar</button>
             <span class="spacer"></span>
             <button type="button" class="button secondary" data-close>Cancelar</button>
             <button type="submit" class="button primary">Salvar</button>
@@ -346,6 +368,32 @@
               ><input type="time" id="notify-summary-time" class="input compact"
             /></label>
             <button type="button" class="text-button" id="notify-test">Enviar notificação de teste</button>
+          </div>
+        </section>
+        <section class="settings-section" id="calendar-settings" aria-labelledby="calendar-heading">
+          <h3 id="calendar-heading">Google Agenda</h3>
+          <p class="small muted">
+            Veja os prazos das tarefas e as contas a pagar na sua agenda. O link é privado: quem tiver ele vê títulos e
+            datas, então não compartilhe.
+          </p>
+          <p id="calendar-status" class="small" role="status"></p>
+          <div id="calendar-link" class="calendar-link" hidden>
+            <input id="calendar-url" class="input" readonly aria-label="Link da agenda" /><button
+              type="button"
+              class="button secondary"
+              id="calendar-copy"
+            >
+              <span data-icon="copy"></span>Copiar
+            </button>
+          </div>
+          <ol id="calendar-steps" class="small muted calendar-steps" hidden>
+            <li>No computador, abra o Google Agenda.</li>
+            <li>Ao lado de <strong>Outras agendas</strong>, clique em <strong>+</strong> → <strong>Do URL</strong>.</li>
+            <li>Cole o link e clique em <strong>Adicionar agenda</strong>. O Google atualiza a cada algumas horas.</li>
+          </ol>
+          <div class="button-row">
+            <button type="button" class="button secondary" id="calendar-create">Gerar link da agenda</button
+            ><button type="button" class="text-button danger" id="calendar-delete" hidden>Desativar link</button>
           </div>
         </section>
         <section class="settings-section">
