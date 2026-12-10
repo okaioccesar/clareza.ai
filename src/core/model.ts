@@ -1,4 +1,5 @@
 import type { Finance } from './finance.ts';
+import type { Milestone } from './milestones.ts';
 import type { Habit } from './habits.ts';
 
 /** Shared data model. The workspace is stored as one JSON document (format version 3). */
@@ -48,6 +49,8 @@ export interface Task {
   repeatDay: number;
   nextTaskId: string;
   generatedFrom: string;
+  /** Milestone of the task's project ('' = none). */
+  milestoneId: string;
   subtasks: Subtask[];
 }
 
@@ -105,4 +108,5 @@ export interface Workspace {
   reviews: Record<string, Review>;
   finance: Finance;
   habits: Habit[];
+  milestones: Milestone[];
 }

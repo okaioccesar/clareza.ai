@@ -7,6 +7,7 @@ import type { Area, Block, Color, Page, Project, Review, Status, Subtask, Task, 
 import { dateKey, isDateKey, isTime } from './dates.ts';
 import { emptyFinance, normalizeFinance } from './finance.ts';
 import { normalizeHabits } from './habits.ts';
+import { normalizeMilestones } from './milestones.ts';
 import { nextDate, normalizeDays, normalizeEvery, type RepeatRule } from './recurrence.ts';
 
 export { nextDate };
@@ -47,6 +48,7 @@ export function emptyWorkspace(): Workspace {
     reviews: {},
     finance: emptyFinance(),
     habits: [],
+    milestones: [],
   };
 }
 
@@ -93,11 +95,15 @@ export function normalize(raw: unknown): Workspace {
       })),
   );
 
+  const milestones = normalizeMilestones(raw.milestones, projectId);
+  const milestoneOf = new Map(milestones.map((m) => [m.id, m.projectId]));
   const tasks: Task[] = uniqueById(
     list(raw.tasks)
       .filter(titled)
       .map((t) => normalizeTask(t, areaId, projectId)),
   );
+  // A task keeps its milestone only while both belong to the same project.
+  for (const t of tasks) if (milestoneOf.get(t.milestoneId) !== t.projectId || !t.projectId) t.milestoneId = '';
 
   const daily: Record<string, string> = {};
   if (isObject(raw.daily))
@@ -119,6 +125,7 @@ export function normalize(raw: unknown): Workspace {
     reviews,
     finance: normalizeFinance(raw.finance),
     habits: normalizeHabits(raw.habits, areaId),
+    milestones,
   };
 }
 
@@ -161,6 +168,7 @@ function normalizeTask(
       Number.isInteger(repeatDay) && repeatDay >= 1 && repeatDay <= 31 ? repeatDay : date ? Number(date.slice(-2)) : 1,
     nextTaskId: text(t.nextTaskId, 200),
     generatedFrom: text(t.generatedFrom, 200),
+    milestoneId: text(t.milestoneId, 200),
     subtasks: uniqueById(
       list(t.subtasks)
         .slice(0, 200)
@@ -204,6 +212,7 @@ export function merge(existing: Workspace, incoming: Workspace): Workspace {
       budgets: { ...incoming.finance.budgets, ...existing.finance.budgets },
     },
     habits: lastById([...incoming.habits, ...existing.habits]),
+    milestones: lastById([...incoming.milestones, ...existing.milestones]),
   });
 }
 
@@ -270,6 +279,7 @@ export function blankTask(fields: Partial<Task> & { title: string }, now = new D
     repeatDay: fields.date ? Number(fields.date.slice(-2)) : 1,
     nextTaskId: '',
     generatedFrom: '',
+    milestoneId: '',
     subtasks: [],
     ...fields,
   };

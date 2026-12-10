@@ -69,6 +69,7 @@ const REASON: Record<Suggestion['reason'], string> = {
   doing: 'Em andamento',
   priority: 'Prioridade da semana',
   soon: '',
+  milestone: 'Marco desta semana',
   high: 'Prioridade alta',
   oldest: 'Esperando há um tempo',
 };

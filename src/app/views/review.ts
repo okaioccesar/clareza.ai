@@ -2,6 +2,7 @@
 import { dateKey } from '../../core/dates.ts';
 import type { Task } from '../../core/model.ts';
 import { reviewWeekStart, weekReview } from '../../core/review.ts';
+import { effectiveArea } from '../../core/workspace.ts';
 import { html, plural, type Raw } from '../dom.ts';
 import { icon } from '../icons.ts';
 import { find, store } from '../store.ts';
@@ -15,6 +16,8 @@ export interface ReviewDraft {
   adjust: string;
   priorities: string[];
   selected: Set<string>;
+  /** Filter typed over the priority candidates. */
+  query: string;
 }
 
 let draft: ReviewDraft | null = null;
@@ -30,6 +33,7 @@ export function reviewDraft(): ReviewDraft {
       adjust: saved?.adjust ?? '',
       priorities: [...(saved?.priorities ?? [])],
       selected: new Set(),
+      query: '',
     };
   }
   // Drop selections for tasks that were completed or deleted meanwhile.
@@ -41,19 +45,74 @@ export function resetReviewDraft() {
   draft = null;
 }
 
-/** Open tasks offered as candidates for next week's priorities. */
+const normalizeText = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
+/**
+ * Open tasks offered as candidates for next week's priorities. Without a search, the list
+ * takes turns between projects and areas so one big project does not fill it alone.
+ */
 export function candidates(): Task[] {
-  const chosen = reviewDraft().priorities;
-  const open = store.data.tasks
-    .filter((t) => !t.done)
+  const { priorities: chosen, query } = reviewDraft();
+  const data = store.data;
+  const archived = new Set(data.projects.filter((p) => p.archived).map((p) => p.id));
+  const open = data.tasks
+    .filter((t) => !t.done && !archived.has(t.projectId))
     .sort(
       (a, b) =>
-        Number(chosen.includes(b.id)) - Number(chosen.includes(a.id)) ||
         Number(b.priority === 'high') - Number(a.priority === 'high') ||
         Number(b.pinned) - Number(a.pinned) ||
         (a.date || '9999').localeCompare(b.date || '9999'),
     );
-  return open.slice(0, Math.max(12, chosen.length));
+  const selected = chosen.map((id) => find.task(id)).filter((t): t is Task => !!t);
+  const rest = open.filter((t) => !chosen.includes(t.id));
+  const terms = normalizeText(query.trim());
+  if (terms) {
+    const context = (t: Task) =>
+      normalizeText(
+        [t.title, find.project(t.projectId)?.title ?? '', find.area(effectiveArea(data, t))?.title ?? ''].join(' '),
+      );
+    return [...selected, ...rest.filter((t) => context(t).includes(terms)).slice(0, 20)];
+  }
+  const groups = new Map<string, Task[]>();
+  for (const t of rest) {
+    const key = t.projectId || 'area:' + effectiveArea(data, t);
+    groups.set(key, [...(groups.get(key) ?? []), t]);
+  }
+  const mixed: Task[] = [];
+  const queues = [...groups.values()];
+  while (mixed.length < 12 && queues.some((q) => q.length)) {
+    for (const queue of queues) if (queue.length && mixed.length < 12) mixed.push(queue.shift()!);
+  }
+  return [...selected, ...mixed];
+}
+
+export function candidateList(): Raw {
+  const state = reviewDraft();
+  const list = candidates();
+  if (!list.length)
+    return html`<p class="small muted">Nenhuma tarefa encontrada. Escreva uma nova prioridade abaixo.</p>`;
+  return html`${list.map((t) => {
+    const chosen = state.priorities.includes(t.id);
+    return html`<label class="review-item ${chosen ? 'chosen' : ''}"
+      ><input
+        type="checkbox"
+        class="check small"
+        data-review-priority="${t.id}"
+        ${chosen ? 'checked' : ''}
+        ${!chosen && state.priorities.length >= 3 ? 'disabled' : ''}
+      />
+      <span class="task-main"
+        ><span class="task-title">${t.title}</span
+        ><span class="task-meta"
+          >${t.date ? html`<span class="due">${icon('calendar')}${dateLabel(t.date)}</span>` : ''}${contextLabel(t)}</span
+        ></span
+      ></label
+    >`;
+  })}`;
 }
 
 function step(number: number, title: string, description: string, body: Raw): Raw {
@@ -178,26 +237,16 @@ ${state.adjust}</textarea>
   const priorities = html`<p class="small muted" id="review-priority-count">
       ${state.priorities.length} de 3 escolhidas
     </p>
-    <div class="task-list compact">
-      ${candidates().map((t) => {
-        const chosen = state.priorities.includes(t.id);
-        return html`<label class="review-item ${chosen ? 'chosen' : ''}"
-          ><input
-            type="checkbox"
-            class="check small"
-            data-review-priority="${t.id}"
-            ${chosen ? 'checked' : ''}
-            ${!chosen && state.priorities.length >= 3 ? 'disabled' : ''}
-          />
-          <span class="task-main"
-            ><span class="task-title">${t.title}</span
-            ><span class="task-meta"
-              >${t.date ? html`<span class="due">${icon('calendar')}${dateLabel(t.date)}</span>` : ''}${contextLabel(t)}</span
-            ></span
-          ></label
-        >`;
-      })}
-    </div>
+    <label class="search-field review-search"
+      >${icon('search')}<span class="sr-only">Buscar tarefas</span
+      ><input
+        id="review-priority-search"
+        type="search"
+        placeholder="Buscar por tarefa, projeto ou área…"
+        value="${state.query}"
+        autocomplete="off"
+    /></label>
+    <div class="task-list compact" id="review-candidates">${candidateList()}</div>
     <form class="capture" id="review-new-priority">
       <span class="capture-icon" aria-hidden="true">${icon('plus')}</span
       ><label class="sr-only" for="review-priority-title">Nova prioridade</label

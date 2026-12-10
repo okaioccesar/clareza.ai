@@ -44,6 +44,7 @@ export interface CaptureInput {
   time?: string;
   areaId?: string;
   projectId?: string;
+  milestoneId?: string;
 }
 
 /** Validates quick-capture input and returns a normalized task (not yet added). */
@@ -59,6 +60,7 @@ export function createTask(input: CaptureInput, workspace: Workspace, now = new 
       time: input.date ? input.time || '' : '',
       areaId: input.areaId || '',
       projectId: input.projectId || '',
+      milestoneId: input.milestoneId || '',
     },
     now,
   );
@@ -76,7 +78,7 @@ export function compareTasks(a: Task, b: Task): number {
   );
 }
 
-export type SuggestionReason = 'doing' | 'priority' | 'soon' | 'high' | 'oldest';
+export type SuggestionReason = 'doing' | 'priority' | 'soon' | 'milestone' | 'high' | 'oldest';
 export interface Suggestion {
   task: Task;
   reason: SuggestionReason;
@@ -115,6 +117,15 @@ export function suggestForToday(
     .filter((t) => t.date && t.date <= soonLimit)
     .sort(byDate)
     .forEach((t) => add(t, 'soon'));
+  // Tasks of a milestone that ends within a week.
+  const weekEnd = addDays(today, 7);
+  const urgent = new Set(
+    (workspace.milestones ?? []).filter((m) => m.dueDate && m.dueDate <= weekEnd).map((m) => m.id),
+  );
+  candidates
+    .filter((t) => urgent.has(t.milestoneId))
+    .sort(byDate)
+    .forEach((t) => add(t, 'milestone'));
   candidates
     .filter((t) => t.priority === 'high')
     .sort(byDate)

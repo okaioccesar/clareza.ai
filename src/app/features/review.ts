@@ -6,7 +6,7 @@ import { maybe, plural } from '../dom.ts';
 import { save, store } from '../store.ts';
 import { toast } from '../toast.ts';
 import { commit, render } from '../render.ts';
-import { reviewDraft } from '../views/review.ts';
+import { candidateList, reviewDraft } from '../views/review.ts';
 import { dateLabel } from '../format.ts';
 
 const inReview = () => !!maybe('.view-review');
@@ -79,6 +79,11 @@ export function setupReview() {
     const target = event.target as HTMLTextAreaElement;
     if (target.id === 'review-wins') reviewDraft().wins = target.value;
     if (target.id === 'review-adjust') reviewDraft().adjust = target.value;
+    if (target.id === 'review-priority-search') {
+      reviewDraft().query = target.value;
+      const list = maybe('#review-candidates');
+      if (list) list.innerHTML = candidateList().html;
+    }
   });
 
   // A new priority becomes a task without a date, so it shows up in the inbox and in Hoje.

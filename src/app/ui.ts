@@ -26,6 +26,8 @@ export const ui = {
   mode: 'list' as Mode,
   status: 'open' as StatusFilter,
   projectFilter: '',
+  /** Project view: show only the tasks of this milestone. */
+  milestoneFilter: '',
   query: '',
   weekOffset: 0,
   selectedDay: dateKey(),

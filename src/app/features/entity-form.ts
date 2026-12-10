@@ -12,6 +12,7 @@ import { toast } from '../toast.ts';
 import { COLOR_LABEL, STATUS_LABEL, dateLabel } from '../format.ts';
 import { commit, navigate } from '../render.ts';
 import { openHabitForm } from './habits.ts';
+import { milestonesOf } from '../../core/milestones.ts';
 
 export type Kind = 'task' | 'project' | 'page' | 'area';
 type Entity = Task | Project | Page | Area;
@@ -60,6 +61,23 @@ function areaOptions(selected: string, inherited: boolean): Raw {
 
 const contextArea = () => (ui.route.view === 'area' ? ui.route.id : '');
 const contextProject = () => (ui.route.view === 'project' ? ui.route.id : '');
+
+/** Milestone select, shown only when the task's project has milestones. */
+function milestoneField(projectId: string, selected: string): Raw {
+  const list = milestonesOf(store.data, projectId);
+  if (!list.length) return html``;
+  return html`<label class="field"
+    >Marco<select class="select" name="milestoneId">
+      <option value="">Sem marco</option>
+      ${list.map(
+        (m) =>
+          html`<option value="${m.id}" ${m.id === selected ? 'selected' : ''}>
+            ${m.title}${m.dueDate ? ' · até ' + dateLabel(m.dueDate).toLocaleLowerCase('pt-BR') : ''}
+          </option>`,
+      )}
+    </select></label
+  >`;
+}
 
 // ——— Repetition ———
 // The select offers common presets; "Personalizar" exposes interval, unit and weekdays.
@@ -234,6 +252,7 @@ function taskFields(task: Task | undefined, d: Defaults): Raw {
         </select></label
       >
     </div>
+    ${milestoneField(task?.projectId ?? d.projectId ?? contextProject(), task?.milestoneId ?? (ui.route.view === 'project' ? ui.milestoneFilter : ''))}
     <label class="field"
       >Notas <span class="optional">opcional</span
       ><textarea class="input" name="notes" rows="3" maxlength="2000">${task?.notes ?? d.notes ?? ''}</textarea>
@@ -452,6 +471,9 @@ function submit() {
       priority: v.priority!.value === 'high' ? 'high' : 'normal',
       projectId: v.projectId!.value,
       areaId: v.areaId!.value,
+      milestoneId: milestonesOf(data, v.projectId!.value).some((m) => m.id === v.milestoneId?.value)
+        ? v.milestoneId!.value
+        : '',
       pinned: v.pinned!.checked,
       ...repetition,
       repeatDay: scheduleChanged || !task.repeatDay ? Number(date.slice(-2)) || 1 : task.repeatDay,

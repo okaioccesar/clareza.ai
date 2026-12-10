@@ -2,6 +2,7 @@
 import type { BlockType, Status } from '../../core/model.ts';
 import { dateKey } from '../../core/dates.ts';
 import { createTask } from '../../core/day.ts';
+import { clearMilestones, splitIntoWeeks } from '../../core/milestones.ts';
 import { changeStatus, effectiveArea, newId } from '../../core/workspace.ts';
 import { $, all, maybe } from '../dom.ts';
 import { autosave, find, save, store } from '../store.ts';
@@ -16,7 +17,10 @@ import { openAssistant } from './assistant.ts';
 /** Tasks shown by the current list view, used when filters change. */
 function currentTasks() {
   const data = store.data;
-  if (ui.route.view === 'project') return data.tasks.filter((t) => t.projectId === ui.route.id);
+  if (ui.route.view === 'project')
+    return data.tasks.filter(
+      (t) => t.projectId === ui.route.id && (!ui.milestoneFilter || t.milestoneId === ui.milestoneFilter),
+    );
   if (ui.route.view === 'area') return data.tasks.filter((t) => effectiveArea(data, t) === ui.route.id);
   return data.tasks;
 }
@@ -95,6 +99,45 @@ function onClick(event: MouseEvent) {
       if (!moved.length) break;
       commit(moved.length === 1 ? 'Tarefa trazida para hoje.' : `${moved.length} tarefas trazidas para hoje.`, () => {
         before.forEach(([t, date]) => (t.date = date));
+        commit('Desfeito.');
+      });
+      break;
+    }
+    case 'milestone-filter':
+      ui.milestoneFilter = ui.milestoneFilter === id ? '' : id;
+      render();
+      break;
+    case 'milestone-split': {
+      const perWeek = Number(maybe<HTMLInputElement>('#milestone-per-week')?.value) || 5;
+      const before = { tasks: structuredClone(data.tasks), milestones: structuredClone(data.milestones) };
+      const created = splitIntoWeeks(data, id, perWeek, newId);
+      if (!created.length) break;
+      commit(`${created.length === 1 ? '1 marco criado' : `${created.length} marcos semanais criados`}.`, () => {
+        data.tasks = before.tasks;
+        data.milestones = before.milestones;
+        commit('Marcos desfeitos.');
+      });
+      break;
+    }
+    case 'milestone-clear': {
+      const before = { tasks: structuredClone(data.tasks), milestones: structuredClone(data.milestones) };
+      clearMilestones(data, id);
+      ui.milestoneFilter = '';
+      commit('Marcos removidos. As tarefas continuam no projeto.', () => {
+        data.tasks = before.tasks;
+        data.milestones = before.milestones;
+        commit('Marcos restaurados.');
+      });
+      break;
+    }
+    case 'archive-project': {
+      const project = find.project(id);
+      if (!project) break;
+      project.archived = !project.archived;
+      const open = data.tasks.filter((t) => t.projectId === project.id && !t.done).length;
+      const note = project.archived && open ? ` As ${open} tarefas em aberto continuam nas suas listas.` : '';
+      commit(project.archived ? `Projeto arquivado.${note}` : 'Projeto reativado.', () => {
+        project.archived = !project.archived;
         commit('Desfeito.');
       });
       break;
@@ -320,6 +363,7 @@ function onSubmit(event: SubmitEvent) {
         date: elements.date!.value,
         areaId: ui.route.view === 'area' ? ui.route.id : '',
         projectId: ui.route.view === 'project' ? ui.route.id : '',
+        milestoneId: ui.route.view === 'project' ? ui.milestoneFilter : '',
       },
       data,
     );

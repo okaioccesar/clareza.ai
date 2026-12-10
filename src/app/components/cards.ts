@@ -15,7 +15,7 @@ export function projectCard(project: Project): Raw {
   const area = find.area(project.areaId);
   return html`<button
     type="button"
-    class="tile project-tile ${project.color}"
+    class="tile project-tile ${project.color} ${project.archived ? 'archived' : ''}"
     data-action="nav"
     data-view="project"
     data-id="${project.id}"
@@ -25,7 +25,11 @@ export function projectCard(project: Project): Raw {
     >
     <span class="tile-title">${project.title}</span>
     <span class="tile-text">${project.description || 'Um espaço para reunir os próximos passos.'}</span>
-    <span class="progress-label"><span>${done}/${tasks.length} tarefas</span><span>${percent}%</span></span>
+    <span class="progress-label"
+      ><span
+        >${tasks.length ? `${done} de ${plural(tasks.length, 'tarefa concluída', 'tarefas concluídas')}` : 'Nenhuma tarefa ainda'}</span
+      ><span>${percent}%</span></span
+    >
     <span class="progress" aria-hidden="true"><i style="width:${percent}%"></i></span>
   </button>`;
 }
@@ -53,8 +57,8 @@ export function areaCard(area: Area): Raw {
     <span class="tile-title">${area.title}</span>
     <span class="tile-text">${area.description || 'Tarefas, projetos e ideias desta parte da vida.'}</span>
     <span class="tile-stats"
-      ><span>${plural(tasks, 'tarefa', 'tarefas')}</span><span>${plural(projects, 'projeto', 'projetos')}</span
-      ><span>${plural(pages, 'página', 'páginas')}</span></span
+      ><span>${plural(tasks, 'tarefa em aberto', 'tarefas em aberto')}</span
+      ><span>${plural(projects, 'projeto', 'projetos')}</span><span>${plural(pages, 'página', 'páginas')}</span></span
     >
   </button>`;
 }
