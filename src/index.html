@@ -240,6 +240,7 @@
           <div class="dialog-actions">
             <button type="button" id="entity-delete" class="text-button danger" hidden>Excluir</button>
             <button type="button" id="entity-duplicate" class="text-button" hidden>Duplicar</button>
+            <button type="button" id="entity-habit" class="text-button" hidden>Virar hábito</button>
             <span class="spacer"></span>
             <button type="button" class="button secondary" data-close>Cancelar</button>
             <button type="submit" class="button primary">Salvar</button>
@@ -260,6 +261,26 @@
           <p id="money-message" class="form-message error" role="alert"></p>
           <div class="dialog-actions">
             <button type="button" id="money-delete" class="text-button danger" hidden>Excluir</button>
+            <span class="spacer"></span>
+            <button type="button" class="button secondary" data-close>Cancelar</button>
+            <button type="submit" class="button primary">Salvar</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog id="habit-dialog" class="dialog" aria-labelledby="habit-title">
+        <form id="habit-form" novalidate>
+          <div class="dialog-top">
+            <span class="eyebrow">Hábito</span
+            ><button type="button" class="icon-button" data-close aria-label="Fechar">
+              <span data-icon="x"></span>
+            </button>
+          </div>
+          <h2 id="habit-title"></h2>
+          <div id="habit-fields" class="fields"></div>
+          <p id="habit-message" class="form-message error" role="alert"></p>
+          <div class="dialog-actions">
+            <button type="button" id="habit-archive" class="text-button danger" hidden>Arquivar</button>
             <span class="spacer"></span>
             <button type="button" class="button secondary" data-close>Cancelar</button>
             <button type="submit" class="button primary">Salvar</button>

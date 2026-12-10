@@ -1,6 +1,9 @@
 /** "Hoje": the day at a glance, quick capture and the daily notes. */
 import { dateKey, weekDates } from '../../core/dates.ts';
-import { dayTasks, summary, type DayFilter } from '../../core/day.ts';
+import { dayTasks, suggestForToday, summary, type DayFilter, type Suggestion } from '../../core/day.ts';
+import { describeDays, doneOn, habitStreak, habitsFor } from '../../core/habits.ts';
+import { balance, dueState, mainAccount, money, monthSummary, upcomingBills } from '../../core/finance.ts';
+import { dueRow } from './finance.ts';
 import { isReviewDue, weekPriorities } from '../../core/review.ts';
 import { dailyCompletions, streak } from '../../core/stats.ts';
 import { sparkBars } from '../components/charts.ts';
@@ -60,6 +63,137 @@ function headline(stats: ReturnType<typeof summary>): string {
   if (stats.late) parts.push(plural(stats.late, 'atrasada', 'atrasadas'));
   if (stats.done) parts.push(plural(stats.done, 'concluída', 'concluídas'));
   return parts.join(' · ');
+}
+
+const REASON: Record<Suggestion['reason'], string> = {
+  doing: 'Em andamento',
+  priority: 'Prioridade da semana',
+  soon: '',
+  high: 'Prioridade alta',
+  oldest: 'Esperando há um tempo',
+};
+
+function reasonText(s: Suggestion): string {
+  if (s.reason !== 'soon') return REASON[s.reason];
+  if (s.days < 0) return s.days === -1 ? 'Venceu ontem' : `Venceu há ${-s.days} dias`;
+  return s.days === 1 ? 'Vence amanhã' : `Vence em ${s.days} dias`;
+}
+
+function habitsPanel(today: string): Raw {
+  const data = store.data;
+  const habits = habitsFor(data.habits, today);
+  const total = data.habits.filter((h) => !h.archived).length;
+  if (!total)
+    return html`<section class="panel habits-panel empty" aria-labelledby="habits-heading">
+      <div class="section-heading"><h2 id="habits-heading">Hábitos</h2></div>
+      <p class="small muted">Leitura, treino, oração… Marque o que fez e acompanhe a sequência de cada um.</p>
+      <button type="button" class="button secondary" data-action="habit-new">${icon('plus')}Criar hábito</button>
+    </section>`;
+  const done = habits.filter((h) => doneOn(h, today)).length;
+  return html`<section class="panel habits-panel" aria-labelledby="habits-heading">
+    <div class="section-heading">
+      <h2 id="habits-heading">Hábitos de hoje <span class="count">${done}/${habits.length}</span></h2>
+      <button type="button" class="text-button" data-action="habit-new">${icon('plus')}Hábito</button>
+    </div>
+    ${
+      habits.length
+        ? html`<ul class="habit-list">
+            ${habits.map((h) => {
+              const checked = doneOn(h, today);
+              const series = habitStreak(h, today);
+              return html`<li class="habit ${checked ? 'done' : ''}" style="--habit:var(--${h.color})">
+                <button
+                  type="button"
+                  class="habit-check"
+                  data-action="habit-toggle"
+                  data-id="${h.id}"
+                  aria-pressed="${checked}"
+                  aria-label="${checked ? 'Desmarcar' : 'Marcar'} ${h.title} hoje"
+                >
+                  ${icon('check')}
+                </button>
+                <button type="button" class="habit-main" data-action="habit-edit" data-id="${h.id}">
+                  <strong>${h.title}</strong>
+                  <small>${describeDays(h.days)} · ${series.week.done}/${series.week.planned} na semana</small>
+                </button>
+                <span
+                  class="habit-streak ${series.current ? 'active' : ''}"
+                  title="Recorde: ${plural(series.best, 'dia', 'dias')}"
+                  >${icon('flame')}${series.current}</span
+                >
+              </li>`;
+            })}
+          </ul>`
+        : html`<p class="small muted">Nenhum hábito planejado para hoje. Aproveite o descanso.</p>`
+    }
+  </section>`;
+}
+
+function suggestionsPanel(today: string, openToday: number, priorities: string[]): Raw {
+  if (openToday >= 5) return html``;
+  const suggestions = suggestForToday(store.data, today, 5 - openToday, priorities);
+  if (!suggestions.length) return html``;
+  return html`<section class="panel suggestions" aria-labelledby="suggestions-heading">
+    <div class="section-heading">
+      <h2 id="suggestions-heading">${openToday ? 'Para completar o dia' : 'Sugestões para hoje'}</h2>
+      <button
+        type="button"
+        class="text-button"
+        data-action="plan-all"
+        data-ids="${suggestions.map((s) => s.task.id).join()}"
+      >
+        Trazer todas${icon('arrow')}
+      </button>
+    </div>
+    <p class="small muted">Montei a partir dos seus prazos, prioridades e do que está em andamento.</p>
+    <ul class="suggestion-list">
+      ${suggestions.map(
+        (s) =>
+          html`<li>
+            <button type="button" class="suggestion-main" data-action="edit-task" data-id="${s.task.id}">
+              <strong>${s.task.title}</strong
+              ><small class="${s.days < 0 && s.reason === 'soon' ? 'late' : ''}">${reasonText(s)}</small>
+            </button>
+            <button type="button" class="button secondary small-button" data-action="plan-today" data-id="${s.task.id}">
+              Hoje
+            </button>
+          </li>`,
+      )}
+    </ul>
+  </section>`;
+}
+
+function moneyPanel(today: string): Raw {
+  const finance = store.data.finance;
+  const account = mainAccount(finance);
+  const due = upcomingBills(finance, today, 1).filter((d) =>
+    ['overdue', 'today', 'tomorrow'].includes(dueState(d.due, today)),
+  );
+  if (!account && !due.length) return html``;
+  const income = monthSummary(finance, today.slice(0, 7)).income;
+  return html`<section class="panel money-today" aria-labelledby="money-today-heading">
+    ${sectionHeading('Dinheiro', linkButton('Finanças', 'finance'))}
+    <div class="money-today-stats">
+      ${
+        account
+          ? html`<div>
+              <span class="small muted">${account.name}</span>
+              <strong class="${balance(finance, account, today) < 0 ? 'negative' : ''}"
+                >${money(balance(finance, account, today))}</strong
+              >
+            </div>`
+          : ''
+      }
+      <div><span class="small muted">Entrou no mês</span><strong class="positive">${money(income)}</strong></div>
+    </div>
+    ${
+      due.length
+        ? html`<ul class="bills">
+            ${due.map((d) => dueRow(d, today))}
+          </ul>`
+        : html`<p class="small muted">Nada vencendo hoje ou amanhã.</p>`
+    }
+  </section>`;
 }
 
 export function todayView(): Raw {
@@ -155,6 +289,7 @@ export function todayView(): Raw {
               </section>`
             : ''
         }
+        ${habitsPanel(today)}
         <section class="panel" aria-labelledby="tasks-heading">
           <div class="section-heading">
             <h2 id="tasks-heading">Na sua mesa</h2>
@@ -178,8 +313,14 @@ export function todayView(): Raw {
             ${taskList(tasks, emptyState(...EMPTY[ui.dayFilter], undefined, ui.dayFilter === 'done' ? 'check' : 'sun'))}
           </div>
         </section>
+        ${suggestionsPanel(
+          today,
+          stats.open,
+          priorities.map((t) => t.id),
+        )}
       </div>
       <aside class="column-side" aria-label="Apoio do dia">
+        ${moneyPanel(today)}
         <section class="panel note-panel">
           <label for="daily-note"
             ><h2>Intenção do dia</h2>

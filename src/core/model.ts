@@ -1,4 +1,5 @@
 import type { Finance } from './finance.ts';
+import type { Habit } from './habits.ts';
 
 /** Shared data model. The workspace is stored as one JSON document (format version 3). */
 
@@ -103,4 +104,5 @@ export interface Workspace {
   scratch: string;
   reviews: Record<string, Review>;
   finance: Finance;
+  habits: Habit[];
 }

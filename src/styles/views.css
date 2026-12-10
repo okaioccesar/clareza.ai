@@ -1741,3 +1741,301 @@
     letter-spacing: -0.03em;
   }
 }
+
+/* ——— Finanças: contas a pagar, dívidas, orçamento, categorias ——— */
+.form-section {
+  margin: 10px 0 2px;
+  color: var(--faint);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.due-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.due-row .small-button {
+  margin: 0;
+}
+
+.due-main {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+}
+
+.due-main strong,
+.due-main small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.due-main small {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.due-main:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.due-row.overdue .due-when {
+  color: var(--danger);
+  font-weight: 650;
+}
+
+.due-row.today .due-when,
+.due-row.tomorrow .due-when {
+  color: var(--warning);
+  font-weight: 650;
+}
+
+.debt-card {
+  display: grid;
+  gap: 6px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+
+.debt-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.debt-top .small-button,
+.debt-top .badge {
+  margin: 0;
+}
+
+.budget-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.budget-list li {
+  display: grid;
+  gap: 5px;
+}
+
+.budget-list i,
+.budget-field i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border-radius: 3px;
+}
+
+.budget-fields {
+  display: grid;
+  gap: 8px;
+}
+
+.budget-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+
+.category-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.category-row input[type='color'] {
+  width: 36px;
+  height: 36px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.category-note {
+  padding: 0 6px;
+}
+
+.money-dialog .fields {
+  max-height: min(70vh, 640px);
+  overflow-y: auto;
+}
+
+/* ——— Hoje: hábitos, sugestões e dinheiro ——— */
+
+.habits-panel.empty .button {
+  justify-self: start;
+}
+
+.habit-list,
+.suggestion-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.habit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition: background var(--fast) var(--ease);
+}
+
+.habit.done {
+  background: var(--surface-2);
+}
+
+.habit-check {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 2px solid var(--habit, var(--green));
+  border-radius: 50%;
+  color: transparent;
+  transition:
+    background var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.habit-check .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.habit-check:hover {
+  color: var(--habit, var(--green));
+}
+
+.habit.done .habit-check {
+  background: var(--habit, var(--green));
+  color: #fff;
+}
+
+.habit-main {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+}
+
+.habit-main strong,
+.suggestion-main strong {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.habit.done .habit-main strong {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.habit-main small,
+.suggestion-main small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.habit-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--faint);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.habit-streak .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.habit-streak.active {
+  color: var(--orange);
+}
+
+.suggestions {
+  border-style: dashed;
+}
+
+.suggestion-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+}
+
+.suggestion-list li:first-child {
+  border-top: 0;
+}
+
+.suggestion-main {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+}
+
+.suggestion-main small.late {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.money-today-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.money-today-stats div {
+  display: grid;
+  gap: 2px;
+}
+
+.money-today-stats strong {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.money-today-stats .negative {
+  color: var(--danger);
+}
+
+.money-today-stats .positive {
+  color: var(--success);
+}
+
+.weekday-picker + .chips,
+.chips + .weekday-picker {
+  margin-top: 8px;
+}

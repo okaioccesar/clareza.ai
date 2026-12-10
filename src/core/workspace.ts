@@ -6,6 +6,7 @@ import { BLOCK_TYPES, COLORS, REPEATS } from './model.ts';
 import type { Area, Block, Color, Page, Project, Review, Status, Subtask, Task, Workspace } from './model.ts';
 import { dateKey, isDateKey, isTime } from './dates.ts';
 import { emptyFinance, normalizeFinance } from './finance.ts';
+import { normalizeHabits } from './habits.ts';
 import { nextDate, normalizeDays, normalizeEvery, type RepeatRule } from './recurrence.ts';
 
 export { nextDate };
@@ -45,6 +46,7 @@ export function emptyWorkspace(): Workspace {
     scratch: '',
     reviews: {},
     finance: emptyFinance(),
+    habits: [],
   };
 }
 
@@ -116,6 +118,7 @@ export function normalize(raw: unknown): Workspace {
     scratch: text(raw.scratch, 20000),
     reviews,
     finance: normalizeFinance(raw.finance),
+    habits: normalizeHabits(raw.habits, areaId),
   };
 }
 
@@ -196,7 +199,11 @@ export function merge(existing: Workspace, incoming: Workspace): Workspace {
     finance: {
       accounts: lastById([...incoming.finance.accounts, ...existing.finance.accounts]),
       transactions: lastById([...incoming.finance.transactions, ...existing.finance.transactions]),
+      bills: lastById([...incoming.finance.bills, ...existing.finance.bills]),
+      categories: lastById([...incoming.finance.categories, ...existing.finance.categories]),
+      budgets: { ...incoming.finance.budgets, ...existing.finance.budgets },
     },
+    habits: lastById([...incoming.habits, ...existing.habits]),
   });
 }
 

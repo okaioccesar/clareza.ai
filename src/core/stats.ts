@@ -38,6 +38,8 @@ export function dailyCompletions(workspace: Workspace, days: number, today = dat
  */
 export function streak(workspace: Workspace, today = dateKey()): { current: number; best: number } {
   const counts = countsByDay(workspace);
+  // Checking a habit also keeps the streak alive.
+  for (const habit of workspace.habits) for (const day of habit.log) counts.set(day, (counts.get(day) || 0) + 1);
   let current = 0;
   let cursor = counts.get(today) ? today : addDays(today, -1);
   while (counts.get(cursor)) {

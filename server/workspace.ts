@@ -30,14 +30,23 @@ export function validateWrite(body: unknown): WorkspaceWrite {
     Array.isArray(data.daily)
   )
     throw new Error('O formato do espaço não é válido.');
-  const finance = (data.finance ?? {}) as { accounts?: unknown[]; transactions?: unknown[] };
+  const finance = (data.finance ?? {}) as {
+    accounts?: unknown[];
+    transactions?: unknown[];
+    bills?: unknown[];
+    categories?: unknown[];
+  };
   if (
     data.tasks.length > 10000 ||
     data.projects.length > 1000 ||
     data.pages.length > 1000 ||
     data.areas.length > 200 ||
     (finance.accounts?.length ?? 0) > 200 ||
-    (finance.transactions?.length ?? 0) > MAX_TRANSACTIONS
+    (finance.transactions?.length ?? 0) > MAX_TRANSACTIONS ||
+    (finance.bills?.length ?? 0) > 300 ||
+    (finance.categories?.length ?? 0) > 100 ||
+    (Array.isArray(data.habits) ? data.habits.length : 0) > 50 ||
+    (Array.isArray(data.milestones) ? data.milestones.length : 0) > 2000
   )
     throw new Error('O espaço excedeu o limite de registros desta versão. Exporte uma cópia.');
   if (Buffer.byteLength(JSON.stringify(data)) > 2 * 1024 * 1024)

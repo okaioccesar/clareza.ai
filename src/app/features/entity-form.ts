@@ -11,6 +11,7 @@ import { ui } from '../ui.ts';
 import { toast } from '../toast.ts';
 import { COLOR_LABEL, STATUS_LABEL, dateLabel } from '../format.ts';
 import { commit, navigate } from '../render.ts';
+import { openHabitForm } from './habits.ts';
 
 export type Kind = 'task' | 'project' | 'page' | 'area';
 type Entity = Task | Project | Page | Area;
@@ -78,8 +79,8 @@ const UNITS: [Exclude<Repeat, 'none'>, string][] = [
   ['monthly', 'meses'],
   ['yearly', 'anos'],
 ];
-const WEEKDAY_LETTERS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
-const WEEKDAY_NAMES = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+export const WEEKDAY_LETTERS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+export const WEEKDAY_NAMES = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 
 function presetOf(task: Task | undefined): Preset {
   if (!task || task.repeat === 'none') return 'none';
@@ -345,6 +346,7 @@ export function openEntity(kind: Kind, entity?: Entity | null, defaults: Default
   $('#entity-title').textContent = entity ? `Editar ${noun}` : `${article} ${noun}`;
   $('#entity-delete').hidden = !entity;
   $('#entity-duplicate').hidden = !entity || kind !== 'task';
+  $('#entity-habit').hidden = !entity || kind !== 'task';
   subtasks = kind === 'task' ? structuredClone((entity as Task | undefined)?.subtasks ?? []) : [];
 
   const body =
@@ -581,6 +583,10 @@ export function setupEntityForm() {
   });
   $('#entity-delete').addEventListener('click', remove);
   $('#entity-duplicate').addEventListener('click', duplicate);
+  $('#entity-habit').addEventListener('click', () => {
+    const task = editing?.kind === 'task' ? find.task(editing.id) : undefined;
+    if (task) openHabitForm(undefined, task);
+  });
   element.addEventListener('input', (event) => {
     const target = event.target as HTMLInputElement;
     target.setCustomValidity?.('');

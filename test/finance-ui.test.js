@@ -132,3 +132,67 @@ test('receita entra no resumo do mês e o filtro por conta funciona', async (t) 
   assert.match(app.text('.finance-columns'), /Só Carteira/);
   assert.doesNotMatch(app.text('.finance-columns'), /Salário/);
 });
+
+test('conta a pagar mensal: cadastra, paga e vence no mês seguinte, com desfazer', async (t) => {
+  const app = await open(t, { finance: { accounts: [checking], transactions: [] } });
+  await app.go('#finance');
+  app.$('[data-action="finance-new-bill"][data-kind="bill"]').click();
+  fill(app, { title: 'Aluguel', amount: '1.500', dueDate: today });
+  app.submit('#money-form');
+  const [bill] = app.data().finance.bills;
+  assert.equal(bill.monthly, true);
+  assert.equal(bill.category, 'bills');
+  assert.match(app.text('.bills'), /Aluguel/);
+  assert.match(app.text('.bills'), /Vence hoje/);
+
+  app.$(`[data-action="finance-pay-bill"][data-id="${bill.id}"]`).click();
+  assert.equal(app.$('[name="amount"]').value, '1500,00');
+  app.submit('#money-form');
+  const after = app.data().finance;
+  assert.equal(after.transactions.length, 1);
+  assert.equal(after.transactions[0].billId, bill.id);
+  assert.notEqual(after.bills[0].dueDate, today);
+  app.$('#toast button').click();
+  assert.equal(app.data().finance.transactions.length, 0);
+  assert.equal(app.data().finance.bills[0].dueDate, today);
+});
+
+test('dívida com meta mostra quanto pagar por mês', async (t) => {
+  const app = await open(t, { finance: { accounts: [checking], transactions: [] } });
+  await app.go('#finance');
+  app.$('[data-action="finance-new-bill"][data-kind="debt"]').click();
+  assert.equal(app.$('[name="billKind"]:checked').value, 'debt');
+  fill(app, { title: 'Cartão renegociado', total: '1.200', amount: '100', dueDate: today });
+  assert.match(app.text('#money-hint'), /12 pagamentos/);
+  app.submit('#money-form');
+  assert.equal(app.data().finance.bills[0].kind, 'debt');
+  assert.match(app.text('.debt-card'), /Falta R\$\s1\.200,00/);
+});
+
+test('orçamento e categorias próprias', async (t) => {
+  const app = await open(t, { finance: { accounts: [checking], transactions: [] } });
+  await app.go('#finance');
+  app.$('[data-action="finance-categories"]').click();
+  fill(app, { 'new-label': 'Pets' });
+  app.submit('#money-form');
+  const pets = app.data().finance.categories.find((c) => c.label === 'Pets');
+  assert.ok(pets);
+  app.$('[data-action="finance-budget"]').click();
+  fill(app, { 'budget-fuel': '400', [`budget-${pets.id}`]: '150' });
+  app.submit('#money-form');
+  assert.deepEqual(app.data().finance.budgets, { fuel: 40000, [pets.id]: 15000 });
+  assert.match(app.text('.budget-list'), /Combustível/);
+});
+
+test('marcar conta principal desmarca a outra', async (t) => {
+  const other = { ...checking, id: 'acc-2', name: 'Inter', primary: true };
+  const app = await open(t, { finance: { accounts: [checking, other], transactions: [] } });
+  await app.go('#finance');
+  app.$(`[data-action="finance-edit-account"][data-id="${checking.id}"]`).click();
+  app.$('[name="primary"]').checked = true;
+  app.submit('#money-form');
+  assert.deepEqual(
+    app.data().finance.accounts.map((a) => a.primary),
+    [true, false],
+  );
+});

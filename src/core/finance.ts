@@ -36,6 +36,8 @@ export interface Account {
   /** Due date of the first installment still to pay when the account was added. */
   firstDueDate: string;
   archived: boolean;
+  /** The main account: its balance shows on the Today screen. At most one. */
+  primary: boolean;
 }
 
 export interface Transaction {
@@ -53,40 +55,106 @@ export interface Transaction {
   group: string;
   installment: number;
   installments: number;
+  /** Payment of a bill or debt (Bill.id), or ''. */
+  billId: string;
   createdAt: string;
 }
 
-export interface Finance {
-  accounts: Account[];
-  transactions: Transaction[];
+export const BILL_KINDS = ['bill', 'debt'] as const;
+export type BillKind = (typeof BILL_KINDS)[number];
+
+/**
+ * Something to pay: a bill (rent, power, phone) or a debt being paid off.
+ * Paying it records an expense; a monthly bill then moves to the next month.
+ */
+export interface Bill {
+  id: string;
+  kind: BillKind;
+  title: string;
+  /** Amount of each payment, in cents. */
+  amount: number;
+  /** Next due date (YYYY-MM-DD). */
+  dueDate: string;
+  /** Monthly bills come back every month on `dueDay`. */
+  monthly: boolean;
+  dueDay: number;
+  category: string;
+  /** Account usually used to pay it ('' = choose when paying). */
+  accountId: string;
+  /** Debts: total still owed when added, and the date to be free of it ('' = no goal). */
+  total: number;
+  goalDate: string;
+  /** One-off bills: when it was paid ('' = open). */
+  paidAt: string;
+  archived: boolean;
+  createdAt: string;
 }
 
 export interface Category {
   id: string;
   label: string;
   color: string;
+  kind: 'expense' | 'income';
 }
 
+export interface Finance {
+  accounts: Account[];
+  transactions: Transaction[];
+  bills: Bill[];
+  categories: Category[];
+  /** Monthly budget per expense category id, in cents. */
+  budgets: Record<string, number>;
+}
+
+const expense = (id: string, label: string, color: string): Category => ({ id, label, color, kind: 'expense' });
+const income = (id: string, label: string, color: string): Category => ({ id, label, color, kind: 'income' });
+
 export const EXPENSE_CATEGORIES: Category[] = [
-  { id: 'food', label: 'Alimentação', color: '#e0662a' },
-  { id: 'home', label: 'Moradia', color: '#3f6ee8' },
-  { id: 'transport', label: 'Transporte', color: '#8360cf' },
-  { id: 'health', label: 'Saúde', color: '#2f9467' },
-  { id: 'education', label: 'Educação', color: '#0e9aa7' },
-  { id: 'leisure', label: 'Lazer', color: '#d24f78' },
-  { id: 'shopping', label: 'Compras', color: '#c08a00' },
-  { id: 'bills', label: 'Contas e serviços', color: '#6b7a8f' },
-  { id: 'subscriptions', label: 'Assinaturas', color: '#a35ad1' },
-  { id: 'other', label: 'Outros', color: '#9a9c93' },
+  expense('food', 'Alimentação', '#e0662a'),
+  expense('home', 'Moradia', '#3f6ee8'),
+  expense('transport', 'Transporte', '#8360cf'),
+  expense('fuel', 'Combustível', '#b5532d'),
+  expense('health', 'Saúde', '#2f9467'),
+  expense('education', 'Educação', '#0e9aa7'),
+  expense('leisure', 'Lazer', '#d24f78'),
+  expense('shopping', 'Compras', '#c08a00'),
+  expense('bills', 'Contas e serviços', '#6b7a8f'),
+  expense('subscriptions', 'Assinaturas', '#a35ad1'),
+  expense('debts', 'Dívidas', '#c8412b'),
+  expense('other', 'Outros', '#9a9c93'),
 ];
 export const INCOME_CATEGORIES: Category[] = [
-  { id: 'salary', label: 'Salário', color: '#4f8a00' },
-  { id: 'extra', label: 'Renda extra', color: '#7cb518' },
-  { id: 'yield', label: 'Rendimentos', color: '#2f9467' },
-  { id: 'other-income', label: 'Outras receitas', color: '#9a9c93' },
+  income('salary', 'Salário', '#4f8a00'),
+  income('extra', 'Renda extra', '#7cb518'),
+  income('yield', 'Rendimentos', '#2f9467'),
+  income('other-income', 'Outras receitas', '#9a9c93'),
 ];
-const ALL_CATEGORIES = [...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES];
-export const category = (id: string): Category => ALL_CATEGORIES.find((c) => c.id === id) ?? EXPENSE_CATEGORIES.at(-1)!;
+export const DEFAULT_CATEGORIES = [...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES];
+/** Fallback categories: they always exist and cannot be removed. */
+export const FIXED_CATEGORIES = ['other', 'other-income'];
+export const CATEGORY_COLORS = [
+  '#e0662a',
+  '#3f6ee8',
+  '#8360cf',
+  '#b5532d',
+  '#2f9467',
+  '#0e9aa7',
+  '#d24f78',
+  '#c08a00',
+  '#6b7a8f',
+  '#a35ad1',
+  '#c8412b',
+  '#4f8a00',
+  '#7cb518',
+  '#9a9c93',
+];
+const FALLBACK = DEFAULT_CATEGORIES.find((c) => c.id === 'other')!;
+
+/** The category with this id (from the person's list), or "Outros". */
+export const category = (finance: Pick<Finance, 'categories'>, id: string): Category =>
+  finance.categories.find((c) => c.id === id) ?? DEFAULT_CATEGORIES.find((c) => c.id === id) ?? FALLBACK;
+export const categoriesOf = (finance: Pick<Finance, 'categories'>, kind: Category['kind']) =>
+  finance.categories.filter((c) => c.kind === kind);
 
 export const MAX_CENTS = 100_000_000_00; // R$ 100 milhões
 export const MAX_TRANSACTIONS = 20_000;
@@ -105,10 +173,38 @@ const day = (v: unknown, fallback: number) => {
   return Number.isInteger(n) && n >= 1 && n <= 31 ? n : fallback;
 };
 
-export const emptyFinance = (): Finance => ({ accounts: [], transactions: [] });
+export const emptyFinance = (): Finance => ({
+  accounts: [],
+  transactions: [],
+  bills: [],
+  categories: DEFAULT_CATEGORIES.map((c) => ({ ...c })),
+  budgets: {},
+});
+
+const COLOR_PATTERN = /^#[0-9a-f]{6}$/i;
+
+function normalizeCategories(raw: unknown): Category[] {
+  // Older workspaces have no list yet: they start with the defaults (Combustível included).
+  if (!Array.isArray(raw)) return DEFAULT_CATEGORIES.map((c) => ({ ...c }));
+  const seen = new Set<string>();
+  const list = raw
+    .filter((c): c is Raw => isObject(c) && typeof c.id === 'string' && !!c.id && typeof c.label === 'string')
+    .filter((c) => !seen.has(c.id as string) && !!seen.add(c.id as string))
+    .slice(0, 100)
+    .map((c) => ({
+      id: text(c.id, 80),
+      label: text(c.label, 40).trim() || 'Categoria',
+      color: COLOR_PATTERN.test(String(c.color)) ? String(c.color) : '#9a9c93',
+      kind: c.kind === 'income' ? ('income' as const) : ('expense' as const),
+    }));
+  for (const id of FIXED_CATEGORIES) if (!seen.has(id)) list.push({ ...DEFAULT_CATEGORIES.find((c) => c.id === id)! });
+  return list;
+}
 
 export function normalizeFinance(raw: unknown): Finance {
   if (!isObject(raw)) return emptyFinance();
+  const categories = normalizeCategories(raw.categories);
+  const categoryKind = new Map(categories.map((c) => [c.id, c.kind]));
   const seen = new Set<string>();
   const accounts: Account[] = (Array.isArray(raw.accounts) ? raw.accounts : [])
     .filter((a): a is Raw => isObject(a) && typeof a.id === 'string' && typeof a.name === 'string')
@@ -133,8 +229,15 @@ export function normalizeFinance(raw: unknown): Finance {
         paidBefore: Math.min(installments, Math.max(0, Math.trunc(Number(a.paidBefore)) || 0)),
         firstDueDate: isDateKey(a.firstDueDate) ? a.firstDueDate : '',
         archived: !!a.archived,
+        primary: !!a.primary,
       };
     });
+  // Only one main account, and only cash/checking/savings can be it.
+  let primaryFound = false;
+  for (const a of accounts) {
+    if (a.primary && ASSET_KINDS.includes(a.kind) && !a.archived && !primaryFound) primaryFound = true;
+    else a.primary = false;
+  }
   const accountIds = new Set(accounts.map((a) => a.id));
   const txIds = new Set<string>();
   const transactions: Transaction[] = (Array.isArray(raw.transactions) ? raw.transactions : [])
@@ -152,7 +255,7 @@ export function normalizeFinance(raw: unknown): Finance {
         category:
           kind === 'transfer'
             ? ''
-            : ALL_CATEGORIES.some((c) => c.id === t.category)
+            : categoryKind.get(t.category as string) === kind
               ? (t.category as string)
               : kind === 'income'
                 ? 'other-income'
@@ -162,6 +265,7 @@ export function normalizeFinance(raw: unknown): Finance {
         group: text(t.group, 200),
         installment: Math.min(installments, Math.max(1, Math.trunc(Number(t.installment)) || 1)),
         installments,
+        billId: text(t.billId, 200),
         createdAt: text(t.createdAt, 50),
       };
     })
@@ -173,8 +277,55 @@ export function normalizeFinance(raw: unknown): Finance {
         (t.kind !== 'transfer' || (accountIds.has(t.toAccountId) && t.toAccountId !== t.accountId)),
     )
     .slice(0, MAX_TRANSACTIONS);
-  return { accounts, transactions };
+
+  const billIds = new Set<string>();
+  const bills: Bill[] = (Array.isArray(raw.bills) ? raw.bills : [])
+    .filter((b): b is Raw => isObject(b) && typeof b.id === 'string' && typeof b.title === 'string')
+    .filter((b) => !billIds.has(b.id as string) && !!billIds.add(b.id as string))
+    .slice(0, 300)
+    .map((b) => {
+      const dueDate = isDateKey(b.dueDate) ? b.dueDate : dateKey();
+      return {
+        id: b.id as string,
+        kind: b.kind === 'debt' ? ('debt' as const) : ('bill' as const),
+        title: text(b.title, 120).trim() || 'Conta',
+        amount: cents(b.amount),
+        dueDate,
+        monthly: !!b.monthly,
+        dueDay: day(b.dueDay, fromKey(dueDate).getDate()),
+        category: categoryKind.get(b.category as string) === 'expense' ? (b.category as string) : 'other',
+        accountId: accountIds.has(b.accountId as string) ? (b.accountId as string) : '',
+        total: cents(b.total),
+        goalDate: isDateKey(b.goalDate) ? b.goalDate : '',
+        paidAt: isDateKey(b.paidAt) ? b.paidAt : '',
+        archived: !!b.archived,
+        createdAt: text(b.createdAt, 50),
+      };
+    });
+
+  const budgets: Record<string, number> = {};
+  if (isObject(raw.budgets))
+    for (const [id, amount] of Object.entries(raw.budgets))
+      if (categoryKind.get(id) === 'expense' && cents(amount) > 0) budgets[id] = cents(amount);
+
+  return { accounts, transactions, bills, categories, budgets };
 }
+
+// ——— Categories ———
+
+/** Removes a category: its entries, bills and budget move to "Outros". */
+export function removeCategory(finance: Finance, id: string): void {
+  const target = finance.categories.find((c) => c.id === id);
+  if (!target || FIXED_CATEGORIES.includes(id)) return;
+  const fallback = target.kind === 'income' ? 'other-income' : 'other';
+  finance.categories = finance.categories.filter((c) => c.id !== id);
+  for (const t of finance.transactions) if (t.category === id) t.category = fallback;
+  for (const b of finance.bills) if (b.category === id) b.category = 'other';
+  delete finance.budgets[id];
+}
+
+export const categoryUsage = (finance: Finance, id: string) =>
+  finance.transactions.filter((t) => t.category === id).length + finance.bills.filter((b) => b.category === id).length;
 
 // ——— Dates ———
 
@@ -406,34 +557,194 @@ export function overview(finance: Finance, today = dateKey()): Overview {
   return { available, cardDebt, loanDebt, netWorth: available - cardDebt - loanDebt };
 }
 
-/** Bills coming up in the next `days` days: card invoices and loan installments. */
-export function upcomingBills(
+/** The main account: the one marked as main, else the first checking account, else any cash/savings. */
+export function mainAccount(finance: Finance): Account | undefined {
+  const assets = finance.accounts.filter((a) => !a.archived && ASSET_KINDS.includes(a.kind));
+  return assets.find((a) => a.primary) ?? assets.find((a) => a.kind === 'checking') ?? assets[0];
+}
+
+// ——— Bills and debts ———
+
+export const billPayments = (finance: Finance, bill: Bill) => finance.transactions.filter((t) => t.billId === bill.id);
+
+export interface DebtStatus {
+  paid: number;
+  remaining: number;
+  percent: number;
+  /** With a goal date: how much to pay per month to make it ('' goal → 0). */
+  monthlyNeeded: number;
+  monthsLeft: number;
+  /** When it ends paying `amount` every month ('' when there is no amount). */
+  projectedEnd: string;
+  onTrack: boolean;
+}
+
+const monthsBetween = (from: string, to: string) => {
+  const a = fromKey(from);
+  const b = fromKey(to);
+  return (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth();
+};
+
+export function debtStatus(finance: Finance, bill: Bill, today = dateKey()): DebtStatus {
+  const paid = billPayments(finance, bill).reduce((sum, t) => sum + t.amount, 0);
+  const remaining = Math.max(0, bill.total - paid);
+  const monthsLeft = bill.goalDate && bill.goalDate >= today ? monthsBetween(today, bill.goalDate) + 1 : 0;
+  const monthlyNeeded = monthsLeft ? Math.ceil(remaining / monthsLeft) : remaining;
+  const payments = bill.amount ? Math.ceil(remaining / bill.amount) : 0;
+  const projectedEnd = remaining && payments ? addMonths(bill.dueDate, payments - 1, bill.dueDay) : '';
+  return {
+    paid,
+    remaining,
+    percent: bill.total ? Math.min(100, Math.round((paid / bill.total) * 100)) : 0,
+    monthlyNeeded,
+    monthsLeft,
+    projectedEnd,
+    onTrack: !bill.goalDate || !remaining || (!!projectedEnd && projectedEnd <= bill.goalDate),
+  };
+}
+
+/** Whether a bill still has something to pay. */
+export function billOpen(finance: Finance, bill: Bill): boolean {
+  if (bill.archived || bill.paidAt) return false;
+  return bill.kind !== 'debt' || !bill.total || debtStatus(finance, bill).remaining > 0;
+}
+
+export type DueState = 'overdue' | 'today' | 'tomorrow' | 'week' | 'later';
+export function dueState(due: string, today = dateKey()): DueState {
+  if (due < today) return 'overdue';
+  if (due === today) return 'today';
+  if (due === addDays(today, 1)) return 'tomorrow';
+  return due <= addDays(today, 7) ? 'week' : 'later';
+}
+
+/**
+ * Records the payment of a bill (an expense in the bill's category) and moves the bill on:
+ * a monthly bill to its next month, a one-off bill to paid, a debt to paid when nothing is left.
+ * Returns the transaction, already added to `finance`.
+ */
+export function payBill(
   finance: Finance,
-  today = dateKey(),
-  days = 30,
-): { account: Account; due: string; amount: number; label: string }[] {
+  bill: Bill,
+  payment: { accountId: string; amount: number; date: string },
+  newId: () => string,
+): Transaction {
+  const transaction: Transaction = {
+    id: newId(),
+    kind: 'expense',
+    amount: payment.amount,
+    date: payment.date,
+    description: bill.title,
+    category: bill.category,
+    accountId: payment.accountId,
+    toAccountId: '',
+    group: '',
+    installment: 1,
+    installments: 1,
+    billId: bill.id,
+    createdAt: new Date().toISOString(),
+  };
+  finance.transactions.push(transaction);
+  const debtLeft = bill.kind === 'debt' && bill.total ? debtStatus(finance, bill).remaining : null;
+  if (debtLeft === 0) bill.paidAt = payment.date;
+  else if (bill.monthly || bill.kind === 'debt') bill.dueDate = addMonths(bill.dueDate, 1, bill.dueDay);
+  else bill.paidAt = payment.date;
+  return transaction;
+}
+
+// ——— Budgets ———
+
+export interface BudgetLine {
+  category: Category;
+  budget: number;
+  spent: number;
+  percent: number;
+}
+
+/** Spending against each category budget in a month (YYYY-MM), most used first. */
+export function budgetStatus(finance: Finance, month: string): BudgetLine[] {
+  const spent = new Map(monthSummary(finance, month).byCategory.map((c) => [c.category, c.amount]));
+  return Object.entries(finance.budgets)
+    .map(([id, budget]) => {
+      const used = spent.get(id) || 0;
+      return { category: category(finance, id), budget, spent: used, percent: Math.round((used / budget) * 100) };
+    })
+    .sort((a, b) => b.percent - a.percent);
+}
+
+// ——— Upcoming payments ———
+
+export interface Due {
+  key: string;
+  title: string;
+  label: string;
+  due: string;
+  amount: number;
+  color: string;
+  icon: 'card' | 'loan' | 'bill' | 'debt';
+  billId: string;
+  accountId: string;
+}
+
+/**
+ * Everything to pay up to `days` days from now (overdue bills included): bills, debts,
+ * card invoices and loan installments, soonest first.
+ */
+export function upcomingBills(finance: Finance, today = dateKey(), days = 30): Due[] {
   const limit = addDays(today, days);
-  const bills: { account: Account; due: string; amount: number; label: string }[] = [];
+  const items: Due[] = [];
+  const add = (item: Omit<Due, 'billId' | 'accountId'> & Partial<Due>) =>
+    items.push({ billId: '', accountId: '', ...item });
   for (const account of finance.accounts) {
     if (account.archived) continue;
+    const base = { title: account.name, color: account.color, accountId: account.id };
     if (account.kind === 'credit') {
       const status = cardStatus(finance, account, today);
       if (status.closed && status.closed.remaining > 0 && status.closed.due >= today && status.closed.due <= limit)
-        bills.push({ account, due: status.closed.due, amount: status.closed.remaining, label: 'Fatura fechada' });
+        add({
+          ...base,
+          key: `card-${account.id}`,
+          due: status.closed.due,
+          amount: status.closed.remaining,
+          label: 'Fatura fechada',
+          icon: 'card',
+        });
       else if (status.open.total > 0 && status.open.due <= limit)
-        bills.push({ account, due: status.open.due, amount: status.open.total, label: 'Fatura aberta' });
+        add({
+          ...base,
+          key: `card-${account.id}`,
+          due: status.open.due,
+          amount: status.open.total,
+          label: 'Fatura aberta',
+          icon: 'card',
+        });
     } else if (account.kind === 'loan') {
       const status = loanStatus(finance, account);
       if (status.remaining && status.nextDue && status.nextDue <= limit)
-        bills.push({
-          account,
+        add({
+          ...base,
+          key: `loan-${account.id}`,
           due: status.nextDue,
           amount: account.installmentAmount,
           label: `Parcela ${status.paid + 1} de ${account.installments}`,
+          icon: 'loan',
         });
     }
   }
-  return bills.sort((a, b) => a.due.localeCompare(b.due));
+  for (const bill of finance.bills) {
+    if (!billOpen(finance, bill) || bill.dueDate > limit) continue;
+    const debt = bill.kind === 'debt' && bill.total ? debtStatus(finance, bill, today) : null;
+    add({
+      key: `bill-${bill.id}`,
+      title: bill.title,
+      label: bill.kind === 'debt' ? 'Dívida' : bill.monthly ? 'Conta mensal' : 'Conta a pagar',
+      due: bill.dueDate,
+      amount: debt ? Math.min(bill.amount || debt.remaining, debt.remaining) : bill.amount,
+      color: category(finance, bill.category).color,
+      icon: bill.kind === 'debt' ? 'debt' : 'bill',
+      billId: bill.id,
+    });
+  }
+  return items.sort((a, b) => a.due.localeCompare(b.due));
 }
 
 // ——— Money formatting (pt-BR) ———

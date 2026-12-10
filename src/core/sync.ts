@@ -65,6 +65,8 @@ export function hasContent(data: Workspace): boolean {
     data.areas.length > 0 ||
     Object.values(data.daily).some(Boolean) ||
     !!data.scratch.trim() ||
-    data.finance.accounts.length > 0
+    data.finance.accounts.length > 0 ||
+    data.finance.bills.length > 0 ||
+    data.habits.length > 0
   );
 }

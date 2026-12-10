@@ -85,6 +85,20 @@ function onClick(event: MouseEvent) {
     case 'edit-task':
       if (task) openEntity('task', task);
       break;
+    case 'plan-today':
+    case 'plan-all': {
+      const ids = action === 'plan-all' ? (button.dataset.ids ?? '').split(',') : [id];
+      const today = dateKey();
+      const moved = ids.map((taskId) => find.task(taskId)).filter((t) => !!t && !t.done);
+      const before = moved.map((t) => [t!, t!.date] as const);
+      moved.forEach((t) => (t!.date = today));
+      if (!moved.length) break;
+      commit(moved.length === 1 ? 'Tarefa trazida para hoje.' : `${moved.length} tarefas trazidas para hoje.`, () => {
+        before.forEach(([t, date]) => (t.date = date));
+        commit('Desfeito.');
+      });
+      break;
+    }
     case 'pin-task':
       if (task) {
         task.pinned = !task.pinned;

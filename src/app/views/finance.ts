@@ -4,9 +4,13 @@ import {
   addMonths,
   ASSET_KINDS,
   balance,
+  billOpen,
+  budgetStatus,
   cardStatus,
   category,
   dailySpending,
+  debtStatus,
+  dueState,
   loanStatus,
   money,
   monthSummary,
@@ -14,6 +18,9 @@ import {
   upcomingBills,
   type Account,
   type AccountKind,
+  type Bill,
+  type Due,
+  type Finance,
   type Transaction,
 } from '../../core/finance.ts';
 import { html, type Raw } from '../dom.ts';
@@ -136,7 +143,7 @@ function accountTile(account: Account, today: string): Raw {
       data-id="${account.id}"
       aria-pressed="${selected}"
     >
-      <strong>${account.name}</strong><small>${KIND_LABEL[account.kind]}</small>
+      <strong>${account.name}</strong><small>${KIND_LABEL[account.kind]}${account.primary ? ' · principal' : ''}</small>
     </button>
     ${body}
   </article>`;
@@ -146,7 +153,7 @@ function transactionRow(t: Transaction, accounts: Map<string, Account>): Raw {
   const account = accounts.get(t.accountId);
   const to = accounts.get(t.toAccountId);
   const sign = t.kind === 'income' ? '+' : t.kind === 'expense' ? '−' : '';
-  const cat = t.kind === 'transfer' ? null : category(t.category);
+  const cat = t.kind === 'transfer' ? null : category(store.data.finance, t.category);
   const title =
     t.description || (t.kind === 'transfer' ? `${account?.name ?? ''} → ${to?.name ?? ''}` : (cat?.label ?? ''));
   return html`<button type="button" class="tx-row" data-action="finance-edit-tx" data-id="${t.id}">
@@ -163,6 +170,203 @@ function transactionRow(t: Transaction, accounts: Map<string, Account>): Raw {
     </span>
     <span class="tx-amount ${t.kind}">${sign}${money(t.amount)}</span>
   </button>`;
+}
+
+const DUE_ICON: Record<Due['icon'], IconName> = { card: 'card', loan: 'loan', bill: 'receipt', debt: 'target' };
+
+const DUE_TEXT: Record<ReturnType<typeof dueState>, string> = {
+  overdue: 'Atrasada',
+  today: 'Vence hoje',
+  tomorrow: 'Vence amanhã',
+  week: '',
+  later: '',
+};
+
+/** One row of "to pay": bills and debts get a Pay button, cards and loans open their account. */
+export function dueRow(item: Due, today: string): Raw {
+  const state = dueState(item.due, today);
+  const when = DUE_TEXT[state] || dateLabel(item.due);
+  const pay = item.billId
+    ? html`<button
+        type="button"
+        class="button secondary small-button"
+        data-action="finance-pay-bill"
+        data-id="${item.billId}"
+      >
+        Pagar
+      </button>`
+    : item.icon === 'card'
+      ? html`<button
+          type="button"
+          class="button secondary small-button"
+          data-action="finance-pay-card"
+          data-id="${item.accountId}"
+        >
+          Pagar
+        </button>`
+      : html`<button
+          type="button"
+          class="button secondary small-button"
+          data-action="finance-pay-loan"
+          data-id="${item.accountId}"
+        >
+          Pagar
+        </button>`;
+  return html`<li class="due-row ${state}">
+    <span class="tx-icon" style="--cat:${item.color.startsWith('#') ? item.color : `var(--${item.color})`}"
+      >${icon(DUE_ICON[item.icon])}</span
+    >
+    <button
+      type="button"
+      class="due-main"
+      data-action="${item.billId ? 'finance-edit-bill' : 'finance-edit-account'}"
+      data-id="${item.billId || item.accountId}"
+    >
+      <strong>${item.title}</strong><small><span class="due-when">${when}</span> · ${item.label}</small>
+    </button>
+    <strong class="money">${money(item.amount)}</strong>
+    ${pay}
+  </li>`;
+}
+
+function debtCard(finance: Finance, bill: Bill, today: string): Raw {
+  const status = debtStatus(finance, bill, today);
+  return html`<article class="debt-card">
+    <div class="debt-top">
+      <button type="button" class="due-main" data-action="finance-edit-bill" data-id="${bill.id}">
+        <strong>${bill.title}</strong><small>Falta ${money(status.remaining)} de ${money(bill.total)}</small>
+      </button>
+      ${
+        billOpen(finance, bill)
+          ? html`<button
+              type="button"
+              class="button secondary small-button"
+              data-action="finance-pay-bill"
+              data-id="${bill.id}"
+            >
+              Pagar
+            </button>`
+          : html`<span class="badge">${icon('check')}Quitada</span>`
+      }
+    </div>
+    <span class="progress good" aria-hidden="true"><i style="width:${status.percent}%"></i></span>
+    <small class="muted"
+      >${status.percent}%
+      pago${
+        bill.goalDate
+          ? html` · meta ${shortDate(bill.goalDate)}:
+              <span class="${status.onTrack ? 'trend up' : 'trend down'}"
+                >${
+                  status.remaining
+                    ? status.onTrack
+                      ? 'no ritmo'
+                      : `precisa de ${money(status.monthlyNeeded)}/mês`
+                    : 'cumprida'
+                }</span
+              >`
+          : status.projectedEnd
+            ? ` · termina em ${shortDate(status.projectedEnd)}`
+            : ''
+      }</small
+    >
+  </article>`;
+}
+
+function billsPanel(finance: Finance, today: string): Raw {
+  const open = finance.bills.filter((b) => billOpen(finance, b));
+  const plain = open.filter((b) => b.kind === 'bill').sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  const debts = finance.bills.filter((b) => b.kind === 'debt' && !b.archived);
+  const monthlyTotal = plain.filter((b) => b.monthly).reduce((sum, b) => sum + b.amount, 0);
+  return html`<section class="panel">
+    <div class="section-heading">
+      <div>
+        <h2>Contas a pagar e dívidas</h2>
+        <p class="small muted">
+          ${monthlyTotal ? `Contas fixas: ${money(monthlyTotal)} por mês` : 'Aluguel, luz, internet, empréstimos…'}
+        </p>
+      </div>
+      <span class="heading-actions">
+        <button type="button" class="button ghost" data-action="finance-new-bill" data-kind="bill">
+          ${icon('plus')}Conta
+        </button>
+        <button type="button" class="button ghost" data-action="finance-new-bill" data-kind="debt">
+          ${icon('plus')}Dívida
+        </button>
+      </span>
+    </div>
+    ${
+      plain.length
+        ? html`<ul class="bills">
+            ${plain.map((b) =>
+              dueRow(
+                {
+                  key: b.id,
+                  title: b.title,
+                  label: b.monthly ? 'todo mês' : 'uma vez',
+                  due: b.dueDate,
+                  amount: b.amount,
+                  color: category(finance, b.category).color,
+                  icon: 'bill',
+                  billId: b.id,
+                  accountId: '',
+                },
+                today,
+              ),
+            )}
+          </ul>`
+        : html`<p class="small muted">Nenhuma conta a pagar cadastrada.</p>`
+    }
+    ${
+      debts.length
+        ? html`<h3 class="form-section">Dívidas</h3>
+            ${debts.map((b) => debtCard(finance, b, today))}`
+        : ''
+    }
+  </section>`;
+}
+
+function budgetPanel(finance: Finance, month: string): Raw {
+  const lines = budgetStatus(finance, month);
+  return html`<section class="panel">
+    <div class="section-heading">
+      <div>
+        <h2>Orçamento</h2>
+        <p class="small muted">${monthLabel(month)}</p>
+      </div>
+      <button type="button" class="button ghost" data-action="finance-budget">
+        ${lines.length ? 'Ajustar' : 'Definir'}
+      </button>
+    </div>
+    ${
+      lines.length
+        ? html`<ul class="budget-list">
+            ${lines.map(
+              (line) =>
+                html`<li>
+                  <span class="progress-label"
+                    ><span><i style="background:${line.category.color}"></i>${line.category.label}</span
+                    ><span class="${line.percent > 100 ? 'trend down' : ''}"
+                      >${money(line.spent)} de ${money(line.budget)}</span
+                    ></span
+                  >
+                  <span
+                    class="progress ${line.percent > 100 ? 'danger' : line.percent >= 80 ? 'warning' : 'good'}"
+                    aria-hidden="true"
+                    ><i style="width:${Math.min(100, line.percent)}%"></i
+                  ></span>
+                  <small class="muted"
+                    >${
+                      line.percent > 100
+                        ? `Passou ${money(line.spent - line.budget)}`
+                        : `Restam ${money(line.budget - line.spent)}`
+                    }</small
+                  >
+                </li>`,
+            )}
+          </ul>`
+        : html`<p class="small muted">Defina quanto quer gastar por categoria e acompanhe aqui.</p>`
+    }
+  </section>`;
 }
 
 const STARTERS: [AccountKind, string][] = [
@@ -192,14 +396,15 @@ export function financeView(): Raw {
     'Finanças',
     'Seu dinheiro, sem mistério.',
     'Contas, cartões e financiamentos em um só lugar. Tudo lançado por você, nada conectado ao banco.',
-    html`<button type="button" class="button secondary" data-action="finance-new-account">
+    html`<button type="button" class="button ghost" data-action="finance-categories">${icon('tag')}Categorias</button
+      ><button type="button" class="button secondary" data-action="finance-new-account">
         ${icon('plus')}Nova conta</button
       ><button type="button" class="button primary" data-action="finance-new-tx" ${accounts.length ? '' : 'disabled'}>
         ${icon('plus')}Novo lançamento
       </button>`,
   );
 
-  if (!accounts.length)
+  if (!accounts.length && !finance.bills.length)
     return html`${heading}
       <div class="onboarding finance-start">
         <span class="empty-icon">${icon('wallet')}</span>
@@ -213,10 +418,19 @@ export function financeView(): Raw {
               </button>`,
           )}
         </div>
+        <p class="small">Ou comece pelo que precisa pagar:</p>
+        <div class="chips">
+          <button type="button" class="chip" data-action="finance-new-bill" data-kind="bill">
+            ${icon('receipt')}Conta a pagar
+          </button>
+          <button type="button" class="chip" data-action="finance-new-bill" data-kind="debt">
+            ${icon('target')}Dívida
+          </button>
+        </div>
       </div>`;
 
   const slices = summary.byCategory.slice(0, 7).map(({ category: id, amount }) => {
-    const c = category(id);
+    const c = category(finance, id);
     return { label: c.label, value: amount, color: c.color };
   });
 
@@ -271,19 +485,18 @@ export function financeView(): Raw {
       </section>
 
       <aside class="column-side">
+        ${billsPanel(finance, today)} ${budgetPanel(finance, month)}
         ${
           bills.length
             ? html`<section class="panel">
-                <div class="section-heading"><h2>Próximos vencimentos</h2></div>
+                <div class="section-heading">
+                  <div>
+                    <h2>Próximos 30 dias</h2>
+                    <p class="small muted">Tudo que vence, inclusive atrasado</p>
+                  </div>
+                </div>
                 <ul class="bills">
-                  ${bills.map(
-                    (b) =>
-                      html`<li>
-                        <span class="tile-icon ${b.account.color}">${icon(KIND_ICON[b.account.kind])}</span>
-                        <span><strong>${b.account.name}</strong><small>${b.label} · ${dateLabel(b.due)}</small></span>
-                        <strong class="money">${money(b.amount)}</strong>
-                      </li>`,
-                  )}
+                  ${bills.map((b) => dueRow(b, today))}
                 </ul>
               </section>`
             : ''

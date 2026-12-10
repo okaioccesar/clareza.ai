@@ -13,6 +13,13 @@ import {
   splitInstallments,
   upcomingBills,
   money,
+  budgetStatus,
+  debtStatus,
+  dueState,
+  mainAccount,
+  payBill,
+  removeCategory,
+  billOpen,
   type Transaction,
 } from '../src/core/finance.ts';
 import { normalize, merge } from '../src/core/workspace.ts';
@@ -29,6 +36,7 @@ const tx = (
   group: '',
   installment: 1,
   installments: 1,
+  billId: '',
   createdAt: '',
   ...fields,
 });
@@ -187,7 +195,9 @@ test('normalização descarta valores e referências inválidos', () => {
 });
 
 test('o espaço antigo ganha finanças vazias e a importação preserva lançamentos', () => {
-  assert.deepEqual(normalize({ tasks: [] }).finance, { accounts: [], transactions: [] });
+  const empty = normalize({ tasks: [] }).finance;
+  assert.deepEqual([empty.accounts, empty.transactions, empty.bills, empty.budgets], [[], [], [], {}]);
+  assert.ok(empty.categories.some((c) => c.label === 'Combustível'));
   const local = normalize({
     tasks: [],
     finance: {
@@ -216,4 +226,121 @@ test('valores em formato brasileiro', () => {
   assert.ok(Number.isNaN(parseMoney('abc')));
   assert.equal(money(123456).replace(/\s/g, ' '), 'R$ 1.234,56');
   assert.equal(addMonths('2026-01-31', 1), '2026-02-28');
+});
+
+test('conta mensal paga passa para o mês seguinte e conta avulsa sai da lista', () => {
+  const f = normalizeFinance({
+    accounts: [{ id: 'bank', name: 'Banco', kind: 'checking', openingBalance: 100000 }],
+    bills: [
+      { id: 'rent', title: 'Aluguel', amount: 150000, dueDate: '2026-12-10', monthly: true, category: 'home' },
+      { id: 'ipva', title: 'IPVA', amount: 80000, dueDate: '2026-12-15', monthly: false, category: 'bills' },
+    ],
+  });
+  const [rent, ipva] = f.bills;
+  const due = upcomingBills(f, '2026-12-09', 30).filter((d) => d.billId);
+  assert.deepEqual(
+    due.map((d) => d.title),
+    ['Aluguel', 'IPVA'],
+  );
+  assert.equal(dueState('2026-12-10', '2026-12-10'), 'today');
+  assert.equal(dueState('2026-12-11', '2026-12-10'), 'tomorrow');
+  assert.equal(dueState('2026-12-01', '2026-12-10'), 'overdue');
+
+  const t = payBill(f, rent!, { accountId: 'bank', amount: 150000, date: '2026-12-09' }, id);
+  assert.equal(rent!.dueDate, '2027-01-10');
+  assert.equal(t.category, 'home');
+  assert.equal(t.billId, 'rent');
+  assert.equal(balance(f, f.accounts[0]!, '2026-12-09'), -50000);
+  payBill(f, ipva!, { accountId: 'bank', amount: 80000, date: '2026-12-09' }, id);
+  assert.equal(billOpen(f, ipva!), false);
+});
+
+test('dívida acompanha o quanto falta e a meta de quitação', () => {
+  const f = normalizeFinance({
+    accounts: [{ id: 'bank', name: 'Banco', kind: 'checking' }],
+    bills: [
+      {
+        id: 'd',
+        kind: 'debt',
+        title: 'Empréstimo',
+        total: 120000,
+        amount: 20000,
+        dueDate: '2026-12-20',
+        goalDate: '2027-03-31',
+      },
+    ],
+  });
+  const debt = f.bills[0]!;
+  let s = debtStatus(f, debt, '2026-12-10');
+  assert.equal(s.remaining, 120000);
+  assert.equal(s.monthsLeft, 4);
+  assert.equal(s.monthlyNeeded, 30000);
+  assert.equal(s.onTrack, false); // 20 mil por mês termina em maio
+  payBill(f, debt, { accountId: 'bank', amount: 100000, date: '2026-12-10' }, id);
+  s = debtStatus(f, debt, '2026-12-10');
+  assert.equal(s.remaining, 20000);
+  assert.equal(s.percent, 83);
+  assert.equal(debt.dueDate, '2027-01-20');
+  payBill(f, debt, { accountId: 'bank', amount: 20000, date: '2027-01-20' }, id);
+  assert.equal(debt.paidAt, '2027-01-20');
+  assert.equal(billOpen(f, debt), false);
+});
+
+test('orçamento compara gasto com o limite de cada categoria', () => {
+  const f = normalizeFinance({
+    accounts: [{ id: 'bank', name: 'Banco', kind: 'checking' }],
+    transactions: [
+      { id: 'a', kind: 'expense', amount: 30000, date: '2026-12-02', accountId: 'bank', category: 'fuel' },
+      { id: 'b', kind: 'expense', amount: 5000, date: '2026-12-03', accountId: 'bank', category: 'food' },
+    ],
+    budgets: { fuel: 25000, food: 50000, inexistente: 100 },
+  });
+  const lines = budgetStatus(f, '2026-12');
+  assert.deepEqual(
+    lines.map((l) => [l.category.id, l.spent, l.percent]),
+    [
+      ['fuel', 30000, 120],
+      ['food', 5000, 10],
+    ],
+  );
+});
+
+test('categorias próprias: criar, excluir manda lançamentos para Outros, fixas ficam', () => {
+  const f = normalizeFinance({
+    accounts: [{ id: 'bank', name: 'Banco', kind: 'checking' }],
+    categories: [
+      { id: 'pets', label: 'Pets', color: '#123456', kind: 'expense' },
+      { id: 'church', label: 'Igreja', color: 'invalid', kind: 'expense' },
+    ],
+    transactions: [{ id: 'a', kind: 'expense', amount: 100, date: '2026-12-02', accountId: 'bank', category: 'pets' }],
+    budgets: { pets: 1000 },
+  });
+  assert.deepEqual(
+    f.categories.map((c) => c.id),
+    ['pets', 'church', 'other', 'other-income'],
+  );
+  assert.equal(f.categories[1]!.color, '#9a9c93');
+  removeCategory(f, 'pets');
+  assert.equal(f.transactions[0]!.category, 'other');
+  assert.deepEqual(f.budgets, {});
+  removeCategory(f, 'other');
+  assert.ok(f.categories.some((c) => c.id === 'other'));
+});
+
+test('conta principal é única e aparece primeiro', () => {
+  const f = normalizeFinance({
+    accounts: [
+      { id: 'a', name: 'Itaú', kind: 'checking' },
+      { id: 'b', name: 'Nubank', kind: 'checking', primary: true },
+      { id: 'c', name: 'Carteira', kind: 'cash', primary: true },
+      { id: 'd', name: 'Cartão', kind: 'credit', primary: true },
+    ],
+  });
+  assert.deepEqual(
+    f.accounts.map((a) => a.primary),
+    [false, true, false, false],
+  );
+  assert.equal(mainAccount(f)!.id, 'b');
+  f.accounts[1]!.primary = false;
+  assert.equal(mainAccount(f)!.id, 'a');
 });
