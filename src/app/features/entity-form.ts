@@ -12,6 +12,8 @@ import { toast } from '../toast.ts';
 import { COLOR_LABEL, STATUS_LABEL, dateLabel } from '../format.ts';
 import { commit, navigate } from '../render.ts';
 import { openHabitForm } from './habits.ts';
+import { googleCalendarUrl } from './calendar.ts';
+import { warnSecret } from '../secret-warning.ts';
 import { milestonesOf } from '../../core/milestones.ts';
 
 export type Kind = 'task' | 'project' | 'page' | 'area';
@@ -366,6 +368,9 @@ export function openEntity(kind: Kind, entity?: Entity | null, defaults: Default
   $('#entity-delete').hidden = !entity;
   $('#entity-duplicate').hidden = !entity || kind !== 'task';
   $('#entity-habit').hidden = !entity || kind !== 'task';
+  const gcal = kind === 'task' && entity ? googleCalendarUrl(entity as Task) : '';
+  $('#entity-gcal').hidden = !gcal;
+  if (gcal) $<HTMLAnchorElement>('#entity-gcal').href = gcal;
   subtasks = kind === 'task' ? structuredClone((entity as Task | undefined)?.subtasks ?? []) : [];
 
   const body =
@@ -619,6 +624,7 @@ export function setupEntityForm() {
       if (v.time) v.time.disabled = !v.date?.value;
       maybe('[data-clear-date]', element)?.setAttribute('aria-pressed', String(!v.date?.value));
     }
+    if (target.name === 'notes' || target.name === 'description') warnSecret('entity-' + target.name, target.value);
     if (target.dataset.subtaskTitle) {
       const step = subtasks.find((s) => s.id === target.dataset.subtaskTitle);
       if (step) step.title = target.value;

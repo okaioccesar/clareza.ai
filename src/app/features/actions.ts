@@ -3,6 +3,7 @@ import type { BlockType, Status } from '../../core/model.ts';
 import { dateKey } from '../../core/dates.ts';
 import { createTask } from '../../core/day.ts';
 import { clearMilestones, splitIntoWeeks } from '../../core/milestones.ts';
+import { warnSecret } from '../secret-warning.ts';
 import { changeStatus, effectiveArea, newId } from '../../core/workspace.ts';
 import { $, all, maybe } from '../dom.ts';
 import { autosave, find, save, store } from '../store.ts';
@@ -316,6 +317,8 @@ function onChange(event: Event) {
 function onInput(event: Event) {
   const target = event.target as HTMLInputElement;
   const data = store.data;
+  if (target.id === 'daily-note' || target.id === 'scratch' || target.dataset.blockInput)
+    warnSecret(target.id || target.dataset.blockInput!, target.value);
   if (target.id === 'daily-note') {
     data.daily[dateKey()] = target.value;
     autosave();

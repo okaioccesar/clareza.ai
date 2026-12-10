@@ -1,4 +1,5 @@
 /** A notebook page made of simple blocks. */
+import { findSecret } from '../../core/secrets.ts';
 import type { Block, BlockType } from '../../core/model.ts';
 import { html, type Raw } from '../dom.ts';
 import { icon, type IconName } from '../icons.ts';
@@ -66,6 +67,22 @@ ${b.text}</textarea>`
   </div>`;
 }
 
+/** Shown while a page holds something that looks like a password or key. */
+function secretBanner(text: string): Raw {
+  const found = findSecret(text);
+  if (!found) return html``;
+  return html`<section class="callout warning secret-warning" role="note">
+    <span class="callout-icon">${icon('bell')}</span>
+    <div>
+      <strong>Esta página parece ter ${found}.</strong>
+      <p>
+        Senhas e tokens não devem ficar em notas. Guarde em um gerenciador de senhas (como Bitwarden ou 1Password) ou
+        como variável de ambiente, apague daqui e, se a chave já foi exposta, gere uma nova no serviço.
+      </p>
+    </div>
+  </section>`;
+}
+
 export function pageView(): Raw {
   const page = find.page(ui.route.id);
   if (!page)
@@ -96,6 +113,7 @@ export function pageView(): Raw {
         </button>
       </div>
     </div>
+    ${secretBanner(page.blocks.map((b) => b.text).join('\n'))}
     <article class="document">
       <input
         id="page-title"

@@ -2041,8 +2041,15 @@
 }
 
 .review-search {
+  display: flex;
   width: 100%;
   margin-bottom: 8px;
+}
+
+.review-search input {
+  flex: 1;
+  width: auto;
+  min-width: 0;
 }
 
 .archived-projects {
@@ -2130,5 +2137,64 @@
 }
 
 .milestone-offer {
+  margin-bottom: 16px;
+}
+
+.calendar-link {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.calendar-link .input {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.85rem;
+}
+
+.calendar-steps {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  line-height: 1.6;
+}
+
+.callout.warning {
+  border-color: var(--warning);
+  background: var(--warning-soft);
+}
+
+.callout.warning .callout-icon {
+  background: var(--warning);
+  color: #fff;
+}
+
+.secret-warning {
+  margin-bottom: 16px;
+}
+
+/* The side column is narrow: drop the icon and let names wrap. */
+.money-today .due-row {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.money-today .tx-icon {
+  display: none;
+}
+
+.money-today .due-main {
+  flex-basis: 100%;
+}
+
+.money-today .due-main strong,
+.money-today .due-main small {
+  white-space: normal;
+}
+
+.money-today .due-row .money {
+  margin-right: auto;
+}
+
+.panel.milestones {
   margin-bottom: 16px;
 }
