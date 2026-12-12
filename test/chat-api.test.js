@@ -2,6 +2,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeHandler as createHandler } from '../api/chat.ts';
+const reply = (value, extra = {}) =>
+  new Response(
+    JSON.stringify({
+      id: 'msg_test',
+      type: 'message',
+      role: 'assistant',
+      model: 'claude-opus-5-5',
+      content: [{ type: 'text', text: typeof value === 'string' ? value : JSON.stringify(value) }],
+      stop_reason: 'end_turn',
+      stop_sequence: null,
+      usage: { input_tokens: 10, output_tokens: 10 },
+      ...extra,
+    }),
+    { status: 200, headers: { 'content-type': 'application/json' } },
+  );
 const authenticatedClient = () => ({ auth: { getUser: async () => ({ data: { user: { id: 'account-a' } } }) } });
 function makeHandler(options = {}) {
   return createHandler({
@@ -52,7 +67,7 @@ test('sem credenciais, informa a configuração sem chamar o provedor', async ()
 });
 
 test('chat exige sessão válida antes de consumir IA', async () => {
-  const options = { env: { OPENAI_API_KEY: 'test' }, fetchImpl: () => assert.fail('não deve consumir IA') };
+  const options = { env: { ANTHROPIC_API_KEY: 'test' }, fetchImpl: () => assert.fail('não deve consumir IA') };
   const handler = makeHandler(options);
   assert.equal(
     (await call(handler, { headers: { host: 'clareza.example', 'content-type': 'application/json' } })).status,
@@ -71,7 +86,7 @@ test('chat exige sessão válida antes de consumir IA', async () => {
 });
 test('recusa origem externa e métodos ou conteúdo incompatíveis', async () => {
   const handler = makeHandler({
-    env: { OPENAI_API_KEY: 'test-key' },
+    env: { ANTHROPIC_API_KEY: 'test-key' },
     fetchImpl: () => assert.fail('não deve chamar o provedor'),
   });
   assert.equal(
@@ -96,10 +111,10 @@ test('envia apenas o contexto permitido e mantém credencial no servidor', async
   };
   let sent;
   const handler = makeHandler({
-    env: { OPENAI_API_KEY: 'server-only-secret' },
+    env: { ANTHROPIC_API_KEY: 'server-only-secret' },
     fetchImpl: async (url, options) => {
-      sent = { url, ...options };
-      return { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify(proposal) } }] }) };
+      sent = { url: String(url), body: options.body, headers: new Headers(options.headers) };
+      return reply(proposal);
     },
   });
   const result = await call(handler, {
@@ -117,37 +132,55 @@ test('envia apenas o contexto permitido e mantém credencial no servidor', async
   });
   assert.equal(result.status, 200);
   assert.deepEqual(result.body, proposal);
-  assert.equal(sent.headers.Authorization, 'Bearer server-only-secret');
-  assert.equal(sent.url, 'https://api.openai.com/v1/chat/completions');
+  assert.equal(sent.headers.get('authorization'), 'Bearer server-only-secret');
+  assert.match(sent.url, /^https:\/\/api\.anthropic\.com\/v1\/messages/);
+  const request = JSON.parse(sent.body);
+  assert.equal(request.model, 'claude-opus-5-5');
+  assert.equal(request.output_config.format.type, 'json_schema');
+  assert.equal(request.fallbacks, 'default');
   assert.doesNotMatch(sent.body, /private-task-note|private-page-body|forged-system-instruction/);
   assert.match(sent.body, /Estudar/);
   assert.doesNotMatch(JSON.stringify(result), /server-only-secret/);
 });
 test('limite local bloqueia a décima terceira mensagem por minuto', async () => {
   const handler = makeHandler({
-    env: { OPENAI_API_KEY: 'test' },
+    env: { ANTHROPIC_API_KEY: 'test' },
     now: () => 1000,
-    fetchImpl: async () => ({
-      ok: true,
-      json: async () => ({ choices: [{ message: { content: '{"message":"Olá","actions":[]}' } }] }),
-    }),
+    fetchImpl: async () => reply({ message: 'Olá', actions: [] }),
   });
   for (let i = 0; i < 12; i++) assert.equal((await call(handler)).status, 200);
   assert.equal((await call(handler)).status, 429);
 });
 test('falhas e respostas inválidas do provedor não expõem detalhes internos', async () => {
-  for (const status of [402, 403, 429]) {
+  for (const status of [401, 403, 429, 500, 529]) {
     const handler = makeHandler({
-      env: { OPENAI_API_KEY: 'test' },
-      fetchImpl: async () => ({ ok: false, status, json: () => assert.fail('não deve ler detalhes privados') }),
+      env: { ANTHROPIC_API_KEY: 'test' },
+      fetchImpl: async () =>
+        new Response(JSON.stringify({ type: 'error', error: { type: 'x', message: 'internal-detail' } }), {
+          status,
+          headers: { 'content-type': 'application/json' },
+        }),
     });
     const result = await call(handler);
     assert.equal(result.status, status === 429 ? 429 : 503);
     assert.equal(typeof result.body.error, 'string');
+    assert.doesNotMatch(result.body.error, /internal-detail/);
   }
-  const handler = makeHandler({
-    env: { OPENAI_API_KEY: 'test' },
-    fetchImpl: async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: 'invalid JSON' } }] }) }),
+  const invalid = makeHandler({ env: { ANTHROPIC_API_KEY: 'test' }, fetchImpl: async () => reply('invalid JSON') });
+  assert.equal((await call(invalid)).status, 502);
+  const cut = makeHandler({
+    env: { ANTHROPIC_API_KEY: 'test' },
+    fetchImpl: async () => reply('{"message":"Ol', { stop_reason: 'max_tokens' }),
   });
-  assert.equal((await call(handler)).status, 502);
+  assert.equal((await call(cut)).status, 502);
+});
+
+test('recusa de segurança vira resposta amigável sem ações', async () => {
+  const handler = makeHandler({
+    env: { ANTHROPIC_API_KEY: 'test' },
+    fetchImpl: async () => reply('', { stop_reason: 'refusal', content: [] }),
+  });
+  const result = await call(handler);
+  assert.equal(result.status, 200);
+  assert.deepEqual(result.body.actions, []);
 });

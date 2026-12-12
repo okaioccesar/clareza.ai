@@ -84,7 +84,7 @@ scripts/                build, servidor local e gerador das imagens da marca
 
 - O espaço é um único documento JSON (formato 3). Campos novos (horário das tarefas, revisões) são opcionais e compatíveis com cópias antigas.
 - Sem login, os dados ficam no navegador (`clareza.workspace.v3`). Com login, cada conta tem sua cópia offline e sincroniza com o Supabase; o banco compara revisões e recusa gravações antigas. Veja [supabase/README.md](supabase/README.md).
-- A IA online é opcional ([OPENAI.md](OPENAI.md)). Ela recebe a mensagem e os títulos, prazos e prioridades das tarefas abertas; notas e páginas não são enviadas.
+- O assistente usa o Claude, da Anthropic, e é opcional ([IA.md](IA.md)). Ela recebe a mensagem e os títulos, prazos e prioridades das tarefas abertas; notas e páginas não são enviadas.
 - Preferências de tela, tema e notificações ficam só neste dispositivo.
 
 ## Verificação
