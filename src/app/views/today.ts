@@ -18,7 +18,10 @@ import { projectCard } from '../components/cards.ts';
 import { profile } from '../session.ts';
 
 const EMPTY: Record<DayFilter, [string, string]> = {
-  today: ['Um dia livre para começar.', 'Adicione uma tarefa acima ou peça ao assistente para organizar o dia.'],
+  today: [
+    'Um dia livre para começar.',
+    'Escreva acima, por exemplo "Pagar luz amanhã 9h". Tarefas com prazo, hábitos e contas a pagar aparecem aqui sozinhos no dia certo.',
+  ],
   focus: ['O que merece sua atenção?', 'Fixe uma tarefa com o alfinete para mantê-la aqui.'],
   late: ['Prazos em dia.', 'Você não tem tarefas atrasadas.'],
   done: ['Tudo que você concluir aparece aqui.', 'Cada passo conta.'],
@@ -87,7 +90,10 @@ function habitsPanel(today: string): Raw {
   if (!total)
     return html`<section class="panel habits-panel empty" aria-labelledby="habits-heading">
       <div class="section-heading"><h2 id="habits-heading">Hábitos</h2></div>
-      <p class="small muted">Leitura, treino, oração… Marque o que fez e acompanhe a sequência de cada um.</p>
+      <p class="small muted">
+        Leitura, treino, oração… Marque o que fez hoje e a sequência cresce. Diferente de tarefa, hábito não acumula
+        atraso: um dia sem marcar só zera a sequência.
+      </p>
       <button type="button" class="button secondary" data-action="habit-new">${icon('plus')}Criar hábito</button>
     </section>`;
   const done = habits.filter((h) => doneOn(h, today)).length;

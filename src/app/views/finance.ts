@@ -341,7 +341,10 @@ function billsPanel(finance: Finance, today: string): Raw {
             ${dated.map((b) => billRow(finance, b, today))}
           </ul>`
         : !undated.length
-          ? html`<p class="small muted">Nenhuma conta a pagar cadastrada.</p>`
+          ? html`<p class="small muted">
+              Cadastre aluguel, luz, internet ou uma dívida. Com vencimento, ela aparece na Hoje e nos lembretes; sem
+              data, fica guardada aqui sem virar atrasada.
+            </p>`
           : ''
     }
     ${
@@ -516,7 +519,10 @@ export function financeView(): Raw {
                     ${transactions.filter((t) => t.date === date).map((t) => transactionRow(t, byId))}
                   </div>`,
               )
-            : html`<p class="muted chart-empty">Nenhum lançamento neste mês.</p>`
+            : html`<p class="muted chart-empty">
+                Nenhum lançamento neste mês. Use Lançar para registrar um gasto ou uma receita; pagar uma conta também
+                lança aqui.
+              </p>`
         }
         ${
           !filter && (summary.spent || summary.moved)

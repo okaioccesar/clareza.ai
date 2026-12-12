@@ -154,6 +154,24 @@ test('projeto pluraliza contadores e lembra o modo quadro por projeto', async (t
   assert.ok(app.$('.board'));
 });
 
+test('quadro respeita o filtro de status', async (t) => {
+  const app = await open(t, {
+    tasks: [
+      { id: 'a', title: 'Aberta' },
+      { id: 'd', title: 'Feita', done: true, status: 'done' },
+    ],
+  });
+  await app.go('#all');
+  app.$('[data-mode="board"]').click();
+  assert.ok(app.$('[data-drag-task="a"]'));
+  assert.equal(app.$('[data-drag-task="d"]'), null);
+  assert.ok(app.$('[data-drop-status="done"]'));
+  app.change('[data-change="filter-status"]', 'done');
+  assert.equal(app.$('[data-drag-task="a"]'), null);
+  assert.ok(app.$('[data-drag-task="d"]'));
+  assert.equal(app.$('[data-drop-status="todo"]'), null);
+});
+
 test('arrastar no quadro muda o status e conclui tarefas recorrentes uma vez', async (t) => {
   const app = await open(t, { tasks: [{ id: 'r', title: 'Treino', date: today, repeat: 'daily' }] });
   await app.go('#all');

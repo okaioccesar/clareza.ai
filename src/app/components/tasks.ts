@@ -95,26 +95,36 @@ export function taskList(tasks: Task[], empty?: Raw): Raw {
   return html`<div class="task-list">${tasks.map(taskRow)}</div>`;
 }
 
-export function board(tasks: Task[]): Raw {
-  return html`<div class="board">
-    ${STATUSES.map((status) => {
-      const column = tasks.filter((t) => t.status === status);
-      return html`<section class="board-column" data-drop-status="${status}">
+export function board(tasks: Task[], status = ui.status): Raw {
+  // The status filter picks what shows: "done" keeps only that column; "open" keeps the
+  // Concluída column as a drop target (to finish by dragging) but hides finished cards.
+  const columns = status === 'done' ? STATUSES.filter((s) => s === 'done') : STATUSES;
+  return html`<div class="board" style="--board-columns: ${columns.length}">
+    ${columns.map((column) => {
+      const hidden = status === 'open' && column === 'done';
+      const cards = hidden ? [] : tasks.filter((t) => t.status === column);
+      return html`<section class="board-column" data-drop-status="${column}">
         <div class="column-heading">
-          <i class="status-dot ${status}"></i>
-          <h3>${STATUS_LABEL[status]}</h3>
-          <span class="count">${column.length}</span>
+          <i class="status-dot ${column}"></i>
+          <h3>${STATUS_LABEL[column]}</h3>
+          ${hidden ? '' : html`<span class="count">${cards.length}</span>`}
           <button
             type="button"
             class="icon-button small"
             data-action="new-task"
-            data-status="${status}"
-            aria-label="Adicionar em ${STATUS_LABEL[status]}"
+            data-status="${column}"
+            aria-label="Adicionar em ${STATUS_LABEL[column]}"
           >
             ${icon('plus')}
           </button>
         </div>
-        ${column.length ? column.map(card) : html`<p class="column-empty">Arraste uma tarefa para cá.</p>`}
+        ${
+          cards.length
+            ? cards.map(card)
+            : html`<p class="column-empty">
+                ${hidden ? 'Arraste uma tarefa para cá para concluir. Para ver as concluídas, filtre por "Todos os status".' : 'Arraste uma tarefa para cá.'}
+              </p>`
+        }
       </section>`;
     })}
   </div>`;

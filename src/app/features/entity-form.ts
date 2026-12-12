@@ -195,7 +195,7 @@ function syncRepeat() {
   else {
     const rule = readRepeat(element, date);
     const next = nextDate(date, { repeat: rule.repeat, every: rule.repeatEvery, days: rule.repeatDays }, date);
-    hint.textContent = `${describe({ repeat: rule.repeat, every: rule.repeatEvery, days: rule.repeatDays })}. Próxima: ${dateLabel(next).toLocaleLowerCase('pt-BR')}.`;
+    hint.textContent = `${describe({ repeat: rule.repeat, every: rule.repeatEvery, days: rule.repeatDays })}. Próxima: ${dateLabel(next).toLocaleLowerCase('pt-BR')}, criada quando você concluir esta.`;
   }
 }
 

@@ -716,7 +716,8 @@
   }
 
   .board {
-    grid-template-columns: repeat(3, 85%);
+    grid-template-columns: repeat(var(--board-columns, 3), 85%);
+    overflow-x: auto;
     margin: 0 -16px;
     padding: 0 16px 8px;
   }
