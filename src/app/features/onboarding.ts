@@ -133,7 +133,10 @@ function stepContent(): Raw {
 
   if (step === 2)
     return html`<h2 id="onboarding-title">Comece com algumas rotinas.</h2>
-      <p class="muted">Elas se repetem sozinhas. Marque o que faz sentido para você.</p>
+      <p class="muted">
+        Elas se repetem sozinhas: ao concluir a de hoje, a próxima aparece na data certa. Marque o que faz sentido para
+        você.
+      </p>
       <div class="routine-list" role="group" aria-label="Rotinas sugeridas">
         ${ROUTINES.map(
           (r) =>

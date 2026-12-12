@@ -20,7 +20,7 @@ const contact = brand.contactEmail
 const swPath = path.join(dist, 'sw.js');
 fs.writeFileSync(swPath, fs.readFileSync(swPath, 'utf8').replace('%VERSION%', Date.now().toString(36)));
 
-for (const page of ['index.html', 'privacidade.html']) {
+for (const page of ['index.html', 'privacidade.html', 'termos.html']) {
   const html = fs
     .readFileSync(path.join(root, 'src', page), 'utf8')
     .replaceAll('%BRAND%', brand.name)

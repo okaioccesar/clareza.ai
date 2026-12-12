@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Termos de Uso · %BRAND%</title>
+    <meta name="description" content="As regras de uso do %BRAND%." />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <style>
+      :root {
+        --ink: #121310;
+        --bg: #f3f3ef;
+        --muted: #5f6158;
+        --volt: #c6f24e;
+        --line: #e3e3dc;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ink: #f1f2ec;
+          --bg: #0e0f0c;
+          --muted: #a3a59b;
+          --line: #2a2b26;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.7 ui-sans-serif,
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+      }
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 40px 20px 80px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: inherit;
+        font-weight: 800;
+        font-size: 1.2rem;
+        letter-spacing: -0.03em;
+        text-decoration: none;
+      }
+      .brand svg {
+        width: 28px;
+        height: 28px;
+      }
+      h1 {
+        margin: 32px 0 4px;
+        font-size: clamp(2rem, 6vw, 2.8rem);
+        line-height: 1.1;
+        letter-spacing: -0.04em;
+      }
+      h2 {
+        margin: 36px 0 8px;
+        font-size: 1.2rem;
+        letter-spacing: -0.02em;
+      }
+      p,
+      li {
+        color: var(--muted);
+      }
+      strong {
+        color: var(--ink);
+      }
+      ul {
+        padding-left: 20px;
+      }
+      li + li {
+        margin-top: 6px;
+      }
+      a {
+        color: inherit;
+      }
+      .updated {
+        margin: 0;
+        font-size: 0.9rem;
+      }
+      .summary {
+        margin-top: 24px;
+        padding: 18px 20px;
+        border-radius: 18px;
+        background: color-mix(in srgb, var(--volt) 30%, transparent);
+      }
+      .summary p {
+        margin: 0;
+        color: inherit;
+      }
+      footer {
+        margin-top: 48px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="brand" href="/" aria-label="%BRAND%, voltar ao aplicativo">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#C6F24E" />
+          <rect x="6" y="18.5" width="5.5" height="7.5" rx="1.8" fill="#121310" />
+          <rect x="13.25" y="13" width="5.5" height="13" rx="1.8" fill="#121310" />
+          <rect x="20.5" y="6.5" width="5.5" height="19.5" rx="1.8" fill="#121310" />
+        </svg>
+        %BRAND%
+      </a>
+
+      <h1>Termos de Uso</h1>
+      <p class="updated">Atualizados em %PRIVACY_UPDATED%.</p>
+
+      <div class="summary">
+        <p>
+          <strong>Em resumo:</strong> o %BRAND% é uma ferramenta de organização pessoal. Use com bom senso, guarde sua
+          senha, não coloque senhas nem chaves de acesso dentro do app e confira valores importantes antes de tomar
+          decisões. Você pode sair e excluir sua conta quando quiser.
+        </p>
+      </div>
+
+      <h2>1. Aceite</h2>
+      <p>
+        Ao criar uma conta ou usar o %BRAND%, você concorda com estes Termos e com a
+        <a href="privacidade.html">Política de Privacidade</a>. Se não concordar, não use o aplicativo.
+      </p>
+
+      <h2>2. O que o %BRAND% oferece</h2>
+      <p>
+        Tarefas, rotinas e hábitos, projetos, anotações, lembretes e um controle de finanças pessoais preenchido por
+        você. Recursos podem ser adicionados, alterados ou removidos para melhorar o serviço.
+      </p>
+
+      <h2>3. Sua conta</h2>
+      <ul>
+        <li>Você precisa ter pelo menos 13 anos; menores de 18 devem ter autorização dos responsáveis.</li>
+        <li>Você é responsável por manter sua senha em segredo e pelo que é feito com a sua conta.</li>
+        <li>
+          Esqueceu a senha? Use <strong>Esqueci minha senha</strong> na tela de entrada para receber um link de
+          redefinição por e-mail.
+        </li>
+      </ul>
+
+      <h2>4. Uso permitido</h2>
+      <ul>
+        <li>Use o app para organizar a sua vida, de forma legal.</li>
+        <li>Não tente acessar dados de outras pessoas, sobrecarregar ou burlar a segurança do serviço.</li>
+        <li>
+          <strong>Não guarde senhas, tokens ou chaves de acesso</strong> em tarefas, notas ou páginas. Use um
+          gerenciador de senhas. Se uma chave já ficou visível em algum lugar, troque-a no serviço de origem.
+        </li>
+      </ul>
+
+      <h2>5. Seu conteúdo</h2>
+      <p>
+        O que você escreve continua sendo seu. Você nos autoriza apenas a armazenar e processar esse conteúdo para o app
+        funcionar (por exemplo, sincronizar entre aparelhos e enviar lembretes). Você pode exportar tudo em
+        <strong>Preferências → Exportar</strong>.
+      </p>
+
+      <h2>6. Finanças e assistente</h2>
+      <p>
+        Os números financeiros vêm do que você digita; o %BRAND% não se conecta ao seu banco e não é consultoria
+        financeira. Sugestões do assistente com IA podem conter erros e só mudam algo depois que você aprova. Confira
+        valores e prazos importantes.
+      </p>
+
+      <h2>7. Disponibilidade</h2>
+      <p>
+        Trabalhamos para manter o serviço no ar, mas ele pode ficar indisponível por manutenção ou falhas. Lembretes
+        dependem do seu aparelho, navegador e permissões e podem atrasar ou não chegar. Mantenha uma cópia exportada do
+        que for importante.
+      </p>
+
+      <h2>8. Responsabilidade</h2>
+      <p>
+        O %BRAND% é oferecido "como está". Na medida permitida pela lei, não respondemos por perdas indiretas
+        decorrentes do uso, como um compromisso perdido por um lembrete que não chegou. Nada aqui limita os seus
+        direitos como consumidor.
+      </p>
+
+      <h2>9. Encerramento</h2>
+      <p>
+        Você pode excluir sua conta a qualquer momento em <strong>Minha conta → Excluir minha conta</strong>. Podemos
+        suspender contas que violem estes Termos.
+      </p>
+
+      <h2>10. Mudanças e contato</h2>
+      <p>
+        Se estes Termos mudarem de forma relevante, avisaremos no aplicativo. Valem as leis brasileiras. Dúvidas:
+        %CONTACT%.
+      </p>
+
+      <footer><a href="/">Voltar ao %BRAND%</a></footer>
+    </main>
+  </body>
+</html>

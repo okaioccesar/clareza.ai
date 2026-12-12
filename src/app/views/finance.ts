@@ -10,6 +10,8 @@ import {
   category,
   dailySpending,
   debtStatus,
+  monthDues,
+  suggestedPayment,
   dueState,
   loanStatus,
   money,
@@ -175,6 +177,7 @@ function transactionRow(t: Transaction, accounts: Map<string, Account>): Raw {
 const DUE_ICON: Record<Due['icon'], IconName> = { card: 'card', loan: 'loan', bill: 'receipt', debt: 'target' };
 
 const DUE_TEXT: Record<ReturnType<typeof dueState>, string> = {
+  none: 'Sem data',
   overdue: 'Atrasada',
   today: 'Vence hoje',
   tomorrow: 'Vence amanhã',
@@ -234,7 +237,11 @@ function debtCard(finance: Finance, bill: Bill, today: string): Raw {
   return html`<article class="debt-card">
     <div class="debt-top">
       <button type="button" class="due-main" data-action="finance-edit-bill" data-id="${bill.id}">
-        <strong>${bill.title}</strong><small>Falta ${money(status.remaining)} de ${money(bill.total)}</small>
+        <strong>${bill.title}</strong
+        ><small
+          >Total ${money(bill.total)} · já pago
+          ${money(status.paid)}${bill.amount ? ` · parcela ${money(bill.amount)}` : ''}</small
+        >
       </button>
       ${
         billOpen(finance, bill)
@@ -251,8 +258,8 @@ function debtCard(finance: Finance, bill: Bill, today: string): Raw {
     </div>
     <span class="progress good" aria-hidden="true"><i style="width:${status.percent}%"></i></span>
     <small class="muted"
-      >${status.percent}%
-      pago${
+      ><strong>Falta ${money(status.remaining)}</strong> · ${status.percent}%
+      pago${bill.dueDate ? ` · próximo ${shortDate(bill.dueDate)}` : ' · sem data'}${
         bill.goalDate
           ? html` · meta ${shortDate(bill.goalDate)}:
               <span class="${status.onTrack ? 'trend up' : 'trend down'}"
@@ -272,18 +279,34 @@ function debtCard(finance: Finance, bill: Bill, today: string): Raw {
   </article>`;
 }
 
+function billRow(finance: Finance, b: Bill, today: string): Raw {
+  return dueRow(
+    {
+      key: b.id,
+      title: b.title,
+      label: [b.monthly ? 'todo mês' : 'uma vez', b.variable ? 'valor varia' : '', b.notes].filter(Boolean).join(' · '),
+      due: b.dueDate,
+      amount: suggestedPayment(finance, b, today),
+      color: category(finance, b.category).color,
+      icon: 'bill',
+      billId: b.id,
+      accountId: '',
+    },
+    today,
+  );
+}
+
 function billsPanel(finance: Finance, today: string): Raw {
-  const open = finance.bills.filter((b) => billOpen(finance, b));
-  const plain = open.filter((b) => b.kind === 'bill').sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  const open = finance.bills.filter((b) => b.kind === 'bill' && billOpen(finance, b));
+  const dated = open.filter((b) => b.dueDate).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  const undated = open.filter((b) => !b.dueDate);
   const debts = finance.bills.filter((b) => b.kind === 'debt' && !b.archived);
-  const monthlyTotal = plain.filter((b) => b.monthly).reduce((sum, b) => sum + b.amount, 0);
+  const dues = monthDues(finance, today.slice(0, 7), today);
   return html`<section class="panel">
     <div class="section-heading">
       <div>
         <h2>Contas a pagar e dívidas</h2>
-        <p class="small muted">
-          ${monthlyTotal ? `Contas fixas: ${money(monthlyTotal)} por mês` : 'Aluguel, luz, internet, empréstimos…'}
-        </p>
+        <p class="small muted">Aluguel, luz, cartão, empréstimos…</p>
       </div>
       <span class="heading-actions">
         <button type="button" class="button ghost" data-action="finance-new-bill" data-kind="bill">
@@ -295,26 +318,42 @@ function billsPanel(finance: Finance, today: string): Raw {
       </span>
     </div>
     ${
-      plain.length
+      open.length || debts.length
+        ? html`<dl class="dues-summary">
+            <div>
+              <dt>Vencimentos do mês</dt>
+              <dd>${money(dues.bills)}</dd>
+            </div>
+            <div>
+              <dt>Parcelas do mês</dt>
+              <dd>${money(dues.installments)}</dd>
+            </div>
+            <div>
+              <dt>Total em dívidas</dt>
+              <dd>${money(dues.debtTotal)}</dd>
+            </div>
+          </dl>`
+        : ''
+    }
+    ${
+      dated.length
         ? html`<ul class="bills">
-            ${plain.map((b) =>
-              dueRow(
-                {
-                  key: b.id,
-                  title: b.title,
-                  label: b.monthly ? 'todo mês' : 'uma vez',
-                  due: b.dueDate,
-                  amount: b.amount,
-                  color: category(finance, b.category).color,
-                  icon: 'bill',
-                  billId: b.id,
-                  accountId: '',
-                },
-                today,
-              ),
-            )}
+            ${dated.map((b) => billRow(finance, b, today))}
           </ul>`
-        : html`<p class="small muted">Nenhuma conta a pagar cadastrada.</p>`
+        : !undated.length
+          ? html`<p class="small muted">
+              Cadastre aluguel, luz, internet ou uma dívida. Com vencimento, ela aparece na Hoje e nos lembretes; sem
+              data, fica guardada aqui sem virar atrasada.
+            </p>`
+          : ''
+    }
+    ${
+      undated.length
+        ? html`<h3 class="form-section">Sem data</h3>
+            <ul class="bills">
+              ${undated.map((b) => billRow(finance, b, today))}
+            </ul>`
+        : ''
     }
     ${
       debts.length
@@ -480,7 +519,23 @@ export function financeView(): Raw {
                     ${transactions.filter((t) => t.date === date).map((t) => transactionRow(t, byId))}
                   </div>`,
               )
-            : html`<p class="muted chart-empty">Nenhum lançamento neste mês.</p>`
+            : html`<p class="muted chart-empty">
+                Nenhum lançamento neste mês. Use Lançar para registrar um gasto ou uma receita; pagar uma conta também
+                lança aqui.
+              </p>`
+        }
+        ${
+          !filter && (summary.spent || summary.moved)
+            ? html`<p class="small muted month-audit">
+                Saiu no mês = gastos
+                ${money(summary.spent)}${summary.refunds ? ` − estornos no cartão ${money(summary.refunds)}` : ''} =
+                <strong>${money(summary.expenses)}</strong>.${
+                  summary.moved
+                    ? ` Transferências e pagamentos de fatura (${money(summary.moved)}) não entram: o gasto do cartão já foi contado na compra.`
+                    : ''
+                }
+              </p>`
+            : ''
         }
       </section>
 

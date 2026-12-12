@@ -136,7 +136,10 @@ function onClick(event: MouseEvent) {
       if (!project) break;
       project.archived = !project.archived;
       const open = data.tasks.filter((t) => t.projectId === project.id && !t.done).length;
-      const note = project.archived && open ? ` As ${open} tarefas em aberto continuam nas suas listas.` : '';
+      const note =
+        project.archived && open
+          ? ` ${open === 1 ? 'A tarefa em aberto continua' : `As ${open} tarefas em aberto continuam`} nas suas listas.`
+          : '';
       commit(project.archived ? `Projeto arquivado.${note}` : 'Projeto reativado.', () => {
         project.archived = !project.archived;
         commit('Desfeito.');

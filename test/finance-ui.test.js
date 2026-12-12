@@ -196,3 +196,46 @@ test('marcar conta principal desmarca a outra', async (t) => {
     [true, false],
   );
 });
+
+test('conta sem vencimento e fatura variável já paga no mês, sem lançamento duplicado', async (t) => {
+  const app = await open(t, { finance: { accounts: [checking], transactions: [] } });
+  await app.go('#finance');
+  app.$('[data-action="finance-new-bill"][data-kind="bill"]').click();
+  fill(app, { title: 'Academia', amount: '90', dueDate: '' });
+  assert.match(app.text('#money-hint'), /Sem vencimento/);
+  app.submit('#money-form');
+  assert.equal(app.data().finance.bills[0].dueDate, '');
+  assert.match(app.text('.column-side'), /Sem data/);
+
+  app.$('[data-action="finance-new-bill"][data-kind="bill"]').click();
+  fill(app, { title: 'Fatura Nubank', amount: '', dueDate: today, notes: 'cartão roxo' });
+  app.$('[name="variable"]').checked = true;
+  app.$('[name="alreadyPaid"]').checked = true;
+  app.submit('#money-form');
+  const fatura = app.data().finance.bills.find((b) => b.title === 'Fatura Nubank');
+  assert.equal(fatura.variable, true);
+  assert.notEqual(fatura.dueDate, today, 'passou para o mês seguinte');
+  assert.equal(fatura.notes, 'cartão roxo');
+  assert.equal(app.data().finance.transactions.length, 0);
+
+  app.$(`[data-action="finance-pay-bill"][data-id="${fatura.id}"]`).click();
+  app.$('[name="markOnly"]').checked = true;
+  app.submit('#money-form');
+  assert.equal(app.data().finance.transactions.length, 0, 'só marcar não lança de novo');
+});
+
+test('dívida mostra total, já pago e parcela separados', async (t) => {
+  const app = await open(t, { finance: { accounts: [checking], transactions: [] } });
+  await app.go('#finance');
+  app.$('[data-action="finance-new-bill"][data-kind="debt"]').click();
+  fill(app, { title: 'Mãe', total: '3.000', paidBefore: '1.000', amount: '1.000', dueDate: '' });
+  assert.match(app.text('#money-hint'), /Falta R\$\s2\.000,00.*faltam 2 pagamentos/);
+  fill(app, { amount: '2.000' });
+  assert.match(app.text('#money-hint'), /falta 1 pagamento\./);
+  app.submit('#money-form');
+  const card = app.text('.debt-card');
+  assert.match(card, /Total\s+R\$\s3\.000,00/);
+  assert.match(card, /já pago\s+R\$\s1\.000,00/);
+  assert.match(card, /parcela\s+R\$\s2\.000,00/);
+  assert.match(app.text('.dues-summary'), /Total em dívidas\s*R\$\s2\.000,00/);
+});

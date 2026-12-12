@@ -9,7 +9,7 @@ import type { Workspace } from '../../core/model.ts';
 import { dateKey } from '../../core/dates.ts';
 import { merge, newId, normalize } from '../../core/workspace.ts';
 import { empty, equal, hasContent, parseCache, reconcile, type CacheRecord } from '../../core/sync.ts';
-import { $, downloadJSON, maybe, storage } from '../dom.ts';
+import { $, downloadJSON, maybe, plural, storage } from '../dom.ts';
 import { GUEST_KEY, readGuest, saveGuest, setStatus, store, useSaver } from '../store.ts';
 import { toast } from '../toast.ts';
 import { render } from '../render.ts';
@@ -224,7 +224,7 @@ function update() {
       if (hasContent(guest)) {
         $('#account-import').hidden = false;
         $('#account-import-description').textContent =
-          `Este navegador tem ${guest.tasks.length} tarefas, ${guest.projects.length} projetos e ${guest.pages.length} páginas no modo local.`;
+          `Este navegador tem ${plural(guest.tasks.length, 'tarefa', 'tarefas')}, ${plural(guest.projects.length, 'projeto', 'projetos')} e ${plural(guest.pages.length, 'página', 'páginas')} no modo local.`;
       }
     } catch {
       /* Unreadable guest data is simply not offered for import. */

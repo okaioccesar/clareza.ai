@@ -716,7 +716,8 @@
   }
 
   .board {
-    grid-template-columns: repeat(3, 85%);
+    grid-template-columns: repeat(var(--board-columns, 3), 85%);
+    overflow-x: auto;
     margin: 0 -16px;
     padding: 0 16px 8px;
   }
@@ -2197,4 +2198,40 @@
 
 .panel.milestones {
   margin-bottom: 16px;
+}
+
+.dues-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.dues-summary div {
+  display: grid;
+  gap: 2px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.dues-summary dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.dues-summary dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.month-audit {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.money-next {
+  margin-bottom: 6px;
 }

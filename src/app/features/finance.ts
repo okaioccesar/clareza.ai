@@ -16,7 +16,9 @@ import {
   MAX_CENTS,
   money,
   parseMoney,
+  advanceBill,
   payBill,
+  suggestedPayment,
   removeCategory,
   splitInstallments,
   type Account,
@@ -567,6 +569,7 @@ function categoryOptions(kind: Category['kind'], selected: string): Raw {
 
 function billFields(bill: Bill | undefined, kind: BillKind): Raw {
   const debt = kind === 'debt';
+  const monthlyChecked = bill ? bill.monthly : true;
   return html`<div class="segmented block" role="radiogroup" aria-label="Tipo">
       ${(
         [
@@ -593,18 +596,26 @@ function billFields(bill: Bill | undefined, kind: BillKind): Raw {
         maxlength="120"
         required
         value="${bill?.title ?? ''}"
-        placeholder="${debt ? 'Ex.: Empréstimo com o João' : 'Ex.: Aluguel, luz, internet'}"
+        placeholder="${debt ? 'Ex.: Empréstimo com o João' : 'Ex.: Aluguel, luz, fatura do cartão'}"
     /></label>
-    ${debt ? moneyField('total', bill ? 'Total da dívida' : 'Quanto deve hoje', bill?.total ?? 0) : ''}
+    ${
+      debt
+        ? html`<div class="fields two">
+            ${moneyField('total', 'Valor total da dívida', bill?.total ?? 0)}
+            ${moneyField('paidBefore', 'Já pago', bill?.paidBefore ?? 0, 'antes de cadastrar')}
+          </div>`
+        : ''
+    }
     <div class="fields two">
-      ${moneyField('amount', debt ? 'Parcela por mês' : 'Valor', bill?.amount ?? 0, debt ? 'opcional' : '')}
+      ${moneyField(
+        'amount',
+        debt ? 'Parcela por mês' : 'Valor',
+        bill?.amount ?? 0,
+        debt ? 'opcional' : bill?.variable ? 'aproximado' : '',
+      )}
       <label class="field"
-        >${debt ? 'Próximo pagamento' : 'Vencimento'}<input
-          class="input"
-          name="dueDate"
-          type="date"
-          required
-          value="${bill?.dueDate ?? ''}"
+        >${debt ? 'Próximo pagamento' : 'Vencimento'} <span class="optional">opcional</span
+        ><input class="input" name="dueDate" type="date" value="${bill?.dueDate ?? ''}"
       /></label>
     </div>
     ${
@@ -614,12 +625,21 @@ function billFields(bill: Bill | undefined, kind: BillKind): Raw {
             ><input class="input" name="goalDate" type="date" value="${bill?.goalDate ?? ''}"
           /></label>`
         : html`<label class="check-label"
-            ><input
-              class="check small"
-              type="checkbox"
-              name="monthly"
-              ${bill ? (bill.monthly ? 'checked' : '') : 'checked'}
-            />Repete todo mês</label
+              ><input class="check small" type="checkbox" name="monthly" ${monthlyChecked ? 'checked' : ''} />Repete
+              todo mês</label
+            >
+            <label class="check-label"
+              ><input class="check small" type="checkbox" name="variable" ${bill?.variable ? 'checked' : ''} />O valor
+              muda todo mês (ex.: fatura do cartão)</label
+            >`
+    }
+    ${
+      bill
+        ? ''
+        : html`<label class="check-label"
+            ><input class="check small" type="checkbox" name="alreadyPaid" />${
+              debt ? 'Já paguei a parcela deste mês' : 'Já paguei a deste mês'
+            }</label
           >`
     }
     <div class="fields two">
@@ -635,6 +655,11 @@ function billFields(bill: Bill | undefined, kind: BillKind): Raw {
         </select></label
       >
     </div>
+    <label class="field"
+      >Observação <span class="optional">opcional</span
+      ><textarea class="input" name="notes" rows="2" maxlength="500" placeholder="Ex.: combinar valor com o banco">
+${bill?.notes ?? ''}</textarea>
+    </label>
     <p class="small muted" id="money-hint"></p>`;
 }
 
@@ -653,21 +678,35 @@ function updateBillHint() {
   const hint = maybe('#money-hint');
   if (!hint || editing?.type !== 'bill') return;
   const kind = (form().querySelector<HTMLInputElement>('[name="billKind"]:checked')?.value as BillKind) || 'bill';
-  if (kind !== 'debt') return void (hint.textContent = '');
+  if (kind !== 'debt') {
+    const date = value('dueDate');
+    hint.textContent =
+      !date && !field<HTMLInputElement>('alreadyPaid')?.checked
+        ? 'Sem vencimento: fica em "Sem data" e não aparece como atrasada.'
+        : '';
+    return;
+  }
   const total = parseMoney(value('total'));
+  const before = parseMoney(value('paidBefore'));
   const amount = parseMoney(value('amount'));
   const goal = value('goalDate');
   const existing = editing.id ? billById(editing.id) : undefined;
-  const paid = existing ? debtStatus(finance(), existing).paid : 0;
+  const paidHere = existing ? debtStatus(finance(), existing).paid - existing.paidBefore : 0;
+  const paid = (Number.isFinite(before) ? before : 0) + paidHere;
   const left = Number.isFinite(total) ? Math.max(0, total - paid) : 0;
   const parts: string[] = [];
+  if (Number.isFinite(total) && total) parts.push(`Falta ${money(left)}.`);
   if (left && isDateKey(goal) && goal >= today()) {
     const [g, t] = [fromKey(goal), fromKey(today())];
     const months = (g.getFullYear() - t.getFullYear()) * 12 + g.getMonth() - t.getMonth() + 1;
     parts.push(`Para quitar até a meta: ${money(Math.ceil(left / Math.max(1, months)))} por mês.`);
   }
-  if (left && Number.isFinite(amount) && amount > 0)
-    parts.push(`Pagando ${money(amount)} por mês, são ${Math.ceil(left / amount)} pagamentos.`);
+  if (left && Number.isFinite(amount) && amount > 0) {
+    const count = Math.ceil(left / amount);
+    parts.push(
+      `Pagando ${money(amount)} por mês, ${count === 1 ? 'falta 1 pagamento' : `faltam ${count} pagamentos`}.`,
+    );
+  }
   hint.textContent = parts.join(' ');
 }
 
@@ -680,24 +719,35 @@ function saveBill() {
   if (!title) return fail('Dê um nome.', 'title');
   const total = kind === 'debt' ? readMoney('total', 'Total da dívida') : 0;
   if (total === null) return;
-  const amount = readMoney('amount', kind === 'debt' ? 'Parcela' : 'Valor', { required: kind !== 'debt' });
+  const paidBefore = kind === 'debt' ? readMoney('paidBefore', 'Já pago', { required: false }) : 0;
+  if (paidBefore === null) return;
+  if (kind === 'debt' && paidBefore > total)
+    return fail('O valor já pago é maior que o total da dívida.', 'paidBefore');
+  const variable = kind === 'bill' && !!field<HTMLInputElement>('variable')?.checked;
+  const amount = readMoney('amount', kind === 'debt' ? 'Parcela' : 'Valor', {
+    required: kind !== 'debt' && !variable,
+  });
   if (amount === null) return;
   const dueDate = value('dueDate');
-  if (!isDateKey(dueDate)) return fail('Escolha a data de vencimento.', 'dueDate');
+  if (dueDate && !isDateKey(dueDate)) return fail('Escolha uma data válida ou deixe sem prazo.', 'dueDate');
   const goalDate = kind === 'debt' ? value('goalDate') : '';
   if (goalDate && !isDateKey(goalDate)) return fail('Escolha uma data válida para a meta.', 'goalDate');
   const fields = {
     title: title.slice(0, 120),
     amount,
     dueDate,
-    dueDay: fromKey(dueDate).getDate(),
+    dueDay: dueDate ? fromKey(dueDate).getDate() : 1,
     monthly: kind === 'debt' ? true : !!field<HTMLInputElement>('monthly')?.checked,
+    variable,
     category: value('category') || 'other',
     accountId: value('accountId'),
     total: total ?? 0,
+    paidBefore: paidBefore ?? 0,
     goalDate,
+    notes: (field<HTMLTextAreaElement>('notes')?.value ?? '').trim().slice(0, 500),
   };
   const before = snapshot();
+  let message = existing ? 'Atualizado.' : kind === 'debt' ? 'Dívida adicionada.' : 'Conta a pagar adicionada.';
   if (existing) {
     Object.assign(existing, fields);
     if (
@@ -706,19 +756,28 @@ function saveBill() {
       existing.dueDate >= today()
     )
       existing.paidAt = '';
-  } else
-    finance().bills.push({
+  } else {
+    const bill: Bill = {
       id: newId(),
       kind,
       ...fields,
       paidAt: '',
       archived: false,
       createdAt: new Date().toISOString(),
-    });
+    };
+    finance().bills.push(bill);
+    // Paid outside the app this month: move on without recording money again.
+    if (field<HTMLInputElement>('alreadyPaid')?.checked) {
+      advanceBill(finance(), bill, today());
+      message += bill.paidAt
+        ? ' Marcada como paga.'
+        : bill.dueDate
+          ? ` Próximo vencimento: ${fromKey(bill.dueDate).toLocaleDateString('pt-BR')}.`
+          : '';
+    }
+  }
   dialog().close();
-  commit(existing ? 'Atualizado.' : kind === 'debt' ? 'Dívida adicionada.' : 'Conta a pagar adicionada.', () =>
-    restore(before, 'Desfeito.'),
-  );
+  commit(message, () => restore(before, 'Desfeito.'));
 }
 
 function deleteBill(bill: Bill) {
@@ -733,14 +792,14 @@ function deleteBill(bill: Bill) {
 export function openPayForm(bill: Bill) {
   editing = { type: 'pay', id: bill.id };
   const debt = bill.kind === 'debt' && bill.total ? debtStatus(finance(), bill) : null;
-  const amount = debt ? Math.min(bill.amount || debt.remaining, debt.remaining) : bill.amount;
+  const amount = suggestedPayment(finance(), bill);
   const accounts = payableAccounts();
   const from = bill.accountId || mainAccount(finance())?.id || accounts[0]?.id || '';
   if (!accounts.length) return openAccountForm(undefined, 'checking');
   open(
     `Pagar ${bill.title}`,
     bill.kind === 'debt' ? 'Dívida' : 'Conta a pagar',
-    html`${moneyField('amount', 'Valor pago', amount)}
+    html`${moneyField('amount', bill.variable ? 'Valor deste mês' : 'Valor pago', amount)}
       <div class="fields two">
         <label class="field"
           >Pago com<select class="select" name="accountId">
@@ -749,11 +808,15 @@ export function openPayForm(bill: Bill) {
         >
         <label class="field">Data<input class="input" name="date" type="date" value="${today()}" /></label>
       </div>
+      <label class="check-label"
+        ><input class="check small" type="checkbox" name="markOnly" />Só marcar como paga (já lancei ou paguei fora do
+        app)</label
+      >
       <p class="small muted">
         ${
           debt
-            ? `Faltam ${money(debt.remaining)} desta dívida.`
-            : bill.monthly
+            ? `Total ${money(bill.total)} · já pago ${money(debt.paid)} · falta ${money(debt.remaining)}.`
+            : bill.monthly && bill.dueDate
               ? 'Depois de pago, o vencimento passa para o mês seguinte.'
               : 'Depois de pago, sai da lista de contas a pagar.'
         }
@@ -765,20 +828,28 @@ export function openPayForm(bill: Bill) {
 function savePayment() {
   const bill = editing ? billById(editing.id) : undefined;
   if (!bill) return;
-  const amount = readMoney('amount', 'Valor');
-  if (amount === null) return;
+  const before = snapshot();
+  const markOnly = !!field<HTMLInputElement>('markOnly')?.checked;
   const date = value('date');
   if (!isDateKey(date)) return fail('Escolha uma data válida.', 'date');
-  const accountId = value('accountId');
-  if (!accountById(accountId)) return fail('Escolha a conta usada.', 'accountId');
-  const before = snapshot();
-  payBill(finance(), bill, { amount, date, accountId }, newId);
+  if (markOnly) advanceBill(finance(), bill, date);
+  else {
+    const amount = readMoney('amount', 'Valor');
+    if (amount === null) return;
+    const accountId = value('accountId');
+    if (!accountById(accountId)) return fail('Escolha a conta usada.', 'accountId');
+    payBill(finance(), bill, { amount, date, accountId }, newId);
+  }
   dialog().close();
   const done = bill.paidAt
     ? bill.kind === 'debt'
       ? 'Dívida quitada! 🎉'
       : 'Conta paga.'
-    : `Pago. Próximo vencimento: ${fromKey(bill.dueDate).toLocaleDateString('pt-BR')}.`;
+    : bill.dueDate
+      ? `${markOnly ? 'Marcada como paga' : 'Pago'}. Próximo vencimento: ${fromKey(bill.dueDate).toLocaleDateString('pt-BR')}.`
+      : markOnly
+        ? 'Marcada como paga.'
+        : 'Pagamento lançado.';
   commit(done, () => restore(before, 'Pagamento desfeito.'));
 }
 

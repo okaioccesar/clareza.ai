@@ -20,6 +20,9 @@ import {
   payBill,
   removeCategory,
   billOpen,
+  advanceBill,
+  monthDues,
+  suggestedPayment,
   type Transaction,
 } from '../src/core/finance.ts';
 import { normalize, merge } from '../src/core/workspace.ts';
@@ -343,4 +346,129 @@ test('conta principal é única e aparece primeiro', () => {
   assert.equal(mainAccount(f)!.id, 'b');
   f.accounts[1]!.primary = false;
   assert.equal(mainAccount(f)!.id, 'a');
+});
+
+test('conta e dívida sem data: não vencem nem aparecem como atrasadas, e pagar não fecha a mensal', () => {
+  const f = normalizeFinance({
+    accounts: [{ id: 'bank', name: 'Banco', kind: 'checking', openingBalance: 100000 }],
+    bills: [
+      { id: 'gym', title: 'Academia', amount: 9000, monthly: true, category: 'health' },
+      { id: 'tio', kind: 'debt', title: 'Tio', total: 50000, category: 'debts' },
+    ],
+  });
+  const [gym, tio] = f.bills;
+  assert.equal(gym!.dueDate, '');
+  assert.equal(dueState(gym!.dueDate, '2026-12-12'), 'none');
+  assert.deepEqual(
+    upcomingBills(f, '2026-12-12', 30).filter((d) => d.billId),
+    [],
+  );
+  payBill(f, gym!, { accountId: 'bank', amount: 9000, date: '2026-12-12' }, id);
+  assert.equal(billOpen(f, gym!), true, 'mensal sem data continua aberta');
+  payBill(f, tio!, { accountId: 'bank', amount: 50000, date: '2026-12-12' }, id);
+  assert.equal(billOpen(f, tio!), false, 'dívida quitada fecha');
+});
+
+test('fatura variável já paga no mês: avança sem lançar e não duplica', () => {
+  const f = normalizeFinance({
+    accounts: [{ id: 'bank', name: 'Banco', kind: 'checking', openingBalance: 100000 }],
+    bills: [
+      {
+        id: 'nu',
+        title: 'Fatura Nubank',
+        amount: 0,
+        variable: true,
+        dueDate: '2026-12-10',
+        monthly: true,
+        notes: ' cartão roxo ',
+      },
+    ],
+  });
+  const [nu] = f.bills;
+  assert.equal(nu!.notes, 'cartão roxo');
+  advanceBill(f, nu!, '2026-12-12');
+  assert.equal(nu!.dueDate, '2027-01-10');
+  assert.equal(f.transactions.length, 0, 'só marcar não cria lançamento');
+  assert.deepEqual(
+    upcomingBills(f, '2026-12-12', 7).filter((d) => d.billId),
+    [],
+    'não nasce vencida',
+  );
+  payBill(f, nu!, { accountId: 'bank', amount: 187390, date: '2027-01-08' }, id);
+  assert.equal(suggestedPayment(f, nu!), 187390, 'sugere o último valor pago');
+});
+
+test('dívida parcelada separa total, já pago e parcela; os três números do mês não se misturam', () => {
+  const f = normalizeFinance({
+    accounts: [
+      { id: 'bank', name: 'Banco', kind: 'checking', openingBalance: 100000 },
+      {
+        id: 'car',
+        name: 'Carro',
+        kind: 'loan',
+        installmentAmount: 80000,
+        installments: 10,
+        paidBefore: 8,
+        firstDueDate: '2026-01-15',
+      },
+    ],
+    bills: [
+      {
+        id: 'mae',
+        kind: 'debt',
+        title: 'Mãe',
+        total: 300000,
+        paidBefore: 100000,
+        amount: 25000,
+        dueDate: '2026-12-20',
+        monthly: true,
+      },
+      { id: 'tio', kind: 'debt', title: 'Tio sem parcela', total: 500000, monthly: true },
+      { id: 'luz', title: 'Luz', amount: 18000, dueDate: '2026-12-15', monthly: true },
+      { id: 'ago', title: 'Fora do mês', amount: 99999, dueDate: '2027-01-02', monthly: true },
+    ],
+  });
+  const mae = f.bills[0]!;
+  const status = debtStatus(f, mae, '2026-12-12');
+  assert.deepEqual([status.paid, status.remaining], [100000, 200000]);
+  const dues = monthDues(f, '2026-12', '2026-12-12');
+  assert.equal(
+    dues.installments,
+    25000 + 80000,
+    'parcela da dívida + do financiamento; dívida sem parcela não presume quitação',
+  );
+  assert.equal(dues.bills, 18000);
+  assert.equal(dues.debtTotal, 200000 + 500000 + 160000);
+});
+
+test('"Saiu no mês" é a soma auditável dos lançamentos, com fatura grande e gastos pequenos', () => {
+  const f = normalizeFinance({
+    accounts: [
+      { id: 'bank', name: 'Banco', kind: 'checking', openingBalance: 1000000 },
+      { id: 'card', name: 'Cartão', kind: 'credit', limit: 900000, closingDay: 5, dueDay: 12 },
+    ],
+    transactions: [
+      tx({ kind: 'expense', amount: 187390, date: '2026-12-10', accountId: 'bank', category: 'bills' }),
+      tx({ kind: 'expense', amount: 1250, date: '2026-12-03', accountId: 'bank' }),
+      tx({ kind: 'expense', amount: 990, date: '2026-12-04', accountId: 'card' }),
+      tx({ kind: 'expense', amount: 3333, date: '2026-12-31', accountId: 'card' }),
+      tx({ kind: 'income', amount: 500, date: '2026-12-05', accountId: 'card' }),
+      tx({ kind: 'transfer', amount: 120000, date: '2026-12-12', accountId: 'bank', toAccountId: 'card' }),
+      tx({ kind: 'expense', amount: 77777, date: '2026-11-30', accountId: 'bank' }),
+    ],
+  });
+  const s = monthSummary(f, '2026-12');
+  const listed = f.transactions
+    .filter((t) => t.date.startsWith('2026-12') && t.kind === 'expense')
+    .reduce((a, t) => a + t.amount, 0);
+  assert.equal(s.spent, listed);
+  assert.equal(s.spent, 187390 + 1250 + 990 + 3333);
+  assert.equal(s.refunds, 500);
+  assert.equal(s.expenses, s.spent - s.refunds);
+  assert.equal(s.moved, 120000);
+  assert.equal(
+    s.byCategory.reduce((a, c) => a + c.amount, 0),
+    s.spent,
+    'categorias fecham com o total',
+  );
 });
