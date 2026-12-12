@@ -234,8 +234,8 @@ test('dívida mostra total, já pago e parcela separados', async (t) => {
   assert.match(app.text('#money-hint'), /falta 1 pagamento\./);
   app.submit('#money-form');
   const card = app.text('.debt-card');
-  assert.match(card, /Total R\$\s3\.000,00/);
-  assert.match(card, /já pago R\$\s1\.000,00/);
-  assert.match(card, /parcela R\$\s2\.000,00/);
+  assert.match(card, /Total\s+R\$\s3\.000,00/);
+  assert.match(card, /já pago\s+R\$\s1\.000,00/);
+  assert.match(card, /parcela\s+R\$\s2\.000,00/);
   assert.match(app.text('.dues-summary'), /Total em dívidas\s*R\$\s2\.000,00/);
 });
