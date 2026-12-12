@@ -2,7 +2,7 @@
 import { dateKey, weekDates } from '../../core/dates.ts';
 import { dayTasks, suggestForToday, summary, type DayFilter, type Suggestion } from '../../core/day.ts';
 import { describeDays, doneOn, habitStreak, habitsFor } from '../../core/habits.ts';
-import { balance, dueState, mainAccount, money, monthSummary, upcomingBills } from '../../core/finance.ts';
+import { ASSET_KINDS, balance, dueState, money, monthSummary, overview, upcomingBills } from '../../core/finance.ts';
 import { dueRow } from './finance.ts';
 import { isReviewDue, weekPriorities } from '../../core/review.ts';
 import { dailyCompletions, streak } from '../../core/stats.ts';
@@ -166,33 +166,33 @@ function suggestionsPanel(today: string, openToday: number, priorities: string[]
 
 function moneyPanel(today: string): Raw {
   const finance = store.data.finance;
-  const account = mainAccount(finance);
-  const due = upcomingBills(finance, today, 1).filter((d) =>
-    ['overdue', 'today', 'tomorrow'].includes(dueState(d.due, today)),
-  );
-  if (!account && !due.length) return html``;
+  const assets = finance.accounts.filter((a) => !a.archived && ASSET_KINDS.includes(a.kind));
+  const upcoming = upcomingBills(finance, today, 60);
+  if (!assets.length && !upcoming.length) return html``;
+  const total = overview(finance, today).available;
+  const cash = assets.filter((a) => a.kind === 'cash').reduce((sum, a) => sum + balance(finance, a, today), 0);
   const income = monthSummary(finance, today.slice(0, 7)).income;
+  // Late and today/tomorrow first; when nothing is urgent, at least the next one.
+  const urgent = upcoming.filter((d) => ['overdue', 'today', 'tomorrow'].includes(dueState(d.due, today)));
+  const due = urgent.length ? urgent : upcoming.slice(0, 1);
+  const stat = (label: string, value: number, tone = '') =>
+    html`<div>
+      <span class="small muted">${label}</span
+      ><strong class="${tone || (value < 0 ? 'negative' : '')}">${money(value)}</strong>
+    </div>`;
   return html`<section class="panel money-today" aria-labelledby="money-today-heading">
     ${sectionHeading('Dinheiro', linkButton('Finanças', 'finance'))}
     <div class="money-today-stats">
-      ${
-        account
-          ? html`<div>
-              <span class="small muted">${account.name}</span>
-              <strong class="${balance(finance, account, today) < 0 ? 'negative' : ''}"
-                >${money(balance(finance, account, today))}</strong
-              >
-            </div>`
-          : ''
-      }
-      <div><span class="small muted">Entrou no mês</span><strong class="positive">${money(income)}</strong></div>
+      ${stat('Total disponível', total)} ${assets.some((a) => a.kind === 'cash') ? stat('Em espécie', cash) : ''}
+      ${stat('Entrou no mês', income, 'positive')}
     </div>
     ${
       due.length
-        ? html`<ul class="bills">
-            ${due.map((d) => dueRow(d, today))}
-          </ul>`
-        : html`<p class="small muted">Nada vencendo hoje ou amanhã.</p>`
+        ? html`${urgent.length ? '' : html`<p class="small muted money-next">Próximo vencimento</p>`}
+            <ul class="bills">
+              ${due.map((d) => dueRow(d, today))}
+            </ul>`
+        : html`<p class="small muted">Nenhum vencimento nos próximos 60 dias.</p>`
     }
   </section>`;
 }

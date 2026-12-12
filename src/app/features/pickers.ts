@@ -11,7 +11,38 @@ function closeOthers(current: HTMLDetailsElement) {
   });
 }
 
+/**
+ * Menus are placed with fixed positioning next to their trigger, so a scrolling dialog
+ * (Finanças, tarefa) never clips them. They open upwards when there is no room below.
+ */
+function place(picker: HTMLDetailsElement) {
+  const menu = picker.querySelector<HTMLElement>(':scope > .picker-menu');
+  const trigger = picker.querySelector<HTMLElement>(':scope > summary');
+  if (!menu || !trigger || !picker.open) return;
+  const rect = trigger.getBoundingClientRect();
+  const margin = 8;
+  const below = window.innerHeight - rect.bottom - margin;
+  const above = rect.top - margin;
+  menu.style.position = 'fixed';
+  menu.style.minWidth = `max(${rect.width}px, 180px)`;
+  const height = Math.min(menu.scrollHeight, 300);
+  const up = below < Math.min(height, 220) && above > below;
+  const room = Math.max(120, (up ? above : below) - 6);
+  menu.style.maxHeight = `${Math.min(menu.classList.contains('calendar') ? 420 : 300, room)}px`;
+  menu.style.top = up ? 'auto' : `${rect.bottom + 6}px`;
+  menu.style.bottom = up ? `${window.innerHeight - rect.top + 6}px` : 'auto';
+  const width = menu.offsetWidth || 180;
+  menu.style.left = `${Math.max(margin, Math.min(rect.left, window.innerWidth - width - margin))}px`;
+}
+
+function placeOpen() {
+  document.querySelectorAll<HTMLDetailsElement>('.picker[open]').forEach(place);
+}
+
 function wire(picker: HTMLDetailsElement, trigger: HTMLElement) {
+  picker.addEventListener('toggle', () => {
+    if (picker.open) (window.requestAnimationFrame ?? setTimeout)(() => place(picker));
+  });
   picker.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && picker.open) {
       event.preventDefault();
@@ -225,5 +256,7 @@ export function setupPickers() {
     });
   });
   new MutationObserver(() => enhance()).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener('resize', placeOpen);
+  document.addEventListener('scroll', placeOpen, true);
   enhance();
 }

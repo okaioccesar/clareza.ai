@@ -73,7 +73,7 @@ export interface Bill {
   title: string;
   /** Amount of each payment, in cents. */
   amount: number;
-  /** Next due date (YYYY-MM-DD). */
+  /** Next due date (YYYY-MM-DD), or '' when it has no date yet. */
   dueDate: string;
   /** Monthly bills come back every month on `dueDay`. */
   monthly: boolean;
@@ -86,6 +86,11 @@ export interface Bill {
   goalDate: string;
   /** One-off bills: when it was paid ('' = open). */
   paidAt: string;
+  /** The amount changes every month (a card bill): it is asked when paying. */
+  variable: boolean;
+  /** Debts: how much was already paid before the debt was added here. */
+  paidBefore: number;
+  notes: string;
   archived: boolean;
   createdAt: string;
 }
@@ -284,7 +289,7 @@ export function normalizeFinance(raw: unknown): Finance {
     .filter((b) => !billIds.has(b.id as string) && !!billIds.add(b.id as string))
     .slice(0, 300)
     .map((b) => {
-      const dueDate = isDateKey(b.dueDate) ? b.dueDate : dateKey();
+      const dueDate = isDateKey(b.dueDate) ? b.dueDate : '';
       return {
         id: b.id as string,
         kind: b.kind === 'debt' ? ('debt' as const) : ('bill' as const),
@@ -292,12 +297,15 @@ export function normalizeFinance(raw: unknown): Finance {
         amount: cents(b.amount),
         dueDate,
         monthly: !!b.monthly,
-        dueDay: day(b.dueDay, fromKey(dueDate).getDate()),
+        dueDay: day(b.dueDay, dueDate ? fromKey(dueDate).getDate() : 1),
         category: categoryKind.get(b.category as string) === 'expense' ? (b.category as string) : 'other',
         accountId: accountIds.has(b.accountId as string) ? (b.accountId as string) : '',
         total: cents(b.total),
         goalDate: isDateKey(b.goalDate) ? b.goalDate : '',
         paidAt: isDateKey(b.paidAt) ? b.paidAt : '',
+        variable: !!b.variable,
+        paidBefore: cents(b.paidBefore),
+        notes: text(b.notes, 500).trim(),
         archived: !!b.archived,
         createdAt: text(b.createdAt, 50),
       };
@@ -494,32 +502,49 @@ export function loanStatus(finance: Finance, loan: Account): LoanStatus {
 
 export interface MonthSummary {
   income: number;
+  /** Spending minus card refunds: the "Saiu no mês" number. */
   expenses: number;
+  /** Sum of every expense entry of the month. */
+  spent: number;
+  /** Money returned to a card (counts against spending, not as income). */
+  refunds: number;
+  /** Transfers and card bill payments: moving money between your own accounts, not spending. */
+  moved: number;
   net: number;
   byCategory: { category: string; amount: number }[];
 }
 
-/** Income and spending in a month (YYYY-MM). Transfers, card payments and refunds are not spending. */
+/**
+ * Income and spending in a month (YYYY-MM). Every number is a plain sum of the month's
+ * entries, so it can be checked against the list: expenses = spent − refunds. Transfers and
+ * card bill payments are listed apart in `moved` (the card purchases were already counted).
+ */
 export function monthSummary(finance: Finance, month: string): MonthSummary {
   const accounts = new Map(finance.accounts.map((a) => [a.id, a]));
   let income = 0;
-  let expenses = 0;
+  let spent = 0;
+  let refunds = 0;
+  let moved = 0;
   const categories = new Map<string, number>();
   for (const t of finance.transactions) {
-    if (monthOf(t.date) !== month || t.kind === 'transfer') continue;
-    const onCard = accounts.get(t.accountId)?.kind === 'credit';
-    if (t.kind === 'income') {
-      if (!onCard) income += t.amount;
-      else expenses -= t.amount; // a refund on a card reduces spending
+    if (monthOf(t.date) !== month) continue;
+    if (t.kind === 'transfer') {
+      moved += t.amount;
       continue;
     }
-    expenses += t.amount;
+    if (t.kind === 'income') {
+      if (accounts.get(t.accountId)?.kind === 'credit') refunds += t.amount;
+      else income += t.amount;
+      continue;
+    }
+    spent += t.amount;
     categories.set(t.category, (categories.get(t.category) || 0) + t.amount);
   }
   const byCategory = [...categories]
     .map(([c, amount]) => ({ category: c, amount }))
     .sort((a, b) => b.amount - a.amount);
-  return { income, expenses: Math.max(0, expenses), net: income - Math.max(0, expenses), byCategory };
+  const expenses = spent - refunds;
+  return { income, expenses, spent, refunds, moved, net: income - expenses, byCategory };
 }
 
 /** Spending per day of a month, for the chart. */
@@ -586,12 +611,12 @@ const monthsBetween = (from: string, to: string) => {
 };
 
 export function debtStatus(finance: Finance, bill: Bill, today = dateKey()): DebtStatus {
-  const paid = billPayments(finance, bill).reduce((sum, t) => sum + t.amount, 0);
+  const paid = bill.paidBefore + billPayments(finance, bill).reduce((sum, t) => sum + t.amount, 0);
   const remaining = Math.max(0, bill.total - paid);
   const monthsLeft = bill.goalDate && bill.goalDate >= today ? monthsBetween(today, bill.goalDate) + 1 : 0;
   const monthlyNeeded = monthsLeft ? Math.ceil(remaining / monthsLeft) : remaining;
   const payments = bill.amount ? Math.ceil(remaining / bill.amount) : 0;
-  const projectedEnd = remaining && payments ? addMonths(bill.dueDate, payments - 1, bill.dueDay) : '';
+  const projectedEnd = remaining && payments && bill.dueDate ? addMonths(bill.dueDate, payments - 1, bill.dueDay) : '';
   return {
     paid,
     remaining,
@@ -609,8 +634,9 @@ export function billOpen(finance: Finance, bill: Bill): boolean {
   return bill.kind !== 'debt' || !bill.total || debtStatus(finance, bill).remaining > 0;
 }
 
-export type DueState = 'overdue' | 'today' | 'tomorrow' | 'week' | 'later';
+export type DueState = 'none' | 'overdue' | 'today' | 'tomorrow' | 'week' | 'later';
 export function dueState(due: string, today = dateKey()): DueState {
+  if (!due) return 'none';
   if (due < today) return 'overdue';
   if (due === today) return 'today';
   if (due === addDays(today, 1)) return 'tomorrow';
@@ -644,11 +670,70 @@ export function payBill(
     createdAt: new Date().toISOString(),
   };
   finance.transactions.push(transaction);
-  const debtLeft = bill.kind === 'debt' && bill.total ? debtStatus(finance, bill).remaining : null;
-  if (debtLeft === 0) bill.paidAt = payment.date;
-  else if (bill.monthly || bill.kind === 'debt') bill.dueDate = addMonths(bill.dueDate, 1, bill.dueDay);
-  else bill.paidAt = payment.date;
+  advanceBill(finance, bill, payment.date);
   return transaction;
+}
+
+/**
+ * Moves a bill past the current payment without recording money: a monthly bill goes to
+ * next month, a one-off bill or a paid-off debt is closed. Used by "já paga" so a bill
+ * that was paid outside the app is not recorded twice.
+ */
+export function advanceBill(finance: Finance, bill: Bill, date = dateKey()) {
+  const debtLeft = bill.kind === 'debt' && bill.total ? debtStatus(finance, bill).remaining : null;
+  if (debtLeft === 0) bill.paidAt = date;
+  else if (bill.monthly || bill.kind === 'debt') {
+    // Without a date there is nothing to move: it stays open for the next payment.
+    if (bill.dueDate) bill.dueDate = addMonths(bill.dueDate, 1, bill.dueDay);
+  } else bill.paidAt = date;
+}
+
+/** Amount suggested when paying: the last payment for variable bills, else the set amount. */
+export function suggestedPayment(finance: Finance, bill: Bill, today = dateKey()): number {
+  const debt = bill.kind === 'debt' && bill.total ? debtStatus(finance, bill, today) : null;
+  if (bill.variable) {
+    const last = billPayments(finance, bill).sort((a, b) => b.date.localeCompare(a.date))[0];
+    return last?.amount ?? bill.amount;
+  }
+  return debt ? Math.min(bill.amount || debt.remaining, debt.remaining) : bill.amount;
+}
+
+export interface MonthDues {
+  /** Monthly installments of debts and financings. */
+  installments: number;
+  /** Bills (not debts) that fall due in the month, open or paid. */
+  bills: number;
+  /** Everything still owed in debts and financings. */
+  debtTotal: number;
+}
+
+/** The three numbers of "Contas a pagar e dívidas", kept apart on purpose. */
+export function monthDues(finance: Finance, month: string, today = dateKey()): MonthDues {
+  let installments = 0;
+  let bills = 0;
+  let debtTotal = 0;
+  for (const bill of finance.bills) {
+    if (bill.archived) continue;
+    if (bill.kind === 'debt') {
+      const status = bill.total ? debtStatus(finance, bill, today) : null;
+      if (status) debtTotal += status.remaining;
+      if (billOpen(finance, bill) && bill.monthly && bill.amount)
+        installments += status ? Math.min(bill.amount, status.remaining) : bill.amount;
+      continue;
+    }
+    const paidThisMonth = billPayments(finance, bill)
+      .filter((t) => monthOf(t.date) === month)
+      .reduce((sum, t) => sum + t.amount, 0);
+    const dueThisMonth = billOpen(finance, bill) && monthOf(bill.dueDate) === month ? bill.amount : 0;
+    bills += paidThisMonth + dueThisMonth;
+  }
+  for (const account of finance.accounts) {
+    if (account.archived || account.kind !== 'loan') continue;
+    const status = loanStatus(finance, account);
+    debtTotal += status.owed;
+    if (status.remaining) installments += account.installmentAmount;
+  }
+  return { installments, bills, debtTotal };
 }
 
 // ——— Budgets ———
@@ -731,14 +816,13 @@ export function upcomingBills(finance: Finance, today = dateKey(), days = 30): D
     }
   }
   for (const bill of finance.bills) {
-    if (!billOpen(finance, bill) || bill.dueDate > limit) continue;
-    const debt = bill.kind === 'debt' && bill.total ? debtStatus(finance, bill, today) : null;
+    if (!billOpen(finance, bill) || !bill.dueDate || bill.dueDate > limit) continue;
     add({
       key: `bill-${bill.id}`,
       title: bill.title,
       label: bill.kind === 'debt' ? 'Dívida' : bill.monthly ? 'Conta mensal' : 'Conta a pagar',
       due: bill.dueDate,
-      amount: debt ? Math.min(bill.amount || debt.remaining, debt.remaining) : bill.amount,
+      amount: suggestedPayment(finance, bill, today),
       color: category(finance, bill.category).color,
       icon: bill.kind === 'debt' ? 'debt' : 'bill',
       billId: bill.id,

@@ -60,7 +60,7 @@ test('dia vazio recebe sugestões e traz para hoje', async (t) => {
   assert.equal(app.data().tasks[0].date, today);
 });
 
-test('resumo do dinheiro na Hoje: conta principal e contas vencendo', async (t) => {
+test('resumo do dinheiro na Hoje: total, espécie, entradas e contas vencendo', async (t) => {
   const app = await open(t, {
     finance: {
       accounts: [
@@ -83,8 +83,8 @@ test('resumo do dinheiro na Hoje: conta principal e contas vencendo', async (t) 
   });
   await app.go('#today');
   const panel = app.text('.money-today');
-  assert.match(panel, /Banco/);
-  assert.match(panel, /3\.500,00/);
+  assert.match(panel, /Total disponível\s*R\$\s3\.510,00/);
+  assert.match(panel, /Em espécie\s*R\$\s10,00/);
   assert.match(panel, /Entrou no mês/);
   assert.match(panel, /1\.000,00/);
   assert.match(panel, /Internet/);
