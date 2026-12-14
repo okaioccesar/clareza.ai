@@ -295,7 +295,7 @@ export function todayView(): Raw {
   return html`<div class="today-minimal">
       <header class="today-hero">
         <p class="eyebrow">Hoje · ${longToday()}</p>
-        <h1>${greeting()}, <span class="hero-line">${name ? name + '.' : 'Pronto para começar?'}</span></h1>
+        <h1>${greeting()}, <span class="hero-line">${name ? name + '.' : 'pronto para começar?'}</span></h1>
         <p class="lead">${headline(stats)}</p>
         ${moneyLineRow(today)}
         <div
