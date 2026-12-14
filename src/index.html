@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"
     />
-    <meta name="theme-color" content="#f3f3ef" />
+    <meta name="theme-color" content="#F7F4EE" />
     <meta name="description" content="%BRAND% — %TAGLINE%" />
     <title>%BRAND%</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
@@ -21,19 +21,20 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400..650&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600..800&family=Inter:wght@400..650&display=swap"
     />
     <script src="theme.js"></script>
     <link rel="stylesheet" href="app.css" />
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
-      <!-- Step Up mark: three rising steps in graphite on a "volt" lime square (same as the favicon). -->
-      <symbol id="brand-mark" viewBox="0 0 32 32">
-        <rect width="32" height="32" rx="8" fill="#C6F24E" />
-        <rect x="6" y="18.5" width="5.5" height="7.5" rx="1.8" fill="#121310" />
-        <rect x="13.25" y="13" width="5.5" height="13" rx="1.8" fill="#121310" />
-        <rect x="20.5" y="6.5" width="5.5" height="19.5" rx="1.8" fill="#121310" />
+      <!-- Elio mark: sol nascendo atrás de três degraus, em azul-noite (igual ao favicon). -->
+      <symbol id="brand-mark" viewBox="0 0 1024 1024">
+        <rect width="1024" height="1024" rx="256" fill="#1B2440" />
+        <g transform="translate(-30.7 -10.2) scale(1.06)">
+          <path d="M278.2 700A300 300 0 1 1 811.8 500H612V600H412V700Z" fill="#FFB877" />
+          <path d="M212 740H452V640H652V540H812V812H212Z" fill="#F4EFE6" />
+        </g>
       </symbol>
     </svg>
     <!-- Shown until the session is restored. -->
@@ -330,7 +331,7 @@
         <section class="settings-section install-area" data-install>
           <h3>Aplicativo</h3>
           <div class="setting-row">
-            <span><strong>Instalar o Step Up</strong><small data-install-text></small></span>
+            <span><strong>Instalar o %BRAND%</strong><small data-install-text></small></span>
             <button type="button" class="button primary" data-install-button hidden>
               <span data-icon="download"></span>Instalar
             </button>

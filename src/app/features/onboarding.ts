@@ -5,6 +5,7 @@
  * It creates the chosen areas and routines (repeating tasks) in one commit, so a
  * single "Desfazer" removes everything it added.
  */
+import { brand } from '../../brand.ts';
 import { addDays, dateKey } from '../../core/dates.ts';
 import type { Area, Color, Task } from '../../core/model.ts';
 import { nextDate, type RepeatRule } from '../../core/recurrence.ts';
@@ -103,7 +104,7 @@ function stepContent(): Raw {
     return html`<span class="onboarding-mark"
         ><svg class="brand-mark" aria-hidden="true"><use href="#brand-mark" /></svg
       ></span>
-      <h2 id="onboarding-title">Bem-vindo ao Step Up.</h2>
+      <h2 id="onboarding-title">Bem-vindo ao ${brand.name}.</h2>
       <p class="muted">Em menos de um minuto, deixamos seu espaço pronto para você subir um degrau por dia.</p>
       <label class="field"
         >Como você quer ser chamado?<input

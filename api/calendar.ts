@@ -7,6 +7,7 @@
  * times and amounts. Uses the publishable key; no service_role key is needed.
  */
 import { createClient } from '@supabase/supabase-js';
+import { brand } from '../src/brand.ts';
 import { buildCalendar, type FeedBill, type FeedTask } from '../src/core/ical.ts';
 import { configuration, type Request, type Response } from '../server/http.ts';
 
@@ -44,9 +45,9 @@ export function makeHandler({
     const result = await client.rpc('calendar_feed', { p_token: token });
     if (result.error) return text(res, 503, 'Não foi possível ler a agenda agora.');
     const feed = result.data as { tasks?: FeedTask[]; bills?: FeedBill[] } | null;
-    if (!feed) return text(res, 404, 'Agenda não encontrada. Gere um novo link no Step Up.');
+    if (!feed) return text(res, 404, `Agenda não encontrada. Gere um novo link no ${brand.name}.`);
     const body = buildCalendar({ tasks: feed.tasks ?? [], bills: feed.bills ?? [] }, now());
-    res.setHeader('Content-Disposition', 'inline; filename="step-up.ics"');
+    res.setHeader('Content-Disposition', `inline; filename="${brand.slug}.ics"`);
     return text(res, 200, req.method === 'HEAD' ? '' : body, 'text/calendar; charset=utf-8');
   };
 }

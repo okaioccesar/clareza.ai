@@ -4,6 +4,7 @@
  * Chrome/Edge/Android fire `beforeinstallprompt`, which we keep and replay from our button.
  * iPhone/iPad have no such event: installing is done from the Share menu, so we explain it.
  */
+import { brand } from '../../brand.ts';
 import { $, all, maybe } from '../dom.ts';
 import { toast } from '../toast.ts';
 
@@ -42,7 +43,7 @@ export async function install(): Promise<boolean> {
   await prompt.prompt();
   const { outcome } = await prompt.userChoice;
   renderInstall();
-  if (outcome === 'accepted') toast('Step Up instalado. Abra pelo ícone na tela inicial.');
+  if (outcome === 'accepted') toast(`${brand.name} instalado. Abra pelo ícone na tela inicial.`);
   return outcome === 'accepted';
 }
 

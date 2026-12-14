@@ -2,6 +2,7 @@
  * Builds an iCalendar (.ics) feed with the open tasks that have a deadline and the bills
  * to pay, so Google Agenda (or any calendar app) can subscribe to it.
  */
+import { brand } from '../brand.ts';
 import { addDays, dateKey, isDateKey, isTime } from './dates.ts';
 
 export interface FeedTask {
@@ -72,7 +73,7 @@ function event(uid: string, title: string, date: string, time: string, now: Date
 export function buildCalendar(
   { tasks, bills }: { tasks: FeedTask[]; bills: FeedBill[] },
   now = new Date(),
-  name = 'Step Up',
+  name = brand.name,
 ): string {
   const today = dateKey(now);
   const from = addDays(today, -30);
@@ -81,7 +82,7 @@ export function buildCalendar(
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Step Up//Agenda//PT-BR',
+    `PRODID:-//${brand.name}//Agenda//PT-BR`,
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     `X-WR-CALNAME:${escape(name)}`,

@@ -3,10 +3,10 @@
  * HTML pages, so renaming the product only requires changing this file (and the logo in public/).
  */
 export const brand = {
-  name: 'Step Up',
+  name: 'Elio',
   /** Used in exported file names. */
-  slug: 'step-up',
-  tagline: 'Um passo de cada vez, todos os dias.',
+  slug: 'elio',
+  tagline: 'Você fala. Ele organiza. Um degrau por dia.',
   /** Public support / privacy contact shown in the privacy policy. Empty until defined. */
   contactEmail: 'stepuporg.sac@gmail.com',
   /** Date the privacy policy was last updated (shown on the page). */
