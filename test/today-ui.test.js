@@ -98,22 +98,58 @@ test('Hoje minimalista: só as 3 tarefas que importam, com "ver todas"', async (
   assert.equal(app.$$('.day-results [data-task-row]').length, 3);
   app.$('[data-action="day-all"]').click();
   assert.equal(app.$$('.day-results [data-task-row]').length, 5);
-  assert.ok(app.$('.voice-button'), 'o botão de voz fica na tela');
+  assert.equal(app.$('.voice-button'), null, 'sem o botão de voz grande no meio da Hoje');
+  assert.doesNotMatch(app.text('.today-minimal'), /Diga “adicionar tarefa”/);
 });
 
-test('sem reconhecimento de voz, o botão abre um campo e o texto vira tarefa com hora', async (t) => {
+test('o canguru no topo abre o painel com Falar e Escrever; Esc e toque fora fecham', async (t) => {
   const app = await open(t);
   await app.go('#today');
-  app.$('[data-voice="start"]').click();
-  assert.ok(app.$('#voice-form'), 'campo de texto como alternativa');
+  const top = app.$('#joey-open');
+  assert.equal(top.getAttribute('aria-label'), 'Falar ou escrever para o Joey');
+  top.click();
+  const panel = app.$('#joey-panel');
+  assert.equal(panel.open, true);
+  assert.equal(app.w.document.activeElement, app.$('#joey-speak'), 'foco vai para o painel');
+  assert.match(app.text('#joey-panel'), /Falar/);
+  assert.match(app.text('#joey-panel'), /Escrever/);
+  assert.match(app.text('#joey-panel'), /Conversar com o Joey/);
+  // Esc: <dialog> aberto com showModal fecha sozinho no navegador.
+  assert.equal(panel.tagName, 'DIALOG');
+  panel.dispatchEvent(new app.w.MouseEvent('click', { bubbles: true }));
+  assert.equal(panel.open, false, 'toque fora (no fundo) fecha');
+  top.click();
+  app.$('#assistant-open').click();
+  assert.equal(panel.open, false);
+  assert.equal(app.$('#assistant-dialog').open, true, '"Conversar com o Joey" abre o assistente');
+});
+
+test('"Escrever" no painel cria tarefa com hora, fecha e confirma', async (t) => {
+  const app = await open(t);
+  await app.go('#today');
+  app.$('#joey-open').click();
+  assert.equal(app.$('#voice-form').hidden, true);
+  app.$('#joey-write').click();
+  assert.equal(app.$('#voice-form').hidden, false);
+  assert.equal(app.w.document.activeElement, app.$('#voice-text'));
   app.input('#voice-text', 'lembrete às 15h ligar para o médico');
   app.submit('#voice-form');
   const task = app.data().tasks.at(-1);
   assert.equal(task.title, 'Ligar para o médico');
   assert.equal(task.date, today);
   assert.equal(task.time, '15:00');
-  assert.equal(app.$('#voice-form'), null, 'volta ao botão de voz');
+  assert.equal(app.$('#joey-panel').open, false, 'fecha após criar');
+  assert.match(app.text('#toast'), /Tarefa criada: Ligar para o médico/);
   assert.match(app.text('.day-results'), /Ligar para o médico/);
+});
+
+test('sem reconhecimento de voz, "Falar" leva ao "Escrever"', async (t) => {
+  const app = await open(t);
+  await app.go('#today');
+  app.$('#joey-open').click();
+  app.$('#joey-speak').click();
+  assert.equal(app.$('#voice-form').hidden, false);
+  assert.match(app.text('#joey-status'), /não reconhece voz/);
 });
 
 test('com reconhecimento de voz, o que foi dito vira tarefa pelo mesmo caminho', async (t) => {
@@ -127,16 +163,40 @@ test('com reconhecimento de voz, o que foi dito vira tarefa pelo mesmo caminho',
     start() {}
     stop() {}
   };
-  app.$('[data-voice="start"]').click();
+  app.$('#joey-open').click();
+  app.$('#joey-speak').click();
   assert.equal(instance.lang, 'pt-BR');
-  assert.equal(app.$('.voice-button').getAttribute('aria-pressed'), 'true');
+  assert.equal(app.$('#joey-speak').getAttribute('aria-pressed'), 'true');
   instance.onresult({ results: [[{ transcript: 'adicionar tarefa pagar luz amanhã às 9h' }]] });
   instance.onend();
   const task = app.data().tasks.at(-1);
   assert.equal(task.title, 'Pagar luz');
   assert.equal(task.date, addDays(today, 1));
   assert.equal(task.time, '09:00');
-  assert.equal(app.$('.voice-button').getAttribute('aria-pressed'), 'false');
+  assert.equal(app.$('#joey-speak').getAttribute('aria-pressed'), 'false');
+  assert.equal(app.$('#joey-panel').open, false);
+  assert.match(app.text('#toast'), /Tarefa criada: Pagar luz/);
+});
+
+test('erro de microfone mostra a mensagem em português e abre o "Escrever"', async (t) => {
+  const app = await open(t);
+  await app.go('#today');
+  let instance;
+  app.w.webkitSpeechRecognition = class {
+    constructor() {
+      instance = this;
+    }
+    start() {}
+    stop() {}
+  };
+  app.$('#joey-open').click();
+  app.$('#joey-speak').click();
+  instance.onerror({ error: 'not-allowed' });
+  instance.onend();
+  assert.match(app.text('#joey-status'), /Sem permissão para o microfone/);
+  assert.equal(app.$('#voice-form').hidden, false);
+  assert.equal(app.$('#joey-panel').open, true);
+  assert.equal(app.data().tasks.length, 0);
 });
 
 test('linha calma de dinheiro na Hoje: some sem dados, vermelha só quando vence hoje', async (t) => {

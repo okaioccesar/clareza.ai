@@ -375,13 +375,13 @@ function onInput(event: Event) {
 }
 
 /**
- * Adds a new task with undo. Shared by the quick capture form and the voice button, so a task
- * spoken on "Hoje" follows exactly the same path as one typed. Throws when the input is invalid;
+ * Adds a new task with undo. Shared by the quick capture form and the Joey panel (top bar), so a task
+ * spoken or typed there follows exactly the same path as one typed. Throws when the input is invalid;
  * returns null when saving failed (nothing is kept in memory).
  */
 export function addTask(
   input: CaptureInput,
-  hooks: { beforeRender?: () => void; afterRender?: () => void } = {},
+  hooks: { beforeRender?: () => void; afterRender?: () => void; named?: boolean } = {},
 ): Task | null {
   const data = store.data;
   const task = createTask(input, data);
@@ -395,9 +395,15 @@ export function addTask(
   if (ui.route.view === 'today') ui.dayFilter = 'today';
   render();
   hooks.afterRender?.();
-  const when = task.date
-    ? `Tarefa criada para ${dateLabel(task.date).toLocaleLowerCase('pt-BR')}${task.time ? ' às ' + task.time : ''}.`
-    : 'Tarefa criada sem prazo.';
+  const day = task.date
+    ? `${dateLabel(task.date).toLocaleLowerCase('pt-BR')}${task.time ? ' às ' + task.time : ''}`
+    : 'sem prazo';
+  // From the Joey panel the task is not on screen yet: the confirmation names it.
+  const when = hooks.named
+    ? `Tarefa criada: ${task.title} · ${day}.`
+    : task.date
+      ? `Tarefa criada para ${day}.`
+      : 'Tarefa criada sem prazo.';
   toast(when, () => {
     const current = find.task(task.id);
     if (!current) return;

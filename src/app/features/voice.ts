@@ -1,14 +1,13 @@
 /**
- * Voice capture on "Hoje": tap the big button, speak, and the sentence becomes a task.
- * Uses the browser's own speech recognition (Web Speech API, pt-BR): no cost, no external API.
- * Browsers without it (e.g. Firefox) get a text field instead, which follows the same path.
+ * The kangaroo in the top bar opens a small panel with two ways to capture a task:
+ * "Falar" (the browser's own speech recognition, pt-BR: no cost, no external API) and
+ * "Escrever" (a text field). Both follow the same path: the sentence becomes a task.
+ * Browsers without speech recognition (e.g. Firefox) go straight to "Escrever".
  */
 import { dateKey } from '../../core/dates.ts';
 import { voiceError, voiceToTask } from '../../core/voice.ts';
-import { maybe } from '../dom.ts';
-import { render } from '../render.ts';
+import { $ } from '../dom.ts';
 import { toast } from '../toast.ts';
-import { ui } from '../ui.ts';
 import { addTask } from './actions.ts';
 
 interface Recognition {
@@ -30,32 +29,53 @@ function recognitionClass(): RecognitionClass | undefined {
 
 export const speechSupported = () => Boolean(recognitionClass());
 
-/** Creates the task from what was said (or typed in the fallback). Returns true when a task was added. */
+const panel = () => $<HTMLDialogElement>('#joey-panel');
+const form = () => $<HTMLFormElement>('#voice-form');
+const field = () => $<HTMLInputElement>('#voice-text');
+
+/** A message inside the panel while it is open (a toast would sit behind it), or a toast otherwise. */
+function say(message: string) {
+  if (panel().open) $('#joey-status').textContent = message;
+  else toast(message);
+}
+
+/** Creates the task from what was said or typed. Returns true when a task was added (and closes the panel). */
 export function addSpokenTask(text: string): boolean {
   const input = voiceToTask(text, dateKey());
   if (!input.title) {
-    toast('Não entendi a tarefa. Tente de novo, por exemplo: "pagar luz amanhã às 9h".');
+    say('Não entendi a tarefa. Tente de novo, por exemplo: "pagar luz amanhã às 9h".');
     return false;
   }
   try {
-    return Boolean(addTask(input, { beforeRender: () => (ui.voice = 'idle') }));
+    const task = addTask(input, { named: true, beforeRender: () => panel().close() });
+    return Boolean(task);
   } catch (error) {
-    toast((error as Error).message);
+    say((error as Error).message);
     return false;
   }
 }
 
 let current: Recognition | null = null;
 
-function setVoice(state: typeof ui.voice) {
-  ui.voice = state;
-  render();
-  if (state === 'typing') maybe<HTMLInputElement>('#voice-text')?.focus();
+function setListening(listening: boolean) {
+  const button = $('#joey-speak');
+  button.classList.toggle('listening', listening);
+  button.setAttribute('aria-pressed', String(listening));
+  $('strong', button).textContent = listening ? 'Ouvindo…' : 'Falar';
+  $('small', button).textContent = listening ? 'Toque para parar' : 'Toque e diga a tarefa';
+}
+
+/** Shows the text field (also the fallback when speech is unavailable or fails). */
+function showWrite(message = '') {
+  form().hidden = false;
+  $('#joey-write').setAttribute('aria-expanded', 'true');
+  $('#joey-status').textContent = message;
+  field().focus();
 }
 
 function listen() {
   const Speech = recognitionClass();
-  if (!Speech) return setVoice('typing');
+  if (!Speech) return showWrite('Seu navegador não reconhece voz. Escreva aqui.');
   if (current) {
     current.stop();
     return;
@@ -72,38 +92,63 @@ function listen() {
   recognition.onerror = (event) => {
     current = null;
     failed = true;
+    setListening(false);
     const { message, typing } = voiceError(event.error);
-    if (message) toast(message);
-    if (typing) setVoice('typing');
+    if (typing) showWrite(message);
+    else if (message) say(message);
   };
   recognition.onend = () => {
     current = null;
-    if (ui.voice === 'listening') setVoice('idle');
+    setListening(false);
     if (heard.trim()) addSpokenTask(heard);
-    else if (!failed) toast(voiceError('no-speech').message);
+    else if (!failed) say(voiceError('no-speech').message);
   };
   current = recognition;
+  $('#joey-status').textContent = '';
   try {
     recognition.start();
-    setVoice('listening');
+    setListening(true);
   } catch {
     current = null;
-    setVoice('typing');
+    showWrite();
   }
 }
 
+export function openJoeyPanel() {
+  const dialog = panel();
+  if (dialog.open) return;
+  reset();
+  dialog.showModal();
+  $<HTMLButtonElement>('#joey-speak').focus();
+}
+
+/** Back to the two choices, and stops listening (closing with Esc, outside tap or after the task). */
+function reset() {
+  if (current) {
+    const recognition = current;
+    current = null;
+    recognition.onend = null;
+    recognition.stop();
+  }
+  setListening(false);
+  form().reset();
+  form().hidden = true;
+  $('#joey-write').setAttribute('aria-expanded', 'false');
+  $('#joey-status').textContent = '';
+}
+
 export function setupVoice() {
-  document.addEventListener('click', (event) => {
-    const target = (event.target as HTMLElement).closest?.<HTMLElement>('[data-voice]');
-    if (!target) return;
-    if (target.dataset.voice === 'start') listen();
-    else if (target.dataset.voice === 'cancel') setVoice('idle');
+  $('#joey-open').addEventListener('click', openJoeyPanel);
+  const dialog = panel();
+  dialog.addEventListener('close', reset);
+  // The panel's content fills an inner box: a click on the dialog itself is a tap on the backdrop.
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
   });
-  document.addEventListener('submit', (event) => {
-    const form = event.target as HTMLFormElement;
-    if (form.id !== 'voice-form') return;
+  $('#joey-speak').addEventListener('click', listen);
+  $('#joey-write').addEventListener('click', () => showWrite());
+  form().addEventListener('submit', (event) => {
     event.preventDefault();
-    const input = form.elements.namedItem('text') as HTMLInputElement;
-    if (!addSpokenTask(input.value)) input.focus();
+    if (!addSpokenTask(field().value)) field().focus();
   });
 }

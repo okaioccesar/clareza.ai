@@ -39,8 +39,6 @@ export const ui = {
   /** Finance: months away from the current one, and an optional account filter. */
   financeMonth: 0,
   financeAccount: '',
-  /** Voice button on "Hoje": listening, or showing the typed fallback when speech is unavailable. */
-  voice: 'idle' as 'idle' | 'listening' | 'typing',
   /** "Hoje": show every task of the filter instead of the top 3. */
   dayShowAll: false,
   /** "Semana": the "Sem data" list shows the first few tasks until the person asks for all. */

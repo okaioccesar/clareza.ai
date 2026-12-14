@@ -297,6 +297,8 @@ async function submit(raw: string) {
 
 export function openAssistant(prompt = '') {
   if (!messages.length) welcome();
+  // "Conversar com o Joey" lives in the small Joey panel: swap it for the full assistant.
+  document.querySelector<HTMLDialogElement>('#joey-panel')?.close();
   const dialog = $<HTMLDialogElement>('#assistant-dialog');
   if (!dialog.open) dialog.showModal();
   if (prompt) input().value = prompt;

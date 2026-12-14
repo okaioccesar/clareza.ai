@@ -2,7 +2,16 @@
 import { dateKey, weekDates } from '../../core/dates.ts';
 import { dayTasks, suggestForToday, summary, type DayFilter, type Suggestion } from '../../core/day.ts';
 import { describeDays, doneOn, habitStreak, habitsFor } from '../../core/habits.ts';
-import { ASSET_KINDS, balance, billsForToday, dueState, money, moneyLine, monthSummary, overview } from '../../core/finance.ts';
+import {
+  ASSET_KINDS,
+  balance,
+  billsForToday,
+  dueState,
+  money,
+  moneyLine,
+  monthSummary,
+  overview,
+} from '../../core/finance.ts';
 import { dueRow } from './finance.ts';
 import { isReviewDue, weekPriorities } from '../../core/review.ts';
 import { dailyCompletions, streak } from '../../core/stats.ts';
@@ -13,7 +22,6 @@ import { store } from '../store.ts';
 import { ui } from '../ui.ts';
 import { greeting, longToday, weekday, dateLabel } from '../format.ts';
 import { emptyState, linkButton, sectionHeading, type JoeyPose } from '../components/common.ts';
-import { speechSupported } from '../features/voice.ts';
 import { filterTasks, quickCapture, taskList, taskRow } from '../components/tasks.ts';
 import { projectCard } from '../components/cards.ts';
 import { profile } from '../session.ts';
@@ -221,7 +229,7 @@ function dueDay(due: string, today: string): string {
   return due.slice(0, 7) === today.slice(0, 7) ? `dia ${day}` : `dia ${day}/${month}`;
 }
 
-/** One calm line under the day's summary (above the voice button, so it is seen without scrolling): available money and the next bill. Red only when it is due today or late. */
+/** One calm line under the day's summary (seen without scrolling): available money and the next bill. Red only when it is due today or late. */
 function moneyLineRow(today: string): Raw {
   const line = moneyLine(store.data.finance, today);
   if (!line) return html``;
@@ -234,41 +242,15 @@ function moneyLineRow(today: string): Raw {
         >Próxima conta: ${line.next.title} ${dueDay(line.next.due, today)}</span
       >`,
     );
-  return html`<button type="button" class="money-line" data-action="nav" data-view="finance" aria-label="Abrir Dinheiro">
+  return html`<button
+    type="button"
+    class="money-line"
+    data-action="nav"
+    data-view="finance"
+    aria-label="Abrir Dinheiro"
+  >
     ${parts}
   </button>`;
-}
-
-/** The big lime voice button (or the typed fallback when speech recognition is unavailable). */
-function voicePanel(): Raw {
-  if (ui.voice === 'typing')
-    return html`<form class="voice-form" id="voice-form" autocomplete="off" aria-label="Escrever tarefa">
-      <label class="sr-only" for="voice-text">O que você quer lembrar?</label>
-      <input
-        id="voice-text"
-        name="text"
-        class="input"
-        maxlength="300"
-        required
-        placeholder="Ex.: pagar luz amanhã às 9h"
-      />
-      <button type="submit" class="button primary">Adicionar</button>
-      <button type="button" class="text-button" data-voice="cancel">Cancelar</button>
-      ${speechSupported() ? '' : html`<p class="small muted">Seu navegador não reconhece voz. Escreva aqui.</p>`}
-    </form>`;
-  const listening = ui.voice === 'listening';
-  return html`<div class="voice">
-    <button
-      type="button"
-      class="voice-button ${listening ? 'listening' : ''}"
-      data-voice="start"
-      aria-pressed="${String(listening)}"
-      aria-label="${listening ? 'Ouvindo. Toque para parar' : 'Toque para falar uma tarefa'}"
-    >
-      ${icon('mic')}<span>${listening ? 'Ouvindo…' : 'Toque para falar'}</span>
-    </button>
-    <p class="voice-hint">Diga “adicionar tarefa” ou “lembrete às 15h”</p>
-  </div>`;
 }
 
 export function todayView(): Raw {
@@ -308,13 +290,17 @@ export function todayView(): Raw {
           <i style="width:${stats.percent}%"></i>
         </div>
       </header>
-      ${voicePanel()}
       <section class="today-tasks" aria-labelledby="tasks-heading">
         <div class="section-heading">
           <h2 id="tasks-heading">${ui.dayFilter === 'today' ? 'O que importa hoje' : 'Na sua mesa'}</h2>
           ${
             tasks.length > TOP
-              ? html`<button type="button" class="text-button" data-action="day-all" aria-expanded="${String(ui.dayShowAll)}">
+              ? html`<button
+                  type="button"
+                  class="text-button"
+                  data-action="day-all"
+                  aria-expanded="${String(ui.dayShowAll)}"
+                >
                   ${ui.dayShowAll ? 'Ver só as 3' : `Ver todas (${tasks.length})`}
                 </button>`
               : linkButton('Todas as tarefas', 'all')
@@ -424,11 +410,19 @@ ${data.daily[today] || ''}</textarea>
                 ><h2>Rascunho</h2>
                 <span class="small muted">Tire da cabeça. Organize depois.</span></label
               >
-              <textarea id="scratch" class="note" maxlength="20000" placeholder="Uma ideia, um lembrete, qualquer coisa…">
+              <textarea
+                id="scratch"
+                class="note"
+                maxlength="20000"
+                placeholder="Uma ideia, um lembrete, qualquer coisa…"
+              >
 ${data.scratch}</textarea>
               <div class="button-row">
-                <button type="button" class="text-button" data-action="scratch-task">Virar tarefa${icon('arrow')}</button
-                ><button type="button" class="text-button" data-action="scratch-page">Virar página${icon('arrow')}</button>
+                <button type="button" class="text-button" data-action="scratch-task">
+                  Virar tarefa${icon('arrow')}</button
+                ><button type="button" class="text-button" data-action="scratch-page">
+                  Virar página${icon('arrow')}
+                </button>
               </div>
             </section>
             <section class="panel">

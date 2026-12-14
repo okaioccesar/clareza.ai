@@ -2318,7 +2318,7 @@ button.tile:hover,
   fill: currentColor;
 }
 
-#assistant-open .icon-joey {
+#joey-open .icon-joey {
   width: 24px;
   height: 24px;
   color: var(--volt-strong);
@@ -2337,4 +2337,155 @@ button.tile:hover,
   width: 18px;
   height: 18px;
   color: var(--volt-strong);
+}
+
+/* ——— Joey panel (top bar kangaroo): Falar or Escrever a task ——— */
+.joey-panel {
+  width: min(380px, calc(100vw - 32px));
+  padding: 0; /* the inner box holds the content: a click on the dialog itself is the backdrop */
+}
+
+.joey-panel-body {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+}
+
+.joey-panel .dialog-top {
+  align-items: center;
+  margin-bottom: 0;
+}
+
+.joey-panel h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.joey-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.joey-choice {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-height: 116px;
+  padding: 14px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg, 18px);
+  background: var(--surface-2, var(--bg));
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    transform var(--fast) var(--ease),
+    border-color var(--fast) var(--ease);
+}
+
+.joey-choice .icon {
+  width: 30px;
+  height: 30px;
+  margin-bottom: 4px;
+}
+
+.joey-choice strong {
+  font: 800 1.05rem var(--font-display);
+}
+
+.joey-choice small {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.joey-choice:hover {
+  border-color: var(--text);
+}
+
+.joey-choice:active {
+  transform: scale(0.97);
+}
+
+.joey-choice:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* "Falar" is the main way: lime, text always graphite on lime. */
+#joey-speak {
+  border-color: var(--volt);
+  background: var(--volt);
+  color: var(--ink);
+}
+
+#joey-speak small {
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
+}
+
+#joey-speak.listening {
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--volt) 25%, transparent),
+    0 0 0 12px color-mix(in srgb, var(--volt) 10%, transparent);
+}
+
+.voice-form {
+  display: flex;
+  gap: 8px;
+}
+
+.voice-form[hidden] {
+  display: none;
+}
+
+.voice-form .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.voice-form .button.primary {
+  flex: none;
+  width: 46px;
+  padding: 0;
+  justify-content: center;
+  background: var(--volt);
+  color: var(--ink);
+}
+
+.joey-status {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.joey-status:empty {
+  display: none;
+}
+
+.joey-chat-link {
+  justify-self: center;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+/* Desktop: a popover under the kangaroo, top right. */
+@media (min-width: 761px) {
+  .joey-panel {
+    margin: 64px clamp(16px, 3vw, 40px) auto auto;
+  }
+
+  .joey-panel::backdrop {
+    background: rgb(20 18 14 / 0.12);
+    backdrop-filter: none;
+  }
+}
+
+/* Phone: a short sheet from the bottom (the generic dialog rule sets the sheet shape). */
+@media (max-width: 760px) {
+  .dialog.joey-panel {
+    padding: 0;
+  }
+
+  .joey-panel-body {
+    padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+  }
 }

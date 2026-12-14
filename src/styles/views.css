@@ -750,7 +750,7 @@
   }
 }
 
-/* ——— Today: minimal (greeting, one line, the voice button, the 3 tasks that matter) ——— */
+/* ——— Today: minimal (greeting, one line, the 3 tasks that matter) ——— */
 .today-minimal {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -793,87 +793,6 @@
   background: var(--volt);
   box-shadow: 0 0 12px var(--volt);
   transition: width 400ms var(--ease);
-}
-
-.voice {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-}
-
-.voice-button {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 6px;
-  width: clamp(108px, 31vw, 128px); /* ~30% smaller: the tasks fit on the first phone screen */
-  aspect-ratio: 1;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--volt);
-  color: var(--ink); /* text on lime is always graphite */
-  font: 800 0.62rem/1.1 var(--font-display);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  cursor: pointer;
-  box-shadow:
-    0 0 0 7px color-mix(in srgb, var(--volt) 12%, transparent),
-    0 12px 28px -14px color-mix(in srgb, var(--volt) 55%, transparent);
-  transition:
-    transform var(--fast) var(--ease),
-    box-shadow var(--fast) var(--ease);
-}
-
-.voice-button span {
-  max-width: 80px; /* "Toque para / falar" in two short lines inside the smaller circle */
-}
-
-.voice-button .icon {
-  width: 34px;
-  height: 34px;
-  stroke-width: 2;
-}
-
-.voice-button:hover {
-  transform: scale(1.03);
-}
-
-.voice-button:active {
-  transform: scale(0.97);
-}
-
-.voice-button:focus-visible {
-  outline: 3px solid var(--text);
-  outline-offset: 6px;
-}
-
-.voice-button.listening {
-  box-shadow:
-    0 0 0 11px color-mix(in srgb, var(--volt) 22%, transparent),
-    0 0 0 22px color-mix(in srgb, var(--volt) 8%, transparent);
-}
-
-.voice-hint {
-  color: var(--muted);
-  font-size: 0.85rem;
-  text-align: center;
-}
-
-.voice-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.voice-form .input {
-  flex: 1 1 220px;
-}
-
-.voice-form .button.primary {
-  background: var(--volt);
-  color: var(--ink);
 }
 
 .today-tasks {
