@@ -151,15 +151,20 @@ function proposal(message: Message) {
 function welcome() {
   addMessage(
     'assistant',
-    'Posso transformar pendências em tarefas e organizar seus próximos passos.\n\nExperimente “Organize meu dia” ou “Crie revisar proposta amanhã”. Você revisa cada proposta antes de aplicar.',
+    'Posso transformar pendências em tarefas e organizar seus próximos passos.\n\nExperimente “Organize meu dia” ou “Crie a tarefa revisar proposta amanhã”. Você revisa cada proposta antes de aplicar.',
   );
+}
+
+/** "Enviar" only with something typed; "Limpar" only when there is a conversation beyond the welcome. */
+function syncButtons() {
+  $<HTMLButtonElement>('#assistant-send').disabled = busy || !input().value.trim();
+  $<HTMLButtonElement>('#assistant-clear').disabled = busy || messages.length <= 1;
 }
 
 function setBusy(value: boolean) {
   busy = value;
-  $<HTMLButtonElement>('#assistant-send').disabled = value;
   input().disabled = value;
-  $<HTMLButtonElement>('#assistant-clear').disabled = value;
+  syncButtons();
   $('#assistant-stop').hidden = !value;
   $('#assistant-send').textContent = value ? 'Aguarde…' : 'Enviar';
   log().setAttribute('aria-busy', String(value));
@@ -295,6 +300,7 @@ export function openAssistant(prompt = '') {
   const dialog = $<HTMLDialogElement>('#assistant-dialog');
   if (!dialog.open) dialog.showModal();
   if (prompt) input().value = prompt;
+  syncButtons();
   input().focus();
   checkAvailability();
 }
@@ -305,6 +311,7 @@ export function setupAssistant() {
     event.preventDefault();
     submit(input().value);
   });
+  input().addEventListener('input', syncButtons);
   input().addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
       event.preventDefault();
@@ -319,6 +326,7 @@ export function setupAssistant() {
     messages.splice(0);
     log().replaceChildren();
     welcome();
+    syncButtons();
   });
   $('#assistant-stop').addEventListener('click', () => {
     cancelled = true;

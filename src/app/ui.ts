@@ -41,9 +41,10 @@ export const ui = {
   financeAccount: '',
   /** Voice button on "Hoje": listening, or showing the typed fallback when speech is unavailable. */
   voice: 'idle' as 'idle' | 'listening' | 'typing',
-  /** "Hoje": show every task of the filter instead of the top 3, and keep "Mais do seu dia" open. */
+  /** "Hoje": show every task of the filter instead of the top 3. */
   dayShowAll: false,
-  todayMore: false,
+  /** "Semana": the "Sem data" list shows the first few tasks until the person asks for all. */
+  weekUndatedAll: false,
 };
 
 /** Old routes (#projects, #pages) open the matching tab of "Meu espaço". */

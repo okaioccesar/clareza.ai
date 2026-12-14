@@ -87,7 +87,7 @@ function byPriority(workspace: Workspace): Task[] {
 
 const HELP =
   'Sem a IA online, eu entendo comandos simples:\n\n' +
-  '• Crie revisar proposta amanhã com prioridade alta\n' +
+  '• Crie a tarefa revisar proposta amanhã com prioridade alta\n' +
   '• Crie tarefas: estudar; treinar; organizar documentos\n' +
   '• Adie revisar proposta para segunda\n' +
   '• Conclua revisar proposta\n' +
@@ -216,7 +216,7 @@ export function parse(input: string, workspace: Workspace, today = dateKey()): P
         }
       }
       title = title
-        .replace(/^(?:uma?\s+)?tarefa\s*:?\s*/i, '')
+        .replace(/^(?:(?:uma?|a)\s+)?tarefa\s*:?\s*/i, '')
         .replace(/^[\s,:-]+|[\s,:.-]+$/g, '')
         .trim();
       if (!title || title.length > 200) return reply('Cada tarefa precisa de um título de até 200 caracteres.');
@@ -227,7 +227,7 @@ export function parse(input: string, workspace: Workspace, today = dateKey()): P
           `Preparei ${actions.length === 1 ? 'uma tarefa' : actions.length + ' tarefas'}. Confira os títulos e prazos antes de adicionar.`,
           actions,
         )
-      : reply('Escreva o título depois de “Crie”, por exemplo: “Crie revisar proposta amanhã”.');
+      : reply('Escreva o título depois de “Crie”, por exemplo: “Crie a tarefa revisar proposta amanhã”.');
   }
 
   return reply(HELP);

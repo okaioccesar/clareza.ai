@@ -2,7 +2,7 @@
 import { dateKey, weekDates } from '../../core/dates.ts';
 import { dayTasks, suggestForToday, summary, type DayFilter, type Suggestion } from '../../core/day.ts';
 import { describeDays, doneOn, habitStreak, habitsFor } from '../../core/habits.ts';
-import { ASSET_KINDS, balance, dueState, money, moneyLine, monthSummary, overview, upcomingBills } from '../../core/finance.ts';
+import { ASSET_KINDS, balance, billsForToday, dueState, money, moneyLine, monthSummary, overview } from '../../core/finance.ts';
 import { dueRow } from './finance.ts';
 import { isReviewDue, weekPriorities } from '../../core/review.ts';
 import { dailyCompletions, streak } from '../../core/stats.ts';
@@ -182,13 +182,12 @@ function suggestionsPanel(today: string, openToday: number, priorities: string[]
 function moneyPanel(today: string): Raw {
   const finance = store.data.finance;
   const assets = finance.accounts.filter((a) => !a.archived && ASSET_KINDS.includes(a.kind));
-  const upcoming = upcomingBills(finance, today, 60);
+  const { upcoming, urgent } = billsForToday(finance, today);
   if (!assets.length && !upcoming.length) return html``;
   const total = overview(finance, today).available;
   const cash = assets.filter((a) => a.kind === 'cash').reduce((sum, a) => sum + balance(finance, a, today), 0);
   const income = monthSummary(finance, today.slice(0, 7)).income;
   // Late and today/tomorrow first; when nothing is urgent, at least the next one.
-  const urgent = upcoming.filter((d) => ['overdue', 'today', 'tomorrow'].includes(dueState(d.due, today)));
   const due = urgent.length ? urgent : upcoming.slice(0, 1);
   const stat = (label: string, value: number, tone = '') =>
     html`<div>
@@ -236,7 +235,7 @@ function moneyLineRow(today: string): Raw {
       >`,
     );
   return html`<button type="button" class="money-line" data-action="nav" data-view="finance" aria-label="Abrir Dinheiro">
-    ${parts.map((p, i) => html`${i ? html`<i aria-hidden="true">·</i>` : ''}${p}`)}
+    ${parts}
   </button>`;
 }
 
@@ -338,8 +337,11 @@ export function todayView(): Raw {
         </div>
       </section>
     </div>
-    <details class="today-more" ${ui.todayMore ? 'open' : ''}>
-      <summary>Mais do seu dia <span class="small muted">hábitos, dinheiro, notas e progresso</span></summary>
+    <section class="today-more" aria-labelledby="today-more-heading">
+      <div class="today-more-heading">
+        <h2 id="today-more-heading">Mais do seu dia</h2>
+        <span class="small muted">Progresso, hábitos, dinheiro e notas</span>
+      </div>
       <div class="today-more-body">
         <div class="heading-actions">
           <button type="button" class="button secondary" data-action="new-task">${icon('plus')}Nova tarefa</button>
@@ -443,5 +445,5 @@ ${data.scratch}</textarea>
           </aside>
         </div>
       </div>
-    </details>`;
+    </section>`;
 }

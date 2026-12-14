@@ -10,6 +10,7 @@ import { ui } from '../ui.ts';
 import { button, colorDot, emptyState, pageHeading, sectionHeading, tabs } from '../components/common.ts';
 import { quickCapture, taskList, taskSection, filterTasks } from '../components/tasks.ts';
 import { areaCard, newProjectTile, pageCard, projectCard } from '../components/cards.ts';
+import { profile } from '../session.ts';
 
 export function allTasksView(): Raw {
   return html`${pageHeading('Tarefas', 'Suas tarefas', 'Tudo o que está em aberto, em um só lugar.', button('Nova tarefa', 'new-task', 'primary', 'plus'))}
@@ -32,6 +33,64 @@ const SUGGESTED_AREAS: [string, string][] = [
   ['Finanças', 'green'],
   ['Viagens', 'blue'],
 ];
+
+/**
+ * "Você" on the phone opens this screen: who is signed in, the theme, settings and sign out at the
+ * top, instead of hidden in the menu (☰). The buttons reuse the menu's own actions.
+ */
+export function youCard(): Raw {
+  const name = profile.name || 'Espaço pessoal';
+  const letters =
+    (profile.name || profile.email)
+      .split(/[\s@.]+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((word) => word[0]!.toUpperCase())
+      .join('') || 'EU';
+  const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+  const themeButton = (value: 'light' | 'dark', label: string, symbol: 'sun' | 'moon') =>
+    html`<button type="button" data-theme-choice="${value}" aria-pressed="${String(theme === value)}">
+      ${icon(symbol)}${label}
+    </button>`;
+  return html`<section class="you-card" aria-label="Sua conta">
+    <div class="you-who">
+      <button type="button" class="avatar you-avatar" data-action="edit-profile" aria-label="Editar meu perfil">
+        ${letters}
+      </button>
+      <div class="you-text">
+        <strong>${name}</strong>
+        <span class="small muted"
+          >${profile.signedIn && profile.email && profile.email !== name ? html`${profile.email} · ` : ''}${profile.status}</span
+        >
+      </div>
+      ${
+        profile.signedIn
+          ? html`<button type="button" class="button ghost danger-text" data-account-action="logout">Sair</button>`
+          : html`<button type="button" class="button ghost" data-action="open-account">Entrar</button>`
+      }
+    </div>
+    <div class="you-actions">
+      <div class="segmented you-theme" role="group" aria-label="Tema">
+        ${themeButton('light', 'Claro', 'sun')}${themeButton('dark', 'Escuro', 'moon')}
+      </div>
+      <button type="button" class="button secondary" data-action="open-settings">${icon('settings')}Ajustes</button>
+    </div>
+    <nav class="you-links" aria-label="Mais telas">
+      ${(
+        [
+          ['all', 'list', 'Tarefas'],
+          ['dashboard', 'chart', 'Painel'],
+          ['review', 'sparkle', 'Revisão'],
+        ] as const
+      ).map(
+        ([view, symbol, label]) =>
+          html`<button type="button" class="chip" data-action="nav" data-view="${view}">
+            ${icon(symbol)}${label}
+          </button>`,
+      )}
+    </nav>
+  </section>`;
+}
 
 export function spaceView(): Raw {
   const data = store.data;
@@ -96,7 +155,7 @@ export function spaceView(): Raw {
         </div>`;
   }
 
-  return html`${pageHeading('Uma visão do todo', 'Meu espaço', 'Organize por áreas da vida, projetos e páginas.', button(action[0]!, action[1]!, 'primary', 'plus'))}
+  return html`${youCard()}${pageHeading('Uma visão do todo', 'Meu espaço', 'Organize por áreas da vida, projetos e páginas.', button(action[0]!, action[1]!, 'primary', 'plus'))}
     <div class="tabs-row">
       ${tabs(
         [

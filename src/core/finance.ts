@@ -841,7 +841,7 @@ export interface MoneyLine {
 
 export function moneyLine(finance: Finance, today = dateKey()): MoneyLine | null {
   const hasAssets = finance.accounts.some((a) => !a.archived && ASSET_KINDS.includes(a.kind));
-  const next = upcomingBills(finance, today, 60)[0] ?? null;
+  const { next } = billsForToday(finance, today);
   if (!hasAssets && !next) return null;
   const state = next ? dueState(next.due, today) : 'none';
   return {
@@ -849,6 +849,17 @@ export function moneyLine(finance: Finance, today = dateKey()): MoneyLine | null
     next,
     alert: state === 'overdue' || state === 'today',
   };
+}
+
+/**
+ * The single source for bills on "Hoje" (the money line at the top and the Dinheiro panel below):
+ * the next 60 days, the urgent ones (late, today, tomorrow) and the next one. Both read this, so
+ * the top can never warn about a late bill while the panel says everything is paid.
+ */
+export function billsForToday(finance: Finance, today = dateKey()) {
+  const upcoming = upcomingBills(finance, today, 60);
+  const urgent = upcoming.filter((d) => ['overdue', 'today', 'tomorrow'].includes(dueState(d.due, today)));
+  return { upcoming, urgent, next: upcoming[0] ?? null };
 }
 
 // ——— Money formatting (pt-BR) ———

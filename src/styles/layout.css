@@ -443,9 +443,13 @@
 
   .sidebar .brand-name,
   .sidebar .sidebar-section,
-  .sidebar .profile-text,
   .search-trigger .label {
     display: revert;
+  }
+
+  /* Name above the sync status ("revert" made them one line: "Kaio SilvaSincronizado"). */
+  .sidebar .profile-text {
+    display: grid;
   }
 
   .sidebar .brand-name {

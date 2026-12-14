@@ -14,6 +14,7 @@ import { commit, navigate, render, renderNav, resizeBlocks, updateTaskResults } 
 import { captureDrafts, draftKey, taskResults } from '../components/tasks.ts';
 import { openEntity } from './entity-form.ts';
 import { openAssistant } from './assistant.ts';
+import { openSettings } from './settings.ts';
 
 /** Tasks shown by the current list view, used when filters change. */
 function currentTasks() {
@@ -215,6 +216,20 @@ function onClick(event: MouseEvent) {
       break;
     case 'day-all':
       ui.dayShowAll = !ui.dayShowAll;
+      render();
+      break;
+    // "Você": the account card reuses the menu's own buttons.
+    case 'edit-profile':
+      $('#profile-open').click();
+      break;
+    case 'open-account':
+      $('#account-open').click();
+      break;
+    case 'open-settings':
+      openSettings();
+      break;
+    case 'week-undated-all':
+      ui.weekUndatedAll = !ui.weekUndatedAll;
       render();
       break;
     case 'day-assistant':
@@ -472,15 +487,6 @@ function setupDragAndDrop() {
 }
 
 export function setupActions() {
-  // "Mais do seu dia" stays open across re-renders once the person opens it.
-  document.addEventListener(
-    'toggle',
-    (event) => {
-      const details = event.target as HTMLDetailsElement;
-      if (details.classList?.contains('today-more')) ui.todayMore = details.open;
-    },
-    true,
-  );
   document.addEventListener('click', onClick);
   document.addEventListener('change', onChange);
   document.addEventListener('input', onInput);

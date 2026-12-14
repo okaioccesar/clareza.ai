@@ -10,6 +10,9 @@ import { rangeLabel, weekday, dateLabel } from '../format.ts';
 import { button, pageHeading, sectionHeading } from '../components/common.ts';
 import { contextLabel } from '../components/tasks.ts';
 
+/** "Sem data" can hold dozens of tasks: show a few and a "Ver todas" button. */
+export const UNDATED = 5;
+
 function weekTask(task: Task): Raw {
   return html`<article
     class="week-task ${task.done ? 'done' : ''} ${task.priority === 'high' ? 'high' : ''}"
@@ -31,6 +34,14 @@ function weekTask(task: Task): Raw {
       </div>
     </div>
   </article>`;
+}
+
+/** "2" open tasks, or "1/3" concluded once something is done (a 0 next to a done task looked wrong). */
+export function dayCount(tasks: Task[]): Raw {
+  const done = tasks.filter((t) => t.done).length;
+  const label = done ? `${done}/${tasks.length}` : String(tasks.length);
+  const title = done ? `${done} de ${tasks.length} concluídas` : `${tasks.length} em aberto`;
+  return html`<span class="count ${done === tasks.length ? 'all-done' : ''}" title="${title}">${label}</span>`;
 }
 
 export function weekView(): Raw {
@@ -67,8 +78,7 @@ export function weekView(): Raw {
         >
           <div class="day-heading">
             <span>${weekday(date)}</span
-            ><strong>${Number(date.slice(-2))}</strong
-            >${tasks.length ? html`<span class="count">${tasks.filter((t) => !t.done).length}</span>` : ''}
+            ><strong>${Number(date.slice(-2))}</strong>${tasks.length ? dayCount(tasks) : ''}
           </div>
           ${tasks.map(weekTask)}
           <button
@@ -83,8 +93,26 @@ export function weekView(): Raw {
         </section>`;
       })}
     </div>
-    ${sectionHeading('Sem data', html`<span class="small muted">Arraste para um dia para definir o prazo.</span>`, unscheduled.length)}
+    ${sectionHeading(
+      'Sem data',
+      unscheduled.length > UNDATED
+        ? html`<button
+            type="button"
+            class="text-button"
+            data-action="week-undated-all"
+            aria-expanded="${String(ui.weekUndatedAll)}"
+          >
+            ${ui.weekUndatedAll ? `Mostrar só ${UNDATED}` : `Ver todas (${unscheduled.length})`}
+          </button>`
+        : '',
+      unscheduled.length,
+    )}
+    <p class="small muted week-undated-hint">Arraste para um dia para definir o prazo.</p>
     <div class="unscheduled" data-drop-date="">
-      ${unscheduled.length ? unscheduled.map(weekTask) : html`<p class="muted">Nenhuma tarefa sem prazo.</p>`}
+      ${
+        unscheduled.length
+          ? (ui.weekUndatedAll ? unscheduled : unscheduled.slice(0, UNDATED)).map(weekTask)
+          : html`<p class="muted">Nenhuma tarefa sem prazo.</p>`
+      }
     </div>`;
 }
