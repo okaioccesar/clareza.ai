@@ -1,5 +1,5 @@
 /*
- * Step Up design tokens. Every color, radius and shadow used by the app is defined here.
+ * Joey design tokens. Every color, radius and shadow used by the app is defined here.
  *
  * Identity: graphite ink for structure and primary actions, "volt" lime for energy
  * (progress, highlights, today). In dark mode the lime becomes the primary color.
@@ -10,9 +10,11 @@
   --font-display: 'Bricolage Grotesque', 'Inter', ui-sans-serif, system-ui, sans-serif;
 
   /* Brand. */
-  --volt: #c6f24e;
+  --volt: #b4ff00;
   --volt-strong: #4f8a00; /* lime that stays readable on light surfaces (charts, icons) */
   --ink: #121310;
+  /* Kangaroo mark: graphite on light surfaces, lime on dark (logo rule: lime on graphite). */
+  --brand-mark: #121310;
 
   /* Surfaces. */
   --bg: #f3f3ef;
@@ -88,9 +90,10 @@
 /* The sign-in landing is dark by default (only that screen; the saved preference is untouched). */
 :root[data-theme='dark'],
 :root:not([data-theme-pref='light']) .landing {
-  --volt-strong: #c6f24e;
+  --volt-strong: #b4ff00;
+  --brand-mark: #b4ff00;
 
-  --bg: #0e0f0c;
+  --bg: #121310;
   --bg-sunken: #0a0b08;
   --surface: #171814;
   --surface-2: #1c1d19;
@@ -106,13 +109,13 @@
   --muted: #9a9b92;
   --faint: #6c6d66;
 
-  --accent: #c6f24e;
-  --accent-hover: #d6fa72;
+  --accent: #b4ff00;
+  --accent-hover: #c6ff3d;
   --accent-text: #121310;
   --accent-soft: #252b14;
   --accent-ink: #d6f77f;
-  --link: #c6f24e;
-  --focus: #c6f24e;
+  --link: #b4ff00;
+  --focus: #b4ff00;
 
   --success: #6fd197;
   --success-soft: #16261c;
@@ -121,14 +124,14 @@
   --warning: #e2b25c;
   --warning-soft: #2f2617;
 
-  --chart-bar: #c6f24e;
+  --chart-bar: #b4ff00;
   --chart-today: #f1f2ec;
   --chart-grid: #2a2b26;
   --heat-0: #20211c;
   --heat-1: #34421a;
   --heat-2: #5a7a17;
   --heat-3: #92c42c;
-  --heat-4: #c6f24e;
+  --heat-4: #b4ff00;
 
   --blue: #7d94ff;
   --green: #5cc191;

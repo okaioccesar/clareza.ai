@@ -30,7 +30,7 @@ p {
 }
 
 h1 {
-  font: 700 clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem) / 1.08 var(--font-display);
+  font: 800 clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem) / 1.08 var(--font-display);
   letter-spacing: -0.035em;
 }
 

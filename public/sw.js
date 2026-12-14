@@ -1,5 +1,5 @@
 /*
- * Elio service worker.
+ * Joey service worker.
  *
  * - Offline: the app shell is cached. Requests go to the network first and fall back to the
  *   cache, so a deploy is picked up on the next visit and the app still opens offline.
@@ -87,10 +87,10 @@ self.addEventListener('push', (event) => {
   try {
     data = event.data ? event.data.json() : {};
   } catch {
-    data = { title: 'Elio', body: event.data ? event.data.text() : '' };
+    data = { title: 'Joey', body: event.data ? event.data.text() : '' };
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || 'Elio', {
+    self.registration.showNotification(data.title || 'Joey', {
       body: data.body || '',
       tag: data.tag,
       icon: '/icons/icon-192.png',
