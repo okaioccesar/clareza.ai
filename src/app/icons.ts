@@ -63,6 +63,7 @@ const paths = {
   arrowDown: '<path d="M12 5v14M6 13l6 6 6-6"/>',
   text: '<path d="M5 6h14M5 12h14M5 18h9"/>',
   receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  mic: '<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
   tag: '<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>',
 } as const;
 

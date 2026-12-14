@@ -255,7 +255,7 @@
 
 .day-heading strong {
   flex: 1;
-  font: 700 1.4rem/1 var(--font-display);
+  font: 800 1.4rem/1 var(--font-display);
 }
 
 .day-column.today .day-heading :is(span:first-child, strong) {
@@ -367,7 +367,7 @@
 }
 
 .onboarding h2 {
-  font: 700 1.5rem var(--font-display);
+  font: 800 1.5rem var(--font-display);
 }
 
 .onboarding p {
@@ -397,7 +397,7 @@
   width: 100%;
   border: 0;
   background: transparent;
-  font: 700 clamp(1.9rem, 1.4rem + 1.5vw, 2.6rem) / 1.15 var(--font-display);
+  font: 800 clamp(1.9rem, 1.4rem + 1.5vw, 2.6rem) / 1.15 var(--font-display);
   letter-spacing: -0.03em;
   letter-spacing: -0.02em;
 }
@@ -741,58 +741,171 @@
   }
 }
 
-/* ——— Today: hero card ——— */
-.today-hero {
+/* ——— Today: minimal (greeting, one line, the voice button, the 3 tasks that matter) ——— */
+.today-minimal {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: 22px;
-  margin: 10px 0 20px;
-  padding: 28px;
-  border-radius: var(--radius-xl);
-  background:
-    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--volt) 22%, transparent), transparent 55%), var(--ink);
-  color: #f1f2ec;
-  box-shadow: var(--shadow);
+  gap: 26px;
+  max-width: 640px;
+  margin: 8px auto 28px;
 }
 
-.hero-main {
+.today-hero {
   display: grid;
-  align-content: center;
   gap: 10px;
 }
 
-.hero-main .eyebrow {
-  color: #a3a59b;
+.today-hero h1 {
+  font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.4rem);
+  line-height: 1.02;
 }
 
-.hero-main h1 {
-  font-size: clamp(2.1rem, 1.5rem + 2.2vw, 3.2rem);
+.today-hero .hero-line {
+  display: block;
 }
 
-.hero-main .lead {
-  color: #c9cac2;
+.today-hero .lead {
+  color: var(--muted);
 }
 
-.hero-main .heading-actions {
-  margin-top: 8px;
+/* Progress as light: a thin lime line that fills during the day. */
+.day-progress {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--border);
 }
 
-.today-hero .button.primary {
+.day-progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--volt);
+  box-shadow: 0 0 12px var(--volt);
+  transition: width 400ms var(--ease);
+}
+
+.voice {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+
+.voice-button {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  width: clamp(150px, 44vw, 184px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--volt);
+  color: var(--ink); /* text on lime is always graphite */
+  font: 800 0.82rem/1.1 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow:
+    0 0 0 10px color-mix(in srgb, var(--volt) 14%, transparent),
+    0 18px 40px -16px color-mix(in srgb, var(--volt) 70%, transparent);
+  transition:
+    transform var(--fast) var(--ease),
+    box-shadow var(--fast) var(--ease);
+}
+
+.voice-button .icon {
+  width: 48px;
+  height: 48px;
+  stroke-width: 2;
+}
+
+.voice-button:hover {
+  transform: scale(1.03);
+}
+
+.voice-button:active {
+  transform: scale(0.97);
+}
+
+.voice-button:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 6px;
+}
+
+.voice-button.listening {
+  box-shadow:
+    0 0 0 16px color-mix(in srgb, var(--volt) 22%, transparent),
+    0 0 0 32px color-mix(in srgb, var(--volt) 8%, transparent);
+}
+
+.voice-hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.voice-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.voice-form .input {
+  flex: 1 1 220px;
+}
+
+.voice-form .button.primary {
   background: var(--volt);
   color: var(--ink);
 }
 
-.today-hero .button.primary:hover {
-  background: #d6fa72;
+.today-tasks {
+  display: grid;
+  gap: 12px;
 }
 
-.today-hero .button.ghost {
+.today-tasks .tabs {
+  justify-self: start;
+}
+
+/* A clean list: no card around it. */
+.today-tasks .task-list {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.today-more {
+  margin: 0 0 24px;
+  border-top: 1px solid var(--border);
+}
+
+.today-more > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px 0;
+  color: var(--text-2);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.today-more-body {
+  display: grid;
+  gap: 18px;
+  padding-top: 6px;
+}
+
+.today-more .hero-stats {
+  padding: 14px;
+  border-radius: var(--radius-xl);
+  background: var(--ink);
   color: #f1f2ec;
-}
-
-.today-hero .button.ghost:hover {
-  background: rgb(255 255 255 / 0.1);
-  color: #fff;
 }
 
 .hero-stats {
@@ -818,7 +931,7 @@
 }
 
 .hero-stat strong {
-  font: 700 1.15rem var(--font-display);
+  font: 800 1.15rem var(--font-display);
   letter-spacing: -0.02em;
 }
 
@@ -827,19 +940,19 @@
   font-size: 0.82rem;
 }
 
-.today-hero .progress-ring > span {
+.hero-stats .progress-ring > span {
   color: #a3a59b;
 }
 
-.today-hero .progress-ring strong {
+.hero-stats .progress-ring strong {
   color: #fff;
 }
 
-.today-hero .ring-track {
+.hero-stats .ring-track {
   stroke: rgb(255 255 255 / 0.1);
 }
 
-.today-hero .ring-value {
+.hero-stats .ring-value {
   stroke: var(--volt);
 }
 
@@ -1249,10 +1362,6 @@
 }
 
 @media (max-width: 1080px) {
-  .today-hero {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .hero-stats {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -1263,17 +1372,13 @@
 }
 
 @media (max-width: 760px) {
-  .today-hero {
-    margin: 4px -4px 16px;
-    padding: 20px;
+  .today-minimal {
+    gap: 22px;
+    margin-top: 0;
   }
 
   .hero-stats {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .hero-main .heading-actions .button.ghost {
-    display: none;
   }
 
   .dashboard-grid {
@@ -1327,7 +1432,7 @@
 
 .finance-start h2 {
   margin: 0;
-  font: 750 1.35rem/1.2 var(--font-display);
+  font: 800 1.35rem/1.2 var(--font-display);
 }
 
 .finance-start p {
@@ -1349,7 +1454,7 @@
 
 .month-switch strong {
   min-width: 150px;
-  font: 700 1.05rem var(--font-display);
+  font: 800 1.05rem var(--font-display);
   text-align: center;
 }
 

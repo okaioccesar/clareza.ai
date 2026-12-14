@@ -90,3 +90,51 @@ test('resumo do dinheiro na Hoje: total, espécie, entradas e contas vencendo', 
   assert.match(panel, /Internet/);
   assert.ok(app.$('.money-today [data-action="finance-pay-bill"][data-id="b1"]'));
 });
+
+test('Hoje minimalista: só as 3 tarefas que importam, com "ver todas"', async (t) => {
+  const tasks = ['Um', 'Dois', 'Três', 'Quatro', 'Cinco'].map((title, i) => ({ id: 't' + i, title, date: today }));
+  const app = await open(t, { tasks });
+  await app.go('#today');
+  assert.equal(app.$$('.day-results [data-task-row]').length, 3);
+  app.$('[data-action="day-all"]').click();
+  assert.equal(app.$$('.day-results [data-task-row]').length, 5);
+  assert.ok(app.$('.voice-button'), 'o botão de voz fica na tela');
+});
+
+test('sem reconhecimento de voz, o botão abre um campo e o texto vira tarefa com hora', async (t) => {
+  const app = await open(t);
+  await app.go('#today');
+  app.$('[data-voice="start"]').click();
+  assert.ok(app.$('#voice-form'), 'campo de texto como alternativa');
+  app.input('#voice-text', 'lembrete às 15h ligar para o médico');
+  app.submit('#voice-form');
+  const task = app.data().tasks.at(-1);
+  assert.equal(task.title, 'Ligar para o médico');
+  assert.equal(task.date, today);
+  assert.equal(task.time, '15:00');
+  assert.equal(app.$('#voice-form'), null, 'volta ao botão de voz');
+  assert.match(app.text('.day-results'), /Ligar para o médico/);
+});
+
+test('com reconhecimento de voz, o que foi dito vira tarefa pelo mesmo caminho', async (t) => {
+  const app = await open(t);
+  await app.go('#today');
+  let instance;
+  app.w.webkitSpeechRecognition = class {
+    constructor() {
+      instance = this;
+    }
+    start() {}
+    stop() {}
+  };
+  app.$('[data-voice="start"]').click();
+  assert.equal(instance.lang, 'pt-BR');
+  assert.equal(app.$('.voice-button').getAttribute('aria-pressed'), 'true');
+  instance.onresult({ results: [[{ transcript: 'adicionar tarefa pagar luz amanhã às 9h' }]] });
+  instance.onend();
+  const task = app.data().tasks.at(-1);
+  assert.equal(task.title, 'Pagar luz');
+  assert.equal(task.date, addDays(today, 1));
+  assert.equal(task.time, '09:00');
+  assert.equal(app.$('.voice-button').getAttribute('aria-pressed'), 'false');
+});

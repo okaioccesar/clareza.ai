@@ -20,10 +20,23 @@ const NAVIGATION: [View, IconName, string][] = [
   ['dashboard', 'chart', 'Painel'],
   ['all', 'list', 'Tarefas'],
   ['week', 'calendar', 'Semana'],
-  ['finance', 'wallet', 'Finanças'],
+  ['finance', 'wallet', 'Dinheiro'],
   ['review', 'sparkle', 'Revisão'],
   ['space', 'folder', 'Meu espaço'],
 ];
+
+/**
+ * Phone tab bar: four tabs (Hoje, Semana, Dinheiro, Você). "Você" opens "Meu espaço" and stays
+ * highlighted for the screens that do not fit in the bar (tarefas, painel, revisão, áreas…);
+ * all of them remain in the menu (☰).
+ */
+const TABS: [View, IconName, string][] = [
+  ['today', 'sun', 'Hoje'],
+  ['week', 'calendar', 'Semana'],
+  ['finance', 'wallet', 'Dinheiro'],
+  ['space', 'user', 'Você'],
+];
+const tabFor = (view: View): View => (['today', 'week', 'finance'].includes(view) ? view : 'space');
 
 const VIEWS: Record<View, () => Raw> = {
   today: todayView,
@@ -102,14 +115,14 @@ export function renderNav() {
 
   const tabbar = maybe('#tabbar');
   if (tabbar)
-    tabbar.innerHTML = html`${NAVIGATION.filter(([view]) => view !== 'review' && view !== 'dashboard').map(
+    tabbar.innerHTML = html`${TABS.map(
       ([view, symbol, label]) =>
         html`<button
           type="button"
-          class="${current === view ? 'active' : ''}"
+          class="${tabFor(current) === view ? 'active' : ''}"
           data-action="nav"
           data-view="${view}"
-          ${current === view ? html`aria-current="page"` : ''}
+          ${tabFor(current) === view ? html`aria-current="page"` : ''}
         >
           ${icon(symbol)}<span>${label}</span>
         </button>`,

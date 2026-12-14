@@ -20,6 +20,7 @@ import { setupPush } from './features/push.ts';
 import { setupFinance } from './features/finance.ts';
 import { setupHabits } from './features/habits.ts';
 import { setupCalendar } from './features/calendar.ts';
+import { setupVoice } from './features/voice.ts';
 
 function start() {
   loadGuest();
@@ -43,6 +44,7 @@ function start() {
   setupFinance();
   setupHabits();
   setupCalendar();
+  setupVoice();
 
   window.addEventListener('hashchange', readRoute);
   window.addEventListener('beforeunload', () => {

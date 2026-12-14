@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"
     />
-    <meta name="theme-color" content="#f3f3ef" />
+    <meta name="theme-color" content="#121310" />
     <meta name="description" content="%BRAND% — %TAGLINE%" />
     <title>%BRAND%</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
@@ -28,16 +28,8 @@
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
-      <!-- Elio mark: vagalume com a luz volt (igual ao favicon). -->
-      <symbol id="brand-mark" viewBox="0 0 64 64"><path d="M25 17 L20 8 M39 17 L44 8" stroke="#8A8C84" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="20" cy="8" r="4.5" fill="#C6F24E"/>
-  <circle cx="44" cy="8" r="4.5" fill="#C6F24E"/>
-  <circle cx="32" cy="36" r="21" fill="#050505" stroke="#C6F24E" stroke-width="3.5"/>
-  <ellipse cx="24.5" cy="32" rx="3.6" ry="5.2" fill="#F4F1E6"/>
-  <ellipse cx="39.5" cy="32" rx="3.6" ry="5.2" fill="#F4F1E6"/>
-  <path d="M28.5 39.5 Q32 42 35.5 39.5" fill="none" stroke="#F4F1E6" stroke-width="2.2" stroke-linecap="round"/>
-  <path d="M32 59 C22 59 22 46 27.5 46 C30 46 31 47.5 32 48.5 C33 47.5 34 46 36.5 46 C42 46 42 59 32 59 Z" fill="#C6F24E"/>
-  <path d="M28 52.5 L31 55.5 L36.5 50" fill="none" stroke="#121310" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <!-- Joey mark: silhueta da cabeça do canguru em currentColor (igual ao public/mark.svg). -->
+      <symbol id="brand-mark" viewBox="0 0 1120 1120"><path transform="translate(110.0 60.0)" fill="currentColor" d="M175.5 997.2C176.4 991.7 178.5 987.9 188.9 973.5C208.8 945.9 225.3 914.2 237.3 880.6C251.1 842.1 259.7 773.7 256.2 731.0C255.0 715.3 253.1 688.9 251.8 669.1C249.8 637.3 253.0 595.3 259.3 569.6C261.0 562.6 266.4 548.8 273.3 533.3C282.6 512.4 282.2 511.5 258.0 498.3C225.0 480.4 209.6 470.0 183.8 448.5C97.0 376.1 42.5 273.4 9.1 119.0C0.2 78.1 -2.4 43.9 2.1 26.9C9.0 0.6 44.5 -7.8 86.6 6.8C118.1 17.8 129.3 21.9 143.2 27.7C243.6 69.3 312.5 129.4 370.6 225.9C379.3 240.4 382.0 245.5 392.2 267.7C403.3 291.7 422.6 347.0 428.3 371.0C432.9 390.4 433.5 390.9 449.8 388.2C453.9 387.5 464.2 386.3 472.6 385.6C499.8 383.3 501.0 382.4 506.9 360.2C518.7 315.4 530.5 289.1 557.3 247.8C574.4 221.5 607.3 181.9 638.2 150.3C650.4 137.9 663.7 123.8 667.7 119.0C671.8 114.3 680.3 104.5 686.7 97.2C703.8 78.0 724.5 53.7 737.7 37.2C758.5 11.3 760.6 9.8 775.9 9.8C798.4 9.8 801.5 19.4 797.2 76.9C796.5 86.0 795.6 99.9 795.1 107.6C793.5 132.5 784.2 176.3 775.5 200.0C773.3 206.3 770.3 214.8 769.0 219.0C762.3 240.8 729.9 308.4 713.9 333.9C689.8 372.4 684.0 380.7 665.3 404.4C645.8 429.1 645.8 427.2 663.8 442.0C683.1 458.0 701.9 477.8 710.9 491.9C712.9 494.9 718.7 503.8 723.8 511.5C728.8 519.3 736.2 531.0 740.2 537.5C759.3 569.2 796.0 605.9 849.3 646.5C898.8 684.2 907.5 700.0 899.4 737.8C898.5 741.8 896.2 753.0 894.3 762.6C888.7 790.3 888.3 791.6 883.9 800.7C875.2 818.8 871.0 823.8 855.5 834.0C849.6 837.9 840.6 844.2 835.7 848.0C814.1 864.3 797.0 869.4 762.6 869.3C735.2 869.3 733.8 869.0 701.1 855.1C653.1 834.6 638.5 832.5 582.4 838.2C540.1 842.4 541.2 841.0 535.4 900.1C532.6 927.9 532.4 947.3 534.5 971.4C535.5 982.6 536.3 993.8 536.3 996.3L536.3 1000.9L355.6 1000.9L174.9 1000.9L175.5 997.2Z"/></symbol>
     </svg>
     <!-- Shown until the session is restored. -->
     <section id="session-loading" class="session-loading" role="status" aria-live="polite">
@@ -76,35 +68,20 @@
           </div>
         </div>
         <div class="landing-copy">
-          <figure class="landing-hero">
-            <span class="landing-elio-stage"
-              ><img class="landing-elio" src="elio/elio.webp" width="269" height="278" alt="Elio, o vagalume"
-            /></span>
-            <figcaption class="elio-bubble">Oi, eu sou o Elio. Manda um áudio que eu organizo seu dia.</figcaption>
-          </figure>
-          <p class="eyebrow">Tarefas · Hábitos · Progresso</p>
-          <h1>Suba um degrau <em>por dia.</em></h1>
-          <p class="lead">
-            Organize o que importa, repita o que constrói você e veja seu progresso crescer em gráficos, semana após
-            semana.
-          </p>
+          <h1>Bem-vindo ao <span class="wordmark">joey</span></h1>
+          <p class="lead">Sua voz, suas tarefas. Simples e rápido.</p>
           <ul class="landing-points">
             <li>
-              <span data-icon="repeat"></span
-              ><span
-                ><strong>Rotinas que se repetem.</strong> Todo dia, dias úteis, a cada duas semanas — do seu
-                jeito.</span
-              >
+              <span data-icon="mic"></span
+              ><span><strong>Fale e pronto.</strong> Toque no botão, diga a tarefa e ela entra no dia certo.</span>
             </li>
             <li>
-              <span data-icon="chart"></span
-              ><span><strong>Progresso visível.</strong> Sequência de dias, constância e onde vai seu esforço.</span>
+              <span data-icon="repeat"></span
+              ><span><strong>Rotinas que se repetem.</strong> Todo dia, dias úteis, a cada duas semanas.</span>
             </li>
             <li>
               <span data-icon="bell"></span
-              ><span
-                ><strong>Lembretes e revisão semanal.</strong> Avisos na hora certa e três prioridades por semana.</span
-              >
+              ><span><strong>Lembretes e dinheiro em dia.</strong> Avisos na hora certa e contas sem susto.</span>
             </li>
           </ul>
         </div>

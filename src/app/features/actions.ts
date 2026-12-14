@@ -1,7 +1,7 @@
 /** Event delegation for everything rendered inside the views and the sidebar. */
-import type { BlockType, Status } from '../../core/model.ts';
+import type { BlockType, Status, Task } from '../../core/model.ts';
 import { dateKey } from '../../core/dates.ts';
-import { createTask } from '../../core/day.ts';
+import { createTask, type CaptureInput } from '../../core/day.ts';
 import { clearMilestones, splitIntoWeeks } from '../../core/milestones.ts';
 import { warnSecret } from '../secret-warning.ts';
 import { changeStatus, effectiveArea, newId } from '../../core/workspace.ts';
@@ -213,6 +213,10 @@ function onClick(event: MouseEvent) {
       ui.weekOffset = 0;
       navigate('week');
       break;
+    case 'day-all':
+      ui.dayShowAll = !ui.dayShowAll;
+      render();
+      break;
     case 'day-assistant':
       openAssistant('Organize meu dia');
       break;
@@ -355,15 +359,54 @@ function onInput(event: Event) {
   }
 }
 
+/**
+ * Adds a new task with undo. Shared by the quick capture form and the voice button, so a task
+ * spoken on "Hoje" follows exactly the same path as one typed. Throws when the input is invalid;
+ * returns null when saving failed (nothing is kept in memory).
+ */
+export function addTask(
+  input: CaptureInput,
+  hooks: { beforeRender?: () => void; afterRender?: () => void } = {},
+): Task | null {
+  const data = store.data;
+  const task = createTask(input, data);
+  data.tasks.push(task);
+  if (!save()) {
+    data.tasks.splice(data.tasks.indexOf(task), 1);
+    return null;
+  }
+  const snapshot = JSON.stringify(task);
+  hooks.beforeRender?.();
+  if (ui.route.view === 'today') ui.dayFilter = 'today';
+  render();
+  hooks.afterRender?.();
+  const when = task.date
+    ? `Tarefa criada para ${dateLabel(task.date).toLocaleLowerCase('pt-BR')}${task.time ? ' às ' + task.time : ''}.`
+    : 'Tarefa criada sem prazo.';
+  toast(when, () => {
+    const current = find.task(task.id);
+    if (!current) return;
+    if (JSON.stringify(current) !== snapshot) return toast('A tarefa foi alterada. Abra os detalhes para ajustá-la.');
+    const index = store.data.tasks.indexOf(current);
+    store.data.tasks.splice(index, 1);
+    if (!save()) {
+      store.data.tasks.splice(index, 0, current);
+      return;
+    }
+    render();
+    toast('Tarefa removida.');
+  });
+  return task;
+}
+
 /** Quick capture: Enter adds the task with undo. */
 function onSubmit(event: SubmitEvent) {
   const form = event.target as HTMLFormElement;
   if (form.id !== 'quick-task-form') return;
   event.preventDefault();
   const elements = form.elements as unknown as Record<string, HTMLInputElement>;
-  const data = store.data;
   try {
-    const task = createTask(
+    addTask(
       {
         title: elements.title!.value,
         date: elements.date!.value,
@@ -371,33 +414,9 @@ function onSubmit(event: SubmitEvent) {
         projectId: ui.route.view === 'project' ? ui.route.id : '',
         milestoneId: ui.route.view === 'project' ? ui.milestoneFilter : '',
       },
-      data,
-    );
-    data.tasks.push(task);
-    if (!save()) {
-      data.tasks.splice(data.tasks.indexOf(task), 1);
-      return;
-    }
-    const snapshot = JSON.stringify(task);
-    captureDrafts.delete(draftKey());
-    if (ui.route.view === 'today') ui.dayFilter = 'today';
-    render();
-    maybe('#quick-task-title')?.focus();
-    toast(
-      task.date ? `Tarefa criada para ${dateLabel(task.date).toLocaleLowerCase('pt-BR')}.` : 'Tarefa criada sem prazo.',
-      () => {
-        const current = find.task(task.id);
-        if (!current) return;
-        if (JSON.stringify(current) !== snapshot)
-          return toast('A tarefa foi alterada. Abra os detalhes para ajustá-la.');
-        const index = store.data.tasks.indexOf(current);
-        store.data.tasks.splice(index, 1);
-        if (!save()) {
-          store.data.tasks.splice(index, 0, current);
-          return;
-        }
-        render();
-        toast('Tarefa removida.');
+      {
+        beforeRender: () => captureDrafts.delete(draftKey()),
+        afterRender: () => maybe('#quick-task-title')?.focus(),
       },
     );
   } catch (error) {
@@ -453,6 +472,15 @@ function setupDragAndDrop() {
 }
 
 export function setupActions() {
+  // "Mais do seu dia" stays open across re-renders once the person opens it.
+  document.addEventListener(
+    'toggle',
+    (event) => {
+      const details = event.target as HTMLDetailsElement;
+      if (details.classList?.contains('today-more')) ui.todayMore = details.open;
+    },
+    true,
+  );
   document.addEventListener('click', onClick);
   document.addEventListener('change', onChange);
   document.addEventListener('input', onInput);
