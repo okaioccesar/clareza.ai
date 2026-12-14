@@ -744,6 +744,7 @@
 /* ——— Today: minimal (greeting, one line, the voice button, the 3 tasks that matter) ——— */
 .today-minimal {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 26px;
   max-width: 640px;
   margin: 8px auto 28px;
@@ -751,6 +752,7 @@
 
 .today-hero {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -863,11 +865,15 @@
 
 .today-tasks {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 
 .today-tasks .tabs {
   justify-self: start;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 /* A clean list: no card around it. */
@@ -1375,6 +1381,10 @@
   .today-minimal {
     gap: 22px;
     margin-top: 0;
+  }
+
+  .today-hero h1 {
+    font-size: 2.05rem;
   }
 
   .hero-stats {

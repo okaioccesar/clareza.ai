@@ -432,7 +432,7 @@ export function financeView(): Raw {
   const days = [...new Set(transactions.map((t) => t.date))];
 
   const heading = pageHeading(
-    'Finanças',
+    'Dinheiro',
     'Seu dinheiro, sem mistério.',
     'Contas, cartões e financiamentos em um só lugar. Tudo lançado por você, nada conectado ao banco.',
     html`<button type="button" class="button ghost" data-action="finance-categories">${icon('tag')}Categorias</button
