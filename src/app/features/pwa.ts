@@ -6,6 +6,7 @@
  */
 import { brand } from '../../brand.ts';
 import { $, all, maybe } from '../dom.ts';
+import { flushAutosave } from '../store.ts';
 import { toast } from '../toast.ts';
 
 interface InstallPromptEvent extends Event {
@@ -66,11 +67,43 @@ export function renderInstall() {
   }
 }
 
+const openedAt = Date.now();
+
+function reload() {
+  flushAutosave();
+  location.reload();
+}
+
+/**
+ * A new deploy installed a new service worker and it took over this page. Right after opening the
+ * app we reload at once (nothing typed yet), so the person sees the new version instead of the old
+ * one; later we ask first, so nothing being typed is lost.
+ */
+function onNewVersion() {
+  const typing = document.activeElement?.matches('input, textarea, [contenteditable="true"]');
+  if (Date.now() - openedAt < 15_000 && !typing) reload();
+  else toast(`Nova versão do ${brand.name} pronta.`, reload, 'Atualizar');
+}
+
 export function setupPWA() {
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    // The first install has no previous controller: that is not an update.
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloaded) return;
+      reloaded = true;
+      onNewVersion();
+    });
     registration = navigator.serviceWorker
-      .register('/sw.js')
-      .then(() => navigator.serviceWorker.ready)
+      .register('/sw.js', { updateViaCache: 'none' })
+      .then((reg) => {
+        // An installed app can stay open for days: look for a new version whenever it comes back.
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') reg.update().catch(() => {});
+        });
+        return navigator.serviceWorker.ready;
+      })
       .catch(() => null);
   }
   window.addEventListener('beforeinstallprompt', (event) => {

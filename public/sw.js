@@ -6,10 +6,15 @@
  *   API calls are never cached.
  * - Notifications: shows push reminders and focuses the app when one is clicked.
  *
- * The build replaces the version below, so each deploy gets a fresh cache.
+ * The build replaces the version below, so each deploy gets a fresh cache. The new worker
+ * takes over at once (skipWaiting + clients.claim) and deletes every older cache, including the
+ * "step-up-*" ones from before the Joey name. Only Cache Storage is cleared: the person's data
+ * lives in localStorage ("clareza.*"), which a service worker cannot see or delete.
  */
 const VERSION = '%VERSION%';
-const CACHE = `step-up-${VERSION}`;
+const CACHE = `joey-${VERSION}`;
+/** Bumped by hand when the icons change, so phones fetch the new ones (same value as index.html). */
+const ICONS = '?v=joey2';
 const SHELL = [
   '/',
   '/index.html',
@@ -17,9 +22,9 @@ const SHELL = [
   '/app.css',
   '/theme.js',
   '/cloud-client.js',
-  '/favicon.svg',
-  '/manifest.webmanifest',
-  '/icons/icon-192.png',
+  `/favicon.svg${ICONS}`,
+  `/manifest.webmanifest${ICONS}`,
+  `/icons/icon-192.png${ICONS}`,
   '/elio/elio.webp',
   '/privacidade.html',
   '/termos.html',
@@ -30,7 +35,8 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(SHELL))
+      // "reload": fill the new cache from the network, never from the browser's HTTP cache.
+      .then((cache) => cache.addAll(SHELL.map((url) => new Request(url, { cache: 'reload' }))))
       .then(() => self.skipWaiting()),
   );
 });
@@ -44,10 +50,16 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+/** The manifest (name and icons of the installed app) is always revalidated with the server. */
+const FRESH = (url) => url.pathname.endsWith('.webmanifest');
+
 async function networkFirst(request, fallback) {
   const cache = await caches.open(CACHE);
   try {
-    const response = await fetch(request);
+    // Pages are served with "max-age=0, must-revalidate" (vercel.json), so they are always checked too.
+    const response = FRESH(new URL(request.url))
+      ? await fetch(request.url, { cache: 'no-cache', credentials: 'same-origin' })
+      : await fetch(request);
     if (response.ok) cache.put(request, response.clone());
     return response;
   } catch (error) {
@@ -93,8 +105,8 @@ self.addEventListener('push', (event) => {
     self.registration.showNotification(data.title || 'Joey', {
       body: data.body || '',
       tag: data.tag,
-      icon: '/icons/icon-192.png',
-      badge: '/favicon.svg',
+      icon: `/icons/icon-192.png${ICONS}`,
+      badge: `/favicon.svg${ICONS}`,
       data: { taskId: data.taskId || '' },
     }),
   );

@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "Joey",
   "short_name": "Joey",
   "description": "Sua voz, suas tarefas. Simples e rápido.",
@@ -9,9 +10,9 @@
   "background_color": "#121310",
   "theme_color": "#121310",
   "icons": [
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+    { "src": "/icons/icon-192.png?v=joey2", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png?v=joey2", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-maskable-512.png?v=joey2", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/favicon.svg?v=joey2", "sizes": "any", "type": "image/svg+xml" }
   ]
 }
