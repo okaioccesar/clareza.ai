@@ -1,7 +1,7 @@
 // Voice capture: what the person says becomes a quick-capture task (title, day and time).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractTime, voiceToTask } from '../src/core/voice.ts';
+import { extractTime, voiceError, voiceToTask } from '../src/core/voice.ts';
 
 const today = '2026-12-14'; // a Monday
 
@@ -40,4 +40,16 @@ test('horários falados', () => {
   assert.equal(extractTime('às 7').time, '07:00');
   assert.equal(extractTime('às 25h').time, '');
   assert.equal(extractTime('sem hora').time, '');
+});
+
+test('erros do reconhecimento de voz viram mensagem clara em português', () => {
+  assert.match(voiceError('not-allowed').message, /permissão para o microfone/);
+  assert.equal(voiceError('not-allowed').typing, true);
+  assert.match(voiceError('network').message, /Sem internet/);
+  assert.equal(voiceError('network').typing, true);
+  assert.match(voiceError('no-speech').message, /Não ouvi nada/);
+  assert.equal(voiceError('no-speech').typing, false);
+  assert.match(voiceError('audio-capture').message, /microfone/);
+  assert.equal(voiceError('aborted').message, '');
+  assert.match(voiceError('qualquer-outro').message, /Tente de novo/);
 });

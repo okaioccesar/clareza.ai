@@ -4,7 +4,7 @@
  * Browsers without it (e.g. Firefox) get a text field instead, which follows the same path.
  */
 import { dateKey } from '../../core/dates.ts';
-import { voiceToTask } from '../../core/voice.ts';
+import { voiceError, voiceToTask } from '../../core/voice.ts';
 import { maybe } from '../dom.ts';
 import { render } from '../render.ts';
 import { toast } from '../toast.ts';
@@ -68,17 +68,19 @@ function listen() {
   recognition.onresult = (event) => {
     heard = event.results[0]?.[0]?.transcript ?? '';
   };
+  let failed = false;
   recognition.onerror = (event) => {
     current = null;
-    if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-      toast('Sem acesso ao microfone. Escreva a tarefa no campo.');
-      setVoice('typing');
-    } else if (event.error === 'no-speech') toast('Não ouvi nada. Toque e fale de novo.');
+    failed = true;
+    const { message, typing } = voiceError(event.error);
+    if (message) toast(message);
+    if (typing) setVoice('typing');
   };
   recognition.onend = () => {
     current = null;
     if (ui.voice === 'listening') setVoice('idle');
     if (heard.trim()) addSpokenTask(heard);
+    else if (!failed) toast(voiceError('no-speech').message);
   };
   current = recognition;
   try {

@@ -48,3 +48,30 @@ export function voiceToTask(spoken: string, today: string): CaptureInput {
     time: time.time,
   };
 }
+
+/**
+ * A clear message (pt-BR) for each speech recognition error, and whether to open the text field instead.
+ * Codes from the Web Speech API: https://wicg.github.io/speech-api/#speechreco-error
+ */
+export function voiceError(code: string): { message: string; typing: boolean } {
+  switch (code) {
+    case 'not-allowed':
+    case 'service-not-allowed':
+      return {
+        message: 'Sem permissão para o microfone. Libere nas configurações do navegador ou escreva aqui.',
+        typing: true,
+      };
+    case 'audio-capture':
+      return { message: 'Não encontrei um microfone funcionando. Escreva a tarefa aqui.', typing: true };
+    case 'network':
+      return { message: 'Sem internet para reconhecer a voz. Escreva a tarefa aqui.', typing: true };
+    case 'language-not-supported':
+      return { message: 'Este navegador não reconhece voz em português. Escreva a tarefa aqui.', typing: true };
+    case 'no-speech':
+      return { message: 'Não ouvi nada. Toque e fale de novo, mais perto do celular.', typing: false };
+    case 'aborted':
+      return { message: '', typing: false };
+    default:
+      return { message: 'Não consegui ouvir. Tente de novo ou escreva a tarefa.', typing: false };
+  }
+}
