@@ -12,20 +12,29 @@ import { icon } from '../icons.ts';
 import { store } from '../store.ts';
 import { ui } from '../ui.ts';
 import { greeting, longToday, weekday, dateLabel } from '../format.ts';
-import { emptyState, linkButton, sectionHeading } from '../components/common.ts';
+import { emptyState, linkButton, sectionHeading, type ElioMood } from '../components/common.ts';
 import { filterTasks, quickCapture, taskList, taskRow } from '../components/tasks.ts';
 import { projectCard } from '../components/cards.ts';
 import { profile } from '../session.ts';
 
-const EMPTY: Record<DayFilter, [string, string]> = {
+const EMPTY: Record<DayFilter, [string, string, ElioMood]> = {
   today: [
     'Um dia livre para começar.',
-    'Escreva acima, por exemplo "Pagar luz amanhã 9h". Tarefas com prazo, hábitos e contas a pagar aparecem aqui sozinhos no dia certo.',
+    'Me conta o que tem pra hoje. Escreva acima, por exemplo "Pagar luz amanhã 9h", e eu coloco no dia certo.',
+    'acordando',
   ],
-  focus: ['O que merece sua atenção?', 'Fixe uma tarefa com o alfinete para mantê-la aqui.'],
-  late: ['Prazos em dia.', 'Você não tem tarefas atrasadas.'],
-  done: ['Tudo que você concluir aparece aqui.', 'Cada passo conta.'],
+  focus: ['O que merece sua atenção?', 'Fixe uma tarefa com o alfinete e eu deixo ela aqui.', 'pensativo'],
+  late: ['Prazos em dia.', 'Nada atrasado. Bom trabalho!', 'inspirado'],
+  done: ['Tudo que você concluir aparece aqui.', 'Cada passo conta.', 'pensativo'],
 };
+
+/** Every task of the day is done: Elio celebrates. */
+const DAY_DONE: [string, string, ElioMood] = ['Dia concluído!', 'Você subiu mais um degrau hoje.', 'comemorando'];
+
+function emptyDay(filter: DayFilter, stats: ReturnType<typeof summary>): Raw {
+  const [title, text, mood] = filter === 'today' && stats.total > 0 && !stats.open ? DAY_DONE : EMPTY[filter];
+  return emptyState(title, text, undefined, undefined, mood);
+}
 
 function ring(percent: number): Raw {
   const circumference = 2 * Math.PI * 26;
@@ -317,7 +326,7 @@ export function todayView(): Raw {
           </div>
           ${quickCapture()}
           <div class="day-results">
-            ${taskList(tasks, emptyState(...EMPTY[ui.dayFilter], undefined, ui.dayFilter === 'done' ? 'check' : 'sun'))}
+            ${taskList(tasks, emptyDay(ui.dayFilter, stats))}
           </div>
         </section>
         ${suggestionsPanel(

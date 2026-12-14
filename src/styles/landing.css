@@ -4,6 +4,47 @@
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(380px, 1fr);
   min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Elio welcomes the person: the character on a dark stage with the volt glow, and his line. */
+.landing-hero {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin: 0;
+}
+
+.landing-elio-stage {
+  display: grid;
+  place-items: center;
+  width: 200px;
+  height: 200px;
+  flex: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%, rgb(198 242 78 / 0.22), #121310 68%);
+  box-shadow: 0 0 60px -10px rgb(198 242 78 / 0.35);
+}
+
+.landing-elio {
+  width: 82%;
+  height: auto;
+  filter: drop-shadow(0 0 18px rgb(198 242 78 / 0.35));
+}
+
+.elio-bubble {
+  position: relative;
+  max-width: 280px;
+  padding: 14px 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: 20px 20px 20px 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 550;
+  line-height: 1.4;
+  box-shadow: var(--shadow-sm);
 }
 
 .landing-story {
@@ -47,7 +88,8 @@
   padding: 0 0.06em;
 }
 
-:root[data-theme='dark'] .landing-copy h1 em {
+:root[data-theme='dark'] .landing-copy h1 em,
+:root:not([data-theme-pref='light']) .landing-copy h1 em {
   background: none;
   color: var(--volt);
 }
@@ -145,6 +187,20 @@
 
   .landing-copy h1 {
     font-size: clamp(2.3rem, 1.6rem + 5vw, 3.2rem);
+  }
+
+  .landing-hero {
+    gap: 14px;
+  }
+
+  .landing-elio-stage {
+    width: 150px;
+    height: 150px;
+  }
+
+  .elio-bubble {
+    padding: 12px 14px;
+    font-size: 0.98rem;
   }
 
   .landing-points,

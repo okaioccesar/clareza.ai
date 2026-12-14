@@ -20,6 +20,7 @@ const SHELL = [
   '/favicon.svg',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
+  '/elio/elio.webp',
   '/privacidade.html',
   '/termos.html',
 ];

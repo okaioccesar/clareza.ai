@@ -85,7 +85,9 @@
   color-scheme: light;
 }
 
-:root[data-theme='dark'] {
+/* The sign-in landing is dark by default (only that screen; the saved preference is untouched). */
+:root[data-theme='dark'],
+:root:not([data-theme-pref='light']) .landing {
   --volt-strong: #c6f24e;
 
   --bg: #0e0f0c;

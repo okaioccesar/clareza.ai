@@ -24,14 +24,22 @@ export function pageHeading(eyebrow: string, title: string, description: string,
   </header>`;
 }
 
+/** Elio's expressions (public/elio/), used in the main empty states. */
+export type ElioMood = 'acordando' | 'comemorando' | 'pensativo' | 'inspirado' | 'dormindo';
+
+export function elio(mood: ElioMood): Raw {
+  return html`<img class="elio-face" src="elio/${mood}.webp" width="80" height="80" alt="" loading="lazy" />`;
+}
+
 export function emptyState(
   title: string,
   text: string,
   action?: { action: string; label: string },
   symbol: IconName = 'inbox',
+  mood?: ElioMood,
 ): Raw {
   return html`<div class="empty">
-    <span class="empty-icon">${icon(symbol)}</span>
+    ${mood ? elio(mood) : html`<span class="empty-icon">${icon(symbol)}</span>`}
     <h3>${title}</h3>
     <p>${text}</p>
     ${action ? button(action.label, action.action, 'secondary', 'plus') : ''}

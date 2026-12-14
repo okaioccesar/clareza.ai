@@ -331,6 +331,15 @@ test('sem contas configuradas, o modo local só aparece em localhost', async (t)
   assert.equal(JSON.parse(local.w.localStorage.getItem(GUEST_KEY)).tasks[0].title, 'Tarefa local');
 });
 
+test('sem contas disponíveis, a entrada não mostra erro até a pessoa tentar entrar', async (t) => {
+  const app = await boot(t, { configured: false });
+  assert.equal(app.text('#account-message'), '');
+  assert.equal(app.$('#account-submit').disabled, false);
+  app.submit('#account-form');
+  await tick();
+  assert.equal(app.text('#account-message'), 'Não consegui conectar agora. Tente de novo em instantes.');
+});
+
 test('perfil envia foto privada, mostra a prévia, troca e remove a foto anterior', async (t) => {
   const app = await boot(t, { signedIn: true });
   app.w.URL.createObjectURL = () => 'blob:test';

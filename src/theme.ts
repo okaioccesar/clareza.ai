@@ -27,6 +27,8 @@
       transition = setTimeout(stopTransition, 240);
     }
     root.dataset.theme = theme;
+    // The sign-in landing is dark unless the person explicitly chose the light theme.
+    root.dataset.themePref = preference;
     root.style.colorScheme = theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', COLORS[theme]);
     document.querySelectorAll<HTMLSelectElement>('[data-theme-picker]').forEach((select) => {
@@ -37,7 +39,10 @@
     });
     document
       .querySelectorAll<HTMLElement>('[data-theme-choice]')
-      .forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme)));
+      .forEach((button) => {
+        const shown = button.closest('.landing') ? (preference === 'light' ? 'light' : 'dark') : theme;
+        button.setAttribute('aria-pressed', String(button.dataset.themeChoice === shown));
+      });
     if (persist) {
       try {
         localStorage.setItem(STORAGE_KEY, preference);

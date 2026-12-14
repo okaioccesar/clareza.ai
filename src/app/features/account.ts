@@ -117,6 +117,7 @@ let publicConfig: { url: string; publishableKey: string } | null = null;
 let googleEnabled: boolean | null = null;
 let checkingGoogle = false;
 let localMode = false;
+let retrying = false;
 let guestError = '';
 
 const dialog = () => $<HTMLDialogElement>('#account-dialog');
@@ -238,7 +239,8 @@ function update() {
       : MESSAGES[phase];
 
   const offline = navigator.onLine === false;
-  $<HTMLButtonElement>('#account-submit').disabled = !available || busy || connecting;
+  // Stays enabled when the accounts are unavailable: the error only appears if the person tries to enter.
+  $<HTMLButtonElement>('#account-submit').disabled = busy || connecting;
   $('#account-google-section').hidden = authMode === 'reset' || authMode === 'recovery';
   $<HTMLButtonElement>('#account-google').disabled =
     !available || busy || connecting || googleEnabled !== true || offline;
@@ -589,9 +591,23 @@ const AUTH_ERRORS: Record<string, string> = {
   user_already_exists: 'Já existe uma conta com este e-mail. Tente entrar.',
 };
 
+const UNAVAILABLE = 'Não consegui conectar agora. Tente de novo em instantes.';
+
 async function submitAuth(event: Event) {
   event.preventDefault();
-  if (!client || busy) return;
+  if (busy) return;
+  if (!client) {
+    message(UNAVAILABLE, true);
+    // Try again quietly, so the next attempt can work without reloading the page.
+    if (!initializing && !retrying) {
+      retrying = true;
+      initialize().finally(() => {
+        retrying = false;
+        if (client) message('Conexão pronta. Pode tentar de novo.');
+      });
+    }
+    return;
+  }
   busy = true;
   update();
   message('Aguarde…');
@@ -897,7 +913,7 @@ async function initialize() {
       !/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(config.url || '') ||
       !String(config.publishableKey).startsWith('sb_publishable_')
     ) {
-      message('As contas online ainda não estão disponíveis. Recarregue a página para tentar novamente.');
+      // No message on the first screen: the error is shown only if the person tries to enter.
       // During development without Supabase, allow using the app with browser storage only.
       $('#local-mode').hidden = !isLocalHost();
       return;
@@ -933,7 +949,7 @@ async function initialize() {
     if (returnError || (returnCode && new URL(location.href).searchParams.has('code'))) showReturnError();
   } catch {
     if (returnError || returnCode) showReturnError();
-    else message('Não foi possível conectar as contas. Verifique a conexão e recarregue a página.', true);
+    else if (!initializing) message(UNAVAILABLE, true);
   } finally {
     initializing = false;
     update();

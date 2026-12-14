@@ -30,7 +30,7 @@ import { icon, type IconName } from '../icons.ts';
 import { store } from '../store.ts';
 import { ui } from '../ui.ts';
 import { dateLabel, shortDate } from '../format.ts';
-import { pageHeading } from '../components/common.ts';
+import { elio, pageHeading } from '../components/common.ts';
 import { barChart, donutChart, type ChartFormat } from '../components/charts.ts';
 
 export const KIND_LABEL: Record<AccountKind, string> = {
@@ -446,7 +446,7 @@ export function financeView(): Raw {
   if (!accounts.length && !finance.bills.length)
     return html`${heading}
       <div class="onboarding finance-start">
-        <span class="empty-icon">${icon('wallet')}</span>
+        ${elio('inspirado')}
         <h2>Comece cadastrando onde está o seu dinheiro.</h2>
         <p>Uma conta do banco, o dinheiro da carteira, um cartão de crédito ou um financiamento.</p>
         <div class="chips">
@@ -519,10 +519,11 @@ export function financeView(): Raw {
                     ${transactions.filter((t) => t.date === date).map((t) => transactionRow(t, byId))}
                   </div>`,
               )
-            : html`<p class="muted chart-empty">
-                Nenhum lançamento neste mês. Use Lançar para registrar um gasto ou uma receita; pagar uma conta também
-                lança aqui.
-              </p>`
+            : html`<div class="empty tx-empty">
+                ${elio('pensativo')}
+                <h3>Nenhum lançamento neste mês.</h3>
+                <p>Use Lançar para registrar um gasto ou uma receita; pagar uma conta também lança aqui.</p>
+              </div>`
         }
         ${
           !filter && (summary.spent || summary.moved)
