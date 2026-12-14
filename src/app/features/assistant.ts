@@ -74,7 +74,7 @@ function renderMessage(message: Message) {
   // Built with DOM APIs (textContent), so AI output can never inject markup.
   const article = element('article', 'chat-message ' + message.role);
   article.append(
-    element('span', 'chat-author', message.role === 'user' ? 'Você' : 'Assistente'),
+    element('span', 'chat-author', message.role === 'user' ? 'Você' : 'Joey'),
     element('p', '', message.text),
   );
   if (message.plan?.actions.length) article.append(proposal(message));
@@ -129,7 +129,7 @@ function proposal(message: Message) {
         message.status = 'undone';
         status.textContent = 'Alterações desfeitas.';
         undoButton.remove();
-        toast('Alterações do assistente desfeitas.');
+        toast('Alterações do Joey desfeitas.');
       };
       undoButton.onclick = undo;
       controls.replaceChildren(status, undoButton);

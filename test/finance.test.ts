@@ -7,6 +7,7 @@ import {
   invoiceClosing,
   loanStatus,
   monthSummary,
+  moneyLine,
   normalizeFinance,
   overview,
   parseMoney,
@@ -471,4 +472,22 @@ test('"Saiu no mês" é a soma auditável dos lançamentos, com fatura grande e 
     s.spent,
     'categorias fecham com o total',
   );
+});
+
+test('linha calma de dinheiro na Hoje: disponível e próxima conta, alerta só hoje ou atrasada', () => {
+  const today = '2026-12-14';
+  assert.equal(moneyLine(normalizeFinance({}), today), null, 'sem dados, sem linha');
+  const finance = normalizeFinance({
+    accounts: [{ id: 'a1', name: 'Banco', kind: 'checking', color: 'blue', openingBalance: 150000 }],
+    bills: [
+      { id: 'b1', kind: 'bill', title: 'Luz', amount: 12000, dueDate: '2026-12-18', monthly: true },
+      { id: 'b2', kind: 'bill', title: 'Internet', amount: 9990, dueDate: '2026-12-20', monthly: true },
+    ],
+  });
+  const line = moneyLine(finance, today)!;
+  assert.equal(line.available, 150000);
+  assert.equal(line.next?.title, 'Luz');
+  assert.equal(line.alert, false);
+  assert.equal(moneyLine(finance, '2026-12-18')!.alert, true, 'vence hoje');
+  assert.equal(moneyLine(finance, '2026-12-19')!.alert, true, 'Luz atrasada');
 });

@@ -67,10 +67,13 @@ const paths = {
   tag: '<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>',
 } as const;
 
-export type IconName = keyof typeof paths;
+/** `joey` is the kangaroo head (the #brand-mark symbol in index.html): the face of the assistant. */
+export type IconName = keyof typeof paths | 'joey';
 
 export function svg(name: IconName | string): string {
-  const body = paths[name as IconName] ?? paths.file;
+  if (name === 'joey')
+    return '<svg class="icon icon-joey" viewBox="0 0 1120 1120" aria-hidden="true"><use href="#brand-mark"/></svg>';
+  const body = paths[name as keyof typeof paths] ?? paths.file;
   return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 }
 

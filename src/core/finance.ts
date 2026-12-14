@@ -831,6 +831,26 @@ export function upcomingBills(finance: Finance, today = dateKey(), days = 30): D
   return items.sort((a, b) => a.due.localeCompare(b.due));
 }
 
+/** The calm money line on "Hoje": what is available now and the next thing to pay. Null without money data. */
+export interface MoneyLine {
+  available: number | null;
+  next: Due | null;
+  /** True only when the next payment is due today or already late. */
+  alert: boolean;
+}
+
+export function moneyLine(finance: Finance, today = dateKey()): MoneyLine | null {
+  const hasAssets = finance.accounts.some((a) => !a.archived && ASSET_KINDS.includes(a.kind));
+  const next = upcomingBills(finance, today, 60)[0] ?? null;
+  if (!hasAssets && !next) return null;
+  const state = next ? dueState(next.due, today) : 'none';
+  return {
+    available: hasAssets ? overview(finance, today).available : null,
+    next,
+    alert: state === 'overdue' || state === 'today',
+  };
+}
+
 // ——— Money formatting (pt-BR) ———
 
 const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });

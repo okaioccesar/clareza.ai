@@ -789,36 +789,40 @@
 .voice {
   display: grid;
   justify-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .voice-button {
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: 10px;
-  width: clamp(150px, 44vw, 184px);
+  gap: 6px;
+  width: clamp(108px, 31vw, 128px); /* ~30% smaller: the tasks fit on the first phone screen */
   aspect-ratio: 1;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: var(--volt);
   color: var(--ink); /* text on lime is always graphite */
-  font: 800 0.82rem/1.1 var(--font-display);
-  letter-spacing: 0.06em;
+  font: 800 0.62rem/1.1 var(--font-display);
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   cursor: pointer;
   box-shadow:
-    0 0 0 10px color-mix(in srgb, var(--volt) 14%, transparent),
-    0 18px 40px -16px color-mix(in srgb, var(--volt) 70%, transparent);
+    0 0 0 7px color-mix(in srgb, var(--volt) 12%, transparent),
+    0 12px 28px -14px color-mix(in srgb, var(--volt) 55%, transparent);
   transition:
     transform var(--fast) var(--ease),
     box-shadow var(--fast) var(--ease);
 }
 
+.voice-button span {
+  max-width: 80px; /* "Toque para / falar" in two short lines inside the smaller circle */
+}
+
 .voice-button .icon {
-  width: 48px;
-  height: 48px;
+  width: 34px;
+  height: 34px;
   stroke-width: 2;
 }
 
@@ -837,13 +841,13 @@
 
 .voice-button.listening {
   box-shadow:
-    0 0 0 16px color-mix(in srgb, var(--volt) 22%, transparent),
-    0 0 0 32px color-mix(in srgb, var(--volt) 8%, transparent);
+    0 0 0 11px color-mix(in srgb, var(--volt) 22%, transparent),
+    0 0 0 22px color-mix(in srgb, var(--volt) 8%, transparent);
 }
 
 .voice-hint {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   text-align: center;
 }
 
@@ -867,6 +871,41 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+}
+
+/* The calm money line in the day's summary: muted text, red only when a bill is due today or late. */
+.money-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  justify-self: start;
+  margin-top: -4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.money-line strong {
+  color: var(--text-2);
+  font-weight: 650;
+}
+
+.money-line i {
+  font-style: normal;
+}
+
+.money-line:hover span {
+  color: var(--text-2);
+}
+
+.money-line .money-line-alert {
+  color: var(--danger);
 }
 
 .today-tasks .tabs {
@@ -1375,6 +1414,10 @@
   .kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .finance-kpis .kpi:last-child {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 760px) {
@@ -1453,6 +1496,53 @@
 
 .finance-start .chips {
   justify-content: center;
+}
+
+/* Dinheiro: one big number with room around it, then the month. */
+.finance-hero {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  margin: 0 0 30px;
+}
+
+.finance-hero-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+.finance-hero-label .icon {
+  color: var(--volt-strong);
+}
+
+.finance-hero-value {
+  font: 800 clamp(2.6rem, 2rem + 3vw, 3.6rem) / 1 var(--font-display);
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.finance-hero-value.negative {
+  color: var(--danger);
+}
+
+.finance-hero .button {
+  margin-top: 14px;
+}
+
+@media (min-width: 1081px) {
+  .finance-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.finance-more-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -6px 0 24px;
 }
 
 .month-switch {

@@ -2277,3 +2277,26 @@ button.tile:hover,
 .onboarding-dialog .button .icon:last-child {
   margin-left: 2px;
 }
+
+/* The assistant has Joey's face: the kangaroo head instead of a generic sparkle. */
+.icon-joey {
+  fill: currentColor;
+}
+
+#assistant-open .icon-joey {
+  width: 24px;
+  height: 24px;
+  color: var(--volt-strong);
+}
+
+.assistant-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.assistant-eyebrow .icon-joey {
+  width: 18px;
+  height: 18px;
+  color: var(--volt-strong);
+}

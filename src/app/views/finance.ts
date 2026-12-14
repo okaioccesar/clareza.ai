@@ -431,17 +431,12 @@ export function financeView(): Raw {
     .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
   const days = [...new Set(transactions.map((t) => t.date))];
 
-  const heading = pageHeading(
-    'Dinheiro',
-    'Seu dinheiro, sem mistério.',
-    'Contas, cartões e financiamentos em um só lugar. Tudo lançado por você, nada conectado ao banco.',
-    html`<button type="button" class="button ghost" data-action="finance-categories">${icon('tag')}Categorias</button
-      ><button type="button" class="button secondary" data-action="finance-new-account">
-        ${icon('plus')}Nova conta</button
-      ><button type="button" class="button primary" data-action="finance-new-tx" ${accounts.length ? '' : 'disabled'}>
-        ${icon('plus')}Novo lançamento
-      </button>`,
-  );
+  // One short line and no buttons on top: the numbers come first. Secondary actions live by the accounts.
+  const heading = pageHeading('Dinheiro', 'Seu dinheiro, sem mistério.', 'Lançado por você, sem conectar o banco.');
+  const accountActions = html`<div class="finance-more-actions">
+    <button type="button" class="button secondary" data-action="finance-new-account">${icon('plus')}Nova conta</button
+    ><button type="button" class="button ghost" data-action="finance-categories">${icon('tag')}Categorias</button>
+  </div>`;
 
   if (!accounts.length && !finance.bills.length)
     return html`${heading}
@@ -466,6 +461,7 @@ export function financeView(): Raw {
             ${icon('target')}Dívida
           </button>
         </div>
+        <button type="button" class="text-button" data-action="finance-categories">${icon('tag')}Categorias</button>
       </div>`;
 
   const slices = summary.byCategory.slice(0, 7).map(({ category: id, amount }) => {
@@ -474,6 +470,17 @@ export function financeView(): Raw {
   });
 
   return html`${heading}
+    <section class="finance-hero" aria-label="Disponível hoje">
+      <span class="finance-hero-label">${icon('wallet')}Disponível hoje</span>
+      <strong class="finance-hero-value money ${totals.available < 0 ? 'negative' : ''}"
+        >${money(totals.available)}</strong
+      >
+      <span class="small muted">em contas e dinheiro</span>
+      <button type="button" class="button primary" data-action="finance-new-tx" ${accounts.length ? '' : 'disabled'}>
+        ${icon('plus')}Novo lançamento
+      </button>
+    </section>
+
     <div class="month-switch">
       <button type="button" class="icon-button" data-action="finance-month" data-step="-1" aria-label="Mês anterior">
         ${icon('left')}
@@ -485,8 +492,7 @@ export function financeView(): Raw {
       ${ui.financeMonth ? html`<button type="button" class="button ghost" data-action="finance-month" data-step="0">Mês atual</button>` : ''}
     </div>
 
-    <div class="kpis">
-      ${kpi('wallet', 'Disponível', money(totals.available), 'em contas e dinheiro, hoje', 'brand')}
+    <div class="kpis finance-kpis">
       ${kpi('arrowDown', 'Entrou no mês', money(summary.income), 'receitas')}
       ${kpi('arrowUp', 'Saiu no mês', money(summary.expenses), html`<span class="trend ${summary.net >= 0 ? 'up' : 'down'}">${summary.net >= 0 ? 'sobrou ' : 'faltou '}${money(Math.abs(summary.net))}</span>`)}
       ${kpi('chart', 'Patrimônio', money(totals.netWorth), `cartões ${money(totals.cardDebt)} · financiamentos ${money(totals.loanDebt)}`)}
@@ -497,6 +503,7 @@ export function financeView(): Raw {
       ${filter ? html`<button type="button" class="text-button" data-action="finance-filter" data-id="">Mostrar todas</button>` : ''}
     </div>
     <div class="grid accounts-grid">${accounts.map((a) => accountTile(a, today))}</div>
+    ${accountActions}
 
     <div class="columns finance-columns">
       <section class="panel">

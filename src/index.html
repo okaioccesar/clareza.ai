@@ -191,8 +191,8 @@
                 <span data-icon="moon"></span>
               </button>
             </div>
-            <button id="assistant-open" class="button ghost" type="button" aria-label="Abrir assistente de tarefas">
-              <span data-icon="sparkle"></span><span class="label">Assistente</span>
+            <button id="assistant-open" class="button ghost" type="button" aria-label="Falar com o Joey, seu assistente">
+              <span data-icon="joey"></span><span class="label">Joey</span>
             </button>
             <button
               id="quick-create"
@@ -610,10 +610,10 @@
     <dialog id="assistant-dialog" class="dialog assistant-dialog" aria-labelledby="assistant-title">
       <div class="dialog-top">
         <div>
-          <span class="eyebrow">Assistente</span>
+          <span class="eyebrow assistant-eyebrow"><span data-icon="joey"></span>Joey</span>
           <h2 id="assistant-title">Como posso ajudar?</h2>
         </div>
-        <button type="button" class="icon-button" data-close aria-label="Fechar assistente">
+        <button type="button" class="icon-button" data-close aria-label="Fechar o Joey">
           <span data-icon="x"></span>
         </button>
       </div>
@@ -622,7 +622,7 @@
         id="assistant-messages"
         class="assistant-messages"
         role="log"
-        aria-label="Conversa com o assistente"
+        aria-label="Conversa com o Joey"
         aria-live="polite"
       ></div>
       <div class="assistant-suggestions">
@@ -631,7 +631,7 @@
         ><button type="button" class="chip" data-chat-prompt="Resumo das minhas tarefas">Resumo</button>
       </div>
       <form id="assistant-form" class="assistant-composer">
-        <label class="sr-only" for="assistant-input">Mensagem para o assistente</label>
+        <label class="sr-only" for="assistant-input">Mensagem para o Joey</label>
         <textarea
           id="assistant-input"
           rows="2"

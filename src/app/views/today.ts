@@ -2,7 +2,7 @@
 import { dateKey, weekDates } from '../../core/dates.ts';
 import { dayTasks, suggestForToday, summary, type DayFilter, type Suggestion } from '../../core/day.ts';
 import { describeDays, doneOn, habitStreak, habitsFor } from '../../core/habits.ts';
-import { ASSET_KINDS, balance, dueState, money, monthSummary, overview, upcomingBills } from '../../core/finance.ts';
+import { ASSET_KINDS, balance, dueState, money, moneyLine, monthSummary, overview, upcomingBills } from '../../core/finance.ts';
 import { dueRow } from './finance.ts';
 import { isReviewDue, weekPriorities } from '../../core/review.ts';
 import { dailyCompletions, streak } from '../../core/stats.ts';
@@ -212,6 +212,34 @@ function moneyPanel(today: string): Raw {
   </section>`;
 }
 
+/** "Hoje" or "dia 18" (or "dia 5/1" in another month) for the money line. */
+function dueDay(due: string, today: string): string {
+  const state = dueState(due, today);
+  if (state === 'overdue') return 'atrasada';
+  if (state === 'today') return 'hoje';
+  if (state === 'tomorrow') return 'amanhã';
+  const [, month, day] = due.split('-').map(Number);
+  return due.slice(0, 7) === today.slice(0, 7) ? `dia ${day}` : `dia ${day}/${month}`;
+}
+
+/** One calm line under the day's summary (above the voice button, so it is seen without scrolling): available money and the next bill. Red only when it is due today or late. */
+function moneyLineRow(today: string): Raw {
+  const line = moneyLine(store.data.finance, today);
+  if (!line) return html``;
+  const parts: Raw[] = [];
+  if (line.available !== null)
+    parts.push(html`<span>Disponível <strong class="money">${money(line.available)}</strong></span>`);
+  if (line.next)
+    parts.push(
+      html`<span class="${line.alert ? 'money-line-alert' : ''}"
+        >Próxima conta: ${line.next.title} ${dueDay(line.next.due, today)}</span
+      >`,
+    );
+  return html`<button type="button" class="money-line" data-action="nav" data-view="finance" aria-label="Abrir Dinheiro">
+    ${parts.map((p, i) => html`${i ? html`<i aria-hidden="true">·</i>` : ''}${p}`)}
+  </button>`;
+}
+
 /** The big lime voice button (or the typed fallback when speech recognition is unavailable). */
 function voicePanel(): Raw {
   if (ui.voice === 'typing')
@@ -269,6 +297,7 @@ export function todayView(): Raw {
         <p class="eyebrow">Hoje · ${longToday()}</p>
         <h1>${greeting()}, <span class="hero-line">${name ? name + '.' : 'Pronto para começar?'}</span></h1>
         <p class="lead">${headline(stats)}</p>
+        ${moneyLineRow(today)}
         <div
           class="day-progress"
           role="progressbar"
@@ -315,7 +344,7 @@ export function todayView(): Raw {
         <div class="heading-actions">
           <button type="button" class="button secondary" data-action="new-task">${icon('plus')}Nova tarefa</button>
           <button type="button" class="button ghost" data-action="day-assistant">
-            ${icon('sparkle')}Organizar meu dia
+            ${icon('joey')}Organizar meu dia com o Joey
           </button>
         </div>
         <div class="hero-stats">

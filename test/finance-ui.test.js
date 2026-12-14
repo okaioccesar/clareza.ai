@@ -56,7 +56,7 @@ test('lista vazia oferece começar e cria cartão com lembrete mensal nas tarefa
 test('valor inválido mostra erro e não salva', async (t) => {
   const app = await open(t, { finance: { accounts: [checking], transactions: [] } });
   await app.go('#finance');
-  app.$('.page-heading [data-action="finance-new-tx"]').click();
+  app.$('.finance-hero [data-action="finance-new-tx"]').click();
   fill(app, { amount: 'abc' });
   app.submit('#money-form');
   assert.equal(app.$('#money-dialog').open, true);
@@ -67,7 +67,7 @@ test('valor inválido mostra erro e não salva', async (t) => {
 test('compra parcelada no cartão gera parcelas, usa o limite e exclui o grupo com desfazer', async (t) => {
   const app = await open(t, { finance: { accounts: [checking, card], transactions: [] } });
   await app.go('#finance');
-  app.$('.page-heading [data-action="finance-new-tx"]').click();
+  app.$('.finance-hero [data-action="finance-new-tx"]').click();
   app.change(app.$('[name="accountId"]'), card.id);
   assert.ok(app.$('[name="installments"]'), 'parcelas aparecem para cartão');
   fill(app, { amount: '1000', description: 'Geladeira' });
@@ -121,7 +121,7 @@ test('receita entra no resumo do mês e o filtro por conta funciona', async (t) 
   const cash = { id: 'acc-cash', name: 'Carteira', kind: 'cash', color: 'green', openingBalance: 5000 };
   const app = await open(t, { finance: { accounts: [checking, cash], transactions: [] } });
   await app.go('#finance');
-  app.$('.page-heading [data-action="finance-new-tx"]').click();
+  app.$('.finance-hero [data-action="finance-new-tx"]').click();
   app.$('[name="txKind"][value="income"]').checked = true;
   app.change(app.$('[name="txKind"][value="income"]'));
   fill(app, { amount: '3.200,50', description: 'Salário' });

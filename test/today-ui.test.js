@@ -138,3 +138,29 @@ test('com reconhecimento de voz, o que foi dito vira tarefa pelo mesmo caminho',
   assert.equal(task.time, '09:00');
   assert.equal(app.$('.voice-button').getAttribute('aria-pressed'), 'false');
 });
+
+test('linha calma de dinheiro na Hoje: some sem dados, vermelha só quando vence hoje', async (t) => {
+  const empty = await open(t);
+  await empty.go('#today');
+  assert.equal(empty.$('.money-line'), null);
+
+  const app = await open(t, {
+    finance: {
+      accounts: [{ id: 'a1', name: 'Banco', kind: 'checking', color: 'blue', openingBalance: 120000 }],
+      bills: [{ id: 'b1', kind: 'bill', title: 'Aluguel', amount: 90000, dueDate: addDays(today, 3), monthly: true }],
+    },
+  });
+  await app.go('#today');
+  assert.match(app.text('.money-line'), /Disponível\s*R\$\s1\.200,00\s*·\s*Próxima conta: Aluguel dia/);
+  assert.equal(app.$('.money-line .money-line-alert'), null);
+
+  const due = await open(t, {
+    finance: {
+      accounts: [],
+      bills: [{ id: 'b2', kind: 'bill', title: 'Luz', amount: 9000, dueDate: today, monthly: true }],
+    },
+  });
+  await due.go('#today');
+  assert.equal(due.text('.money-line').trim(), 'Próxima conta: Luz hoje');
+  assert.ok(due.$('.money-line .money-line-alert'), 'vence hoje: em vermelho');
+});
