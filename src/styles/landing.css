@@ -38,13 +38,27 @@
   max-width: 280px;
   padding: 14px 18px;
   border: 1px solid var(--border-strong);
-  border-radius: 20px 20px 20px 6px;
+  border-radius: 20px;
   background: var(--surface);
   color: var(--text);
   font-size: 1.05rem;
   font-weight: 550;
   line-height: 1.4;
   box-shadow: var(--shadow-sm);
+}
+
+/* Speech tail pointing back at Elio. */
+.elio-bubble::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -8px;
+  width: 14px;
+  height: 14px;
+  border-bottom: 1px solid var(--border-strong);
+  border-left: 1px solid var(--border-strong);
+  background: var(--surface);
+  transform: translateY(-50%) rotate(45deg);
 }
 
 .landing-story {
@@ -181,8 +195,12 @@
   }
 
   .landing-story {
-    gap: 28px;
-    padding-bottom: 8px;
+    gap: 18px;
+    padding: 18px 20px 8px;
+  }
+
+  .landing-copy .lead {
+    display: none;
   }
 
   .landing-copy h1 {
@@ -194,8 +212,8 @@
   }
 
   .landing-elio-stage {
-    width: 150px;
-    height: 150px;
+    width: 112px;
+    height: 112px;
   }
 
   .elio-bubble {
@@ -210,8 +228,33 @@
 
   .landing-access {
     align-items: start;
+    padding: 18px 20px;
     border-left: 0;
     border-top: 1px solid var(--border);
     background: var(--surface);
+  }
+}
+
+/* Short phones: keep the Google button above the fold. */
+@media (max-width: 860px) and (max-height: 700px) {
+  .landing-elio-stage {
+    width: 88px;
+    height: 88px;
+  }
+
+  .elio-bubble {
+    font-size: 0.9rem;
+  }
+
+  .landing-copy .eyebrow {
+    display: none;
+  }
+
+  .landing-copy h1 {
+    font-size: 2rem;
+  }
+
+  #login-auth-slot .dialog h2 {
+    font-size: 1.5rem;
   }
 }
