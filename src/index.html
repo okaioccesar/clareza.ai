@@ -9,9 +9,15 @@
     <meta name="theme-color" content="#121310" />
     <meta name="description" content="%BRAND% — %TAGLINE%" />
     <title>%BRAND%</title>
-    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-    <link rel="manifest" href="manifest.webmanifest" />
+    <!-- "?v=joey2": a new address makes phones and browsers fetch the Joey icons instead of the old cached ones. -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=joey2" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=joey2" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=joey2" />
+    <link rel="manifest" href="/manifest.webmanifest?v=joey2" />
+    <meta name="application-name" content="%BRAND%" />
+    <meta name="apple-mobile-web-app-title" content="%BRAND%" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta property="og:title" content="%BRAND%" />
     <meta property="og:description" content="%TAGLINE%" />
     <meta property="og:image" content="/og.png" />
@@ -39,7 +45,7 @@
     </section>
 
     <!-- Landing and sign-in. The account dialog is moved into #login-auth-slot while signed out. -->
-    <section id="login-landing" class="landing" hidden aria-label="Bem-vindo ao %BRAND%">
+    <section id="login-landing" class="landing" hidden aria-label="Boas-vindas ao %BRAND%">
       <div class="landing-story">
         <div class="landing-top">
           <a class="brand" href="/" aria-label="%BRAND%, início"
@@ -68,7 +74,7 @@
           </div>
         </div>
         <div class="landing-copy">
-          <h1>Bem-vindo ao <span class="wordmark">joey</span></h1>
+          <h1>Boas-vindas ao <span class="wordmark">joey</span></h1>
           <p class="lead">Sua voz, suas tarefas. Simples e rápido.</p>
           <ul class="landing-points">
             <li>
@@ -536,7 +542,7 @@
                 fill="#EA4335"
                 d="M12 5.95c1.47 0 2.79.5 3.83 1.5l2.87-2.88A9.63 9.63 0 0 0 12 2a10 10 0 0 0-8.93 5.48l3.34 2.59C7.2 7.71 9.4 5.95 12 5.95Z"
               /></svg
-            ><span>Continuar com Google</span>
+            ><span id="account-google-label">Continuar com Google</span>
           </button>
           <p id="account-google-status" class="small muted" role="status"></p>
           <div class="divider"><span>ou use seu e-mail</span></div>
@@ -558,15 +564,26 @@
           /></label>
           <label id="account-password-label" class="field"
             ><span>Senha</span
-            ><input
-              id="account-password"
-              class="input"
-              name="password"
-              type="password"
-              autocomplete="current-password"
-              required
-              maxlength="128"
-          /></label>
+            ><span class="password-field"
+              ><input
+                id="account-password"
+                class="input"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                required
+                maxlength="128" /><button
+                type="button"
+                id="account-password-toggle"
+                class="text-button password-toggle"
+                aria-controls="account-password"
+                aria-label="Mostrar senha"
+                aria-pressed="false"
+              >
+                Mostrar
+              </button></span
+            ></label
+          >
           <button type="submit" class="button primary block" id="account-submit">Entrar</button>
           <button type="button" class="text-button center" id="account-forgot">Esqueci minha senha</button>
         </form>
@@ -636,7 +653,7 @@
           id="assistant-input"
           rows="2"
           maxlength="4000"
-          placeholder="Ex.: Crie revisar proposta amanhã com prioridade alta"
+          placeholder="Ex.: Crie a tarefa revisar proposta amanhã, prioridade alta"
         ></textarea>
         <div class="composer-bar">
           <span class="small muted">Enter envia · Shift + Enter quebra a linha</span

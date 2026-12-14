@@ -215,12 +215,12 @@
   height: 15px;
 }
 
+/* Filters wrap to a second line instead of being cut off at the side of a phone. */
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   margin-bottom: 14px;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
 .tabs button {
@@ -1402,11 +1402,12 @@ button.tile:hover,
   background: var(--bg-sunken);
 }
 
+/* Progress is always the brand green (the project's own color stays on its marker). */
 .progress i {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--tile-color);
+  background: var(--volt-strong);
 }
 
 .tile-new {
@@ -1597,6 +1598,40 @@ button.tile:hover,
 
 #account-form {
   margin-top: 14px;
+}
+
+/* Password with a "Mostrar/Ocultar" button inside the field. */
+.password-field {
+  position: relative;
+  display: block;
+  flex: 1 0 100%;
+  min-width: 0;
+}
+
+.password-field .input {
+  width: 100%;
+  padding-right: 84px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  min-height: 32px;
+  padding: 0 8px;
+  transform: translateY(-50%);
+  font-size: 0.82rem;
+}
+
+/* Google button: full-contrast text, also while disabled (loading), so it never looks erased. */
+.button.google {
+  border-color: var(--border-strong);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.button.google:disabled {
+  opacity: 0.8;
 }
 
 #account-google-status:empty {
@@ -2293,6 +2328,9 @@ button.tile:hover,
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  /* The name, not a label: "Joey", never "JOEY". */
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .assistant-eyebrow .icon-joey {

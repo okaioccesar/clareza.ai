@@ -12,7 +12,8 @@ import { empty, equal, hasContent, parseCache, reconcile, type CacheRecord } fro
 import { $, downloadJSON, maybe, plural, storage } from '../dom.ts';
 import { GUEST_KEY, readGuest, saveGuest, setStatus, store, useSaver } from '../store.ts';
 import { toast } from '../toast.ts';
-import { render } from '../render.ts';
+import { pageTitle, render } from '../render.ts';
+import { ui } from '../ui.ts';
 import { LOCKED_EVENT, PROFILE_EVENT, profile } from '../session.ts';
 import { brand } from '../../brand.ts';
 
@@ -172,6 +173,7 @@ function updateAccess() {
   shell.hidden = !unlocked || loading;
   shell.toggleAttribute('inert', shell.hidden);
   landing.hidden = unlocked || loading;
+  document.title = pageTitle();
   if (wasUnlocked && !unlocked) document.dispatchEvent(new Event(LOCKED_EVENT));
   if (loading) {
     if (dialog().open) dialog().close();
@@ -204,7 +206,14 @@ function update() {
   updateAccess();
   const signedIn = !!account;
   setStatus(signedIn || connecting ? MESSAGES[phase] : localMode ? 'Modo local' : MESSAGES.local);
+  const before = `${profile.name}|${profile.email}|${profile.signedIn}|${profile.status}`;
   profile.name = displayName();
+  profile.email = account?.email || '';
+  profile.signedIn = signedIn;
+  profile.status = signedIn ? MESSAGES[phase] : localMode ? 'Modo local' : MESSAGES.local;
+  // "Você" shows the account card: keep it current (only that view, only when something changed).
+  const changed = before !== `${profile.name}|${profile.email}|${profile.signedIn}|${profile.status}`;
+  if (changed && !$('#app-shell').hidden && ui.route.view === 'space') render();
   $('#profile-name').textContent = profile.name || 'Espaço pessoal';
   document.dispatchEvent(new CustomEvent(PROFILE_EVENT, { detail: signedIn ? session?.user : null }));
   $('#profile-status').textContent = signedIn ? MESSAGES[phase] : localMode ? 'Modo local' : MESSAGES.local;
@@ -244,6 +253,9 @@ function update() {
   $('#account-google-section').hidden = authMode === 'reset' || authMode === 'recovery';
   $<HTMLButtonElement>('#account-google').disabled =
     !available || busy || connecting || googleEnabled !== true || offline;
+  // While the accounts and the Google check load (a few seconds on a phone), say so instead of a dim button.
+  $('#account-google-label').textContent =
+    !offline && (initializing || checkingGoogle) ? 'Carregando…' : 'Continuar com Google';
   $('#account-google-status').textContent = offline
     ? 'Conecte-se à internet para entrar com Google.'
     : !available
@@ -982,6 +994,16 @@ export function setupAccount() {
     .querySelectorAll<HTMLElement>('[data-auth-mode]')
     .forEach((b) => b.addEventListener('click', () => setAuthMode(b.dataset.authMode as AuthMode)));
   $('#account-form').addEventListener('submit', submitAuth);
+  $('#account-password-toggle').addEventListener('click', (event) => {
+    event.preventDefault();
+    const field = $<HTMLInputElement>('#account-password');
+    const show = field.type === 'password';
+    field.type = show ? 'text' : 'password';
+    const toggle = event.currentTarget as HTMLElement;
+    toggle.textContent = show ? 'Ocultar' : 'Mostrar';
+    toggle.setAttribute('aria-pressed', String(show));
+    toggle.setAttribute('aria-label', show ? 'Ocultar senha' : 'Mostrar senha');
+  });
   document.addEventListener('click', (event) => {
     const button = (event.target as HTMLElement).closest<HTMLElement>('[data-account-action]');
     if (button && !busy) accountAction(button.dataset.accountAction!);

@@ -66,6 +66,11 @@ function title(): string {
   return NAVIGATION.find(([key]) => key === view)?.[2] ?? 'Hoje';
 }
 
+/** The browser tab: "Hoje · Joey" inside the app, just "Joey" on the sign-in screen. */
+export function pageTitle(label = $('#breadcrumb').textContent || ''): string {
+  return maybe('#app-shell')?.hidden || !label ? brand.name : `${label} · ${brand.name}`;
+}
+
 function navButton(view: View, symbol: Raw, label: string, active: boolean, id = '', extra: Raw | string = ''): Raw {
   return html`<button
     type="button"
@@ -214,7 +219,7 @@ export function render() {
   const label = title();
   $('#breadcrumb').textContent = label;
   $('.breadcrumb').classList.toggle('nested', section(ui.route.view) !== ui.route.view);
-  document.title = `${label} · ${brand.name}`;
+  document.title = pageTitle(label);
   const view = $('#view');
   view.className = 'view view-' + ui.route.view;
   view.innerHTML = VIEWS[ui.route.view]().html;

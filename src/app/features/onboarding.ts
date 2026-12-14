@@ -104,7 +104,7 @@ function stepContent(): Raw {
     return html`<span class="onboarding-mark"
         ><svg class="brand-mark" aria-hidden="true"><use href="#brand-mark" /></svg
       ></span>
-      <h2 id="onboarding-title">Bem-vindo ao ${brand.name}.</h2>
+      <h2 id="onboarding-title">Boas-vindas ao ${brand.name}.</h2>
       <p class="muted">Em menos de um minuto, deixamos seu espaço pronto para você subir um degrau por dia.</p>
       <label class="field"
         >Como você quer ser chamado?<input
