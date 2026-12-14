@@ -14,6 +14,13 @@ test('cria tarefa em português, reconhece amanhã e prioridade, sem alterar o e
   assert.equal(state.tasks.length, 0);
 });
 
+test('“Crie a tarefa …” (exemplo da tela) vira só o título', () => {
+  const plan = parse('Crie a tarefa revisar proposta amanhã, prioridade alta', workspace(), '2026-10-17');
+  assert.equal(plan.actions[0]!.title, 'revisar proposta');
+  assert.equal(plan.actions[0]!.date, '2026-10-18');
+  assert.equal(plan.actions[0]!.priority, 'high');
+});
+
 test('captura em lote e não remove números legítimos dos títulos', () => {
   const plan = parse('Crie tarefas: estudar; 2026 planejamento; treinar na área Estudos', workspace(), '2026-10-17');
   assert.equal(plan.actions.length, 3);

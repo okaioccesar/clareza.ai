@@ -151,7 +151,7 @@ test('linha calma de dinheiro na Hoje: some sem dados, vermelha só quando vence
     },
   });
   await app.go('#today');
-  assert.match(app.text('.money-line'), /Disponível\s*R\$\s1\.200,00\s*·\s*Próxima conta: Aluguel dia/);
+  assert.match(app.text('.money-line'), /Disponível\s*R\$\s1\.200,00\s*Próxima conta: Aluguel dia/);
   assert.equal(app.$('.money-line .money-line-alert'), null);
 
   const due = await open(t, {
@@ -163,4 +163,25 @@ test('linha calma de dinheiro na Hoje: some sem dados, vermelha só quando vence
   await due.go('#today');
   assert.equal(due.text('.money-line').trim(), 'Próxima conta: Luz hoje');
   assert.ok(due.$('.money-line .money-line-alert'), 'vence hoje: em vermelho');
+});
+
+test('“Mais do seu dia” fica sempre aberto e o painel de dinheiro mostra a mesma conta atrasada do topo', async (t) => {
+  const app = await open(t, {
+    finance: {
+      accounts: [{ id: 'a1', name: 'Banco', kind: 'checking', color: 'blue', openingBalance: 120000 }],
+      bills: [
+        { id: 'b0', kind: 'bill', title: 'Aluguel', amount: 90000, dueDate: addDays(today, -2), monthly: true },
+        { id: 'b1', kind: 'bill', title: 'Luz', amount: 9000, dueDate: addDays(today, 5), monthly: true },
+      ],
+    },
+  });
+  await app.go('#today');
+  assert.equal(app.$('details.today-more'), null, 'sem recolher');
+  assert.match(app.text('.today-more'), /Mais do seu dia/);
+  assert.ok(app.$('.today-more .habits-panel'), 'conteúdo visível sem abrir');
+  assert.match(app.text('.money-line'), /Aluguel atrasada/);
+  assert.ok(app.$('.money-line .money-line-alert'));
+  // The panel lists the same late bill (single source: billsForToday).
+  assert.match(app.text('.money-today'), /Aluguel/);
+  assert.doesNotMatch(app.text('.money-today'), /Nenhum vencimento/);
 });

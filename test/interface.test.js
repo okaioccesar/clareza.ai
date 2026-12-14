@@ -349,6 +349,11 @@ test('assistente online envia contexto sem notas e pode ser interrompido', async
   app.$('#assistant-stop').click();
   await tick();
   assert.match(app.text('#assistant-messages'), /Resposta interrompida/);
+  assert.equal(app.$('#assistant-input').disabled, false);
+  // "Enviar" waits for text; "Limpar" is available once there is a conversation.
+  assert.equal(app.$('#assistant-send').disabled, true);
+  assert.equal(app.$('#assistant-clear').disabled, false);
+  app.input('#assistant-input', 'Resumo');
   assert.equal(app.$('#assistant-send').disabled, false);
   app.w.document.dispatchEvent(new app.w.Event('clareza:workspace-locked'));
   assert.equal(app.text('#assistant-messages'), '');
