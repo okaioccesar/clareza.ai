@@ -129,8 +129,8 @@ export const EXPENSE_CATEGORIES: Category[] = [
   expense('other', 'Outros', '#9a9c93'),
 ];
 export const INCOME_CATEGORIES: Category[] = [
-  income('salary', 'Salário', '#B4561C'),
-  income('extra', 'Renda extra', '#D0712F'),
+  income('salary', 'Salário', '#4f8a00'),
+  income('extra', 'Renda extra', '#7cb518'),
   income('yield', 'Rendimentos', '#2f9467'),
   income('other-income', 'Outras receitas', '#9a9c93'),
 ];
@@ -149,8 +149,8 @@ export const CATEGORY_COLORS = [
   '#6b7a8f',
   '#a35ad1',
   '#c8412b',
-  '#B4561C',
-  '#D0712F',
+  '#4f8a00',
+  '#7cb518',
   '#9a9c93',
 ];
 const FALLBACK = DEFAULT_CATEGORIES.find((c) => c.id === 'other')!;

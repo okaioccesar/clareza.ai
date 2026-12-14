@@ -1,67 +1,64 @@
 /*
- * Elio design tokens. Every color, radius and shadow used by the app is defined here.
- * Drop-in replacement for clareza.ai/src/styles/tokens.css (same variable names, new values).
+ * Step Up design tokens. Every color, radius and shadow used by the app is defined here.
  *
- * Identity: "azul-noite" navy for structure and primary actions, "aurora" apricot for light
- * (progress, highlights, today). In dark mode the apricot becomes the primary color.
- * The variable names --volt / --volt-strong are kept for compatibility; they now hold the
- * aurora apricot.
+ * Identity: graphite ink for structure and primary actions, "volt" lime for energy
+ * (progress, highlights, today). In dark mode the lime becomes the primary color.
  */
 
 :root {
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Inter', ui-sans-serif, system-ui, sans-serif;
 
   /* Brand. */
-  --volt: #ffb877; /* aurora: sun / highlight (never as text on light surfaces) */
-  --volt-strong: #b4561c; /* aurora that stays readable on light surfaces (charts, icons) */
-  --ink: #1b2440; /* azul-noite */
+  --volt: #c6f24e;
+  --volt-strong: #4f8a00; /* lime that stays readable on light surfaces (charts, icons) */
+  --ink: #121310;
 
   /* Surfaces. */
-  --bg: #f7f4ee;
-  --bg-sunken: #eeeae1;
+  --bg: #f3f3ef;
+  --bg-sunken: #e9e9e3;
   --surface: #ffffff;
-  --surface-2: #fbf9f5;
-  --surface-hover: #f2eee6;
-  --border: #e6e1d6;
-  --border-strong: #d3ccbe;
-  --rail: #1b2440;
-  --rail-text: #a9b0c4;
-  --rail-active: #f4efe6;
+  --surface-2: #f8f8f5;
+  --surface-hover: #efefea;
+  --border: #e3e3dc;
+  --border-strong: #cfcfc6;
+  --rail: #121310;
+  --rail-text: #a3a59b;
+  --rail-active: #f1f2ec;
 
   /* Text. */
-  --text: #161c2e;
-  --text-2: #3a4257;
-  --muted: #636b7f;
-  --faint: #8e95a6; /* decorative / disabled only, not for body text */
+  --text: #121310;
+  --text-2: #3d3f38;
+  --muted: #6e7067;
+  --faint: #9a9c93;
 
-  /* Primary action (navy) and accents. */
-  --accent: #1b2440;
-  --accent-hover: #2a3560;
+  /* Primary action (ink) and accents. */
+  --accent: #121310;
+  --accent-hover: #2b2d27;
   --accent-text: #ffffff;
-  --accent-soft: #fff0e0;
-  --accent-ink: #a14e12;
+  --accent-soft: #eef8d2;
+  --accent-ink: #3e6e00;
   --highlight: var(--volt);
-  --highlight-text: #1b2440;
-  --link: #a14e12;
-  --focus: #c2651f;
+  --highlight-text: #121310;
+  --link: #3e6e00;
+  --focus: #4f8a00;
 
-  --success: #2a7449;
-  --success-soft: #e5f3ea;
-  --danger: #c0392b;
-  --danger-soft: #fbebe8;
-  --warning: #9a600f;
-  --warning-soft: #fcf0dc;
+  --success: #2f8a4f;
+  --success-soft: #e6f4ea;
+  --danger: #c8412b;
+  --danger-soft: #fbece7;
+  --warning: #b7791f;
+  --warning-soft: #fbf1df;
 
   /* Charts. */
-  --chart-bar: #d0712f;
-  --chart-today: #1b2440;
-  --chart-grid: #e6e1d6;
-  --heat-0: #eeeae1;
-  --heat-1: #ffe3c4;
-  --heat-2: #ffc48a;
-  --heat-3: #f0954f;
-  --heat-4: #b4561c;
+  --chart-bar: #4f8a00;
+  --chart-today: #121310;
+  --chart-grid: #e3e3dc;
+  --heat-0: #e9e9e3;
+  --heat-1: #dff3a6;
+  --heat-2: #b7e83d;
+  --heat-3: #7cb518;
+  --heat-4: #3f7000;
 
   /* Category colors (areas and projects). */
   --blue: #3f6ee8;
@@ -75,9 +72,9 @@
   --radius-lg: 20px;
   --radius-xl: 26px;
 
-  --shadow-sm: 0 1px 2px rgb(27 36 64 / 0.06);
-  --shadow: 0 1px 2px rgb(27 36 64 / 0.05), 0 6px 20px -8px rgb(27 36 64 / 0.12);
-  --shadow-lg: 0 24px 64px -16px rgb(27 36 64 / 0.28), 0 2px 6px rgb(27 36 64 / 0.07);
+  --shadow-sm: 0 1px 2px rgb(18 19 16 / 0.05);
+  --shadow: 0 1px 2px rgb(18 19 16 / 0.04), 0 6px 20px -8px rgb(18 19 16 / 0.1);
+  --shadow-lg: 0 24px 64px -16px rgb(18 19 16 / 0.25), 0 2px 6px rgb(18 19 16 / 0.06);
   --ring: 0 0 0 3px color-mix(in srgb, var(--focus) 30%, transparent);
 
   --rail-width: 88px;
@@ -89,47 +86,47 @@
 }
 
 :root[data-theme='dark'] {
-  --volt-strong: #ffb877;
+  --volt-strong: #c6f24e;
 
-  --bg: #0e1322;
-  --bg-sunken: #0a0e1a;
-  --surface: #161c2e;
-  --surface-2: #1b2236;
-  --surface-hover: #222a40;
-  --border: #283049;
-  --border-strong: #36405c;
-  --rail: #0a0e1a;
-  --rail-text: #8c94ab;
-  --rail-active: #f4efe6;
+  --bg: #0e0f0c;
+  --bg-sunken: #0a0b08;
+  --surface: #171814;
+  --surface-2: #1c1d19;
+  --surface-hover: #23241f;
+  --border: #2a2b26;
+  --border-strong: #3a3b35;
+  --rail: #0a0b08;
+  --rail-text: #8d8f86;
+  --rail-active: #f1f2ec;
 
-  --text: #f4efe6;
-  --text-2: #c9cbd6;
-  --muted: #9aa1b5;
-  --faint: #69708a;
+  --text: #f1f2ec;
+  --text-2: #c9cac2;
+  --muted: #9a9b92;
+  --faint: #6c6d66;
 
-  --accent: #ffb877;
-  --accent-hover: #ffc994;
-  --accent-text: #1b2440;
-  --accent-soft: #2e2418;
-  --accent-ink: #ffcf9e;
-  --link: #ffb877;
-  --focus: #ffb877;
+  --accent: #c6f24e;
+  --accent-hover: #d6fa72;
+  --accent-text: #121310;
+  --accent-soft: #252b14;
+  --accent-ink: #d6f77f;
+  --link: #c6f24e;
+  --focus: #c6f24e;
 
-  --success: #6fcf97;
-  --success-soft: #142a20;
-  --danger: #f2836b;
-  --danger-soft: #36201d;
-  --warning: #e8b45c;
-  --warning-soft: #30271a;
+  --success: #6fd197;
+  --success-soft: #16261c;
+  --danger: #f0846a;
+  --danger-soft: #33201b;
+  --warning: #e2b25c;
+  --warning-soft: #2f2617;
 
-  --chart-bar: #ffb877;
-  --chart-today: #f4efe6;
-  --chart-grid: #283049;
-  --heat-0: #1e2538;
-  --heat-1: #3a2f2a;
-  --heat-2: #7a4a2c;
-  --heat-3: #d07a43;
-  --heat-4: #ffb877;
+  --chart-bar: #c6f24e;
+  --chart-today: #f1f2ec;
+  --chart-grid: #2a2b26;
+  --heat-0: #20211c;
+  --heat-1: #34421a;
+  --heat-2: #5a7a17;
+  --heat-3: #92c42c;
+  --heat-4: #c6f24e;
 
   --blue: #7d94ff;
   --green: #5cc191;

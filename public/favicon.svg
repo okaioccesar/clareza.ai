@@ -1,3 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-<!-- Elio mark: sol nascendo atrás de três degraus, em azul-noite. Mesmo desenho no favicon, no mark.svg e no <symbol id="brand-mark">. -->
-<rect width="1024" height="1024" rx="256" fill="#1B2440"/><g transform="translate(-30.7 -10.2) scale(1.06)"><path d="M278.2 700A300 300 0 1 1 811.8 500H612V600H412V700Z" fill="#FFB877"/><path d="M212 740H452V640H652V540H812V812H212Z" fill="#F4EFE6"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Elio">
+  <rect width="64" height="64" rx="14" fill="#121310"/>
+  <path d="M25 17 L20 8 M39 17 L44 8" stroke="#8A8C84" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="20" cy="8" r="4.5" fill="#C6F24E"/>
+  <circle cx="44" cy="8" r="4.5" fill="#C6F24E"/>
+  <circle cx="32" cy="36" r="21" fill="#050505" stroke="#C6F24E" stroke-width="3.5"/>
+  <path d="M15.5 47 Q32 56 48.5 47 A19 19 0 0 1 15.5 47 Z" fill="#C6F24E"/>
+  <ellipse cx="24.5" cy="33" rx="3.6" ry="5.2" fill="#F4F1E6"/>
+  <ellipse cx="39.5" cy="33" rx="3.6" ry="5.2" fill="#F4F1E6"/>
+  <path d="M28 41 Q32 44 36 41" fill="none" stroke="#F4F1E6" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

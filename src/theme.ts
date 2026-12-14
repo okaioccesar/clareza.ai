@@ -4,7 +4,7 @@
  */
 (() => {
   const STORAGE_KEY = 'clareza.theme';
-  const COLORS = { light: '#F7F4EE', dark: '#0E1322' };
+  const COLORS = { light: '#f7f6f3', dark: '#131312' };
   type Preference = 'light' | 'dark' | 'system';
   const system = window.matchMedia('(prefers-color-scheme: dark)');
   const root = document.documentElement;
