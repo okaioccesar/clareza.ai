@@ -2,7 +2,7 @@
  * "Joey, organiza pra mim" (Pedido 030): suggests a date and priority for every open task without a date,
  * with simple local rules. Nothing is changed here: the person approves the suggestions.
  * - "pagar", "conta", "boleto"... → next business day, high priority;
- * - "ligar", "mandar", "responder"... → tomorrow;
+ * - "ligar", "mandar", "responder"... → tomorrow (or the next day with room when tomorrow is full);
  * - the rest is spread over the next 7 days, at most ~5 tasks per day (counting what is already there).
  */
 import type { Priority, Task } from './model.ts';
@@ -19,7 +19,7 @@ export interface TriageSuggestion {
 
 export const MAX_PER_DAY = 5;
 const PAY = /\b(pagar|paga|pague|conta|contas|boleto|boletos|fatura|imposto|ipva|iptu|aluguel|parcela|pix)\b/;
-const CONTACT = /\b(ligar|liga|ligue|mandar|manda|mande|enviar|envia|responder|responde|whats|whatsapp|e-?mail)\b/;
+const CONTACT = /\b(ligar|liga|ligue|mandar|manda|mande|enviar|envia|responder|responde|whats|whatsapp)\b/;
 
 const fold = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -58,14 +58,19 @@ export function suggestTriage(undated: Task[], allTasks: Task[], today: string):
         reason: 'Parece conta: próximo dia útil',
       });
     } else if (CONTACT.test(title)) {
-      const date = addDays(today, 1);
+      // Tomorrow, unless tomorrow is already full: then the first day with room.
+      const tomorrow = addDays(today, 1);
+      const date =
+        (load.get(tomorrow) ?? 0) < MAX_PER_DAY
+          ? tomorrow
+          : (days.find((d) => (load.get(d) ?? 0) < MAX_PER_DAY) ?? tomorrow);
       add(date);
       out.set(task.id, {
         id: task.id,
         title: task.title,
         date,
         priority: task.priority,
-        reason: 'Contato rápido: amanhã',
+        reason: date === tomorrow ? 'Contato rápido: amanhã' : 'Contato rápido: amanhã está cheio',
       });
     } else rest.push(task);
   }

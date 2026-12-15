@@ -26,6 +26,16 @@ test('pagar/conta/boleto → próximo dia útil com prioridade alta; ligar/manda
   assert.equal(mandar!.date, '2026-12-19');
 });
 
+test('ligar/mandar com amanhã cheio vai para o primeiro dia com espaço; e-mail não é contato', () => {
+  const full = Array.from({ length: 5 }, (_, i) => blankTask({ title: `Cheio ${i}`, date: '2026-12-16' }));
+  const call = blankTask({ title: 'Ligar para a Ana' });
+  const mail = blankTask({ title: 'Limpar a caixa de e-mail' });
+  const [a, b] = suggestTriage([call, mail], [...full, call, mail], tuesday);
+  assert.equal(a!.date, '2026-12-17');
+  assert.match(a!.reason, /cheio/);
+  assert.equal(b!.reason, 'Dia mais livre da semana');
+});
+
 test('o resto é distribuído nos próximos 7 dias, no máximo ~5 por dia contando o que já existe', () => {
   const busy = Array.from({ length: 5 }, (_, i) => blankTask({ title: `Já marcada ${i}`, date: '2026-12-16' }));
   const undated = Array.from({ length: 20 }, (_, i) => blankTask({ title: `Organizar gaveta ${i}` }));

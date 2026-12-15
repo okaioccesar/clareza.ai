@@ -2827,8 +2827,16 @@ button.tile:hover,
   width: min(640px, calc(100vw - 32px));
 }
 
+/* Header and footer stay put; only the list scrolls (also on a phone sheet). */
+.triage-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: min(90dvh, 820px);
+}
+
 .triage-body {
-  max-height: min(58vh, 560px);
+  flex: 1 1 auto;
+  min-height: 0;
   margin: 4px -4px 0;
   padding: 0 4px;
   overflow-y: auto;
@@ -2934,6 +2942,10 @@ button.tile:hover,
 
   .triage-item .button {
     grid-area: approve;
+  }
+
+  .triage-item {
+    padding: 8px 2px;
   }
 }
 

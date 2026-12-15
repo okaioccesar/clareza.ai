@@ -123,7 +123,7 @@ export async function openTriage() {
   suggestions = await sugerirOrganizacao(undated, store.data.tasks);
   setJoeyState('idle');
   $('#triage-summary').textContent = suggestions.length
-    ? `Sugeri um dia para ${suggestions.length === 1 ? 'a tarefa' : `as ${suggestions.length} tarefas`} sem data, no máximo 5 por dia. Contas vão para o próximo dia útil com prioridade alta. Desmarque o que não quiser.`
+    ? `Sugeri um dia para ${suggestions.length === 1 ? 'a tarefa' : `as ${suggestions.length} tarefas`} sem data, até 5 por dia; contas com prioridade alta. Desmarque o que não quiser.`
     : '';
   renderList();
 }
