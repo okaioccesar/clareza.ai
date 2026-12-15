@@ -165,3 +165,16 @@ export function describeChange(current: number, previous: number): ChangeSummary
     return { direction, text: `${diff > 0 ? '+' : '−'}${tasks(Math.abs(diff))} vs. semana anterior` };
   return { direction, text: `${diff > 0 ? '+' : '−'}${Math.abs(percent)}% vs. semana anterior` };
 }
+
+/**
+ * The index of a clear leader, or null (Pedido 036, item 2). A verdict like "Domingo é o seu dia
+ * mais produtivo" needs enough data (total >= minTotal) and a real margin over the second place
+ * (lead >= minLead); otherwise the Painel shows only the bars.
+ */
+export function clearLeader(values: readonly number[], minTotal = 10, minLead = 2): number | null {
+  const total = values.reduce((sum, v) => sum + v, 0);
+  if (total < minTotal || !values.length) return null;
+  const best = values.indexOf(Math.max(...values));
+  const second = Math.max(0, ...values.filter((_, i) => i !== best));
+  return values[best]! - second >= minLead ? best : null;
+}

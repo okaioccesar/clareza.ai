@@ -128,3 +128,25 @@ export function isBlueOrPurple(hex: string): boolean {
   const [h, s] = hsl(hex);
   return s >= 0.15 && h >= 190 && h < 330;
 }
+
+/**
+ * Display keys without collisions (Pedido 036, item 1). Items keep their order (the order of the
+ * areas, or of the projects); the first one to land on a tone keeps it and a later one that maps
+ * to the same tone moves to the next free tone of the palette. Only for SHOWING: the saved color
+ * is untouched. With more items than tones, the extra ones keep their mapped tone.
+ */
+export function distinctKeys(items: readonly { id: string; color?: unknown }[]): Map<string, Color> {
+  const used = new Set<Color>();
+  const result = new Map<string, Color>();
+  for (const item of items) {
+    let key = paletteKey(item.color);
+    if (used.has(key)) {
+      const start = COLORS.indexOf(key);
+      const free = COLORS.map((_, i) => COLORS[(start + i + 1) % COLORS.length]!).find((c) => !used.has(c));
+      if (free) key = free;
+    }
+    used.add(key);
+    result.set(item.id, key);
+  }
+  return result;
+}

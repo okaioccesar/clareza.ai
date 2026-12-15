@@ -12,15 +12,15 @@ import {
   PERIODS,
   streak,
   weeklyComparison,
+  clearLeader,
 } from '../../core/stats.ts';
 import { html, type Raw } from '../dom.ts';
 import { icon, type IconName } from '../icons.ts';
 import { find, store } from '../store.ts';
 import { ui } from '../ui.ts';
 import { decimal } from '../format.ts';
-import { pageHeading } from '../components/common.ts';
+import { pageHeading, shownColor } from '../components/common.ts';
 import { barChart, heatmapChart, meterList } from '../components/charts.ts';
-import { paletteKey } from '../../core/palette.ts';
 
 const RANGES = [7, 14, 30, 90] as const;
 const WEEKDAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
@@ -73,13 +73,13 @@ export function dashboardView(): Raw {
   const areas = byArea(data, 30, today);
   const periods = byPeriod(data, 30, today);
   const weekdays = byWeekday(data, 56, today);
-  const bestDay = weekdays.indexOf(Math.max(...weekdays));
-  const bestPeriod = periods.indexOf(Math.max(...periods));
+  const bestDay = clearLeader(weekdays);
+  const bestPeriod = clearLeader(periods);
   const hasHistory = data.tasks.some((t) => t.done && t.completedAt);
 
   const slices = areas.slice(0, 6).map(({ areaId, count }) => {
     const area = find.area(areaId);
-    return { label: area?.title ?? 'Sem área', value: count, color: area ? paletteKey(area.color) : 'none' };
+    return { label: area?.title ?? 'Sem área', value: count, color: area ? shownColor(area) : 'none' };
   });
 
   return html`${pageHeading(
@@ -152,9 +152,9 @@ export function dashboardView(): Raw {
             <p class="small muted">Horário das conclusões, 30 dias</p>
           </div>
         </div>
-        ${meterList(PERIODS.map((label, i) => ({ label, value: periods[i]!, highlight: hasHistory && i === bestPeriod && periods[i]! > 0 })))}
+        ${meterList(PERIODS.map((label, i) => ({ label, value: periods[i]!, highlight: i === bestPeriod })))}
         ${
-          hasHistory && periods[bestPeriod]! > 0
+          bestPeriod !== null
             ? html`<p class="insight">
                 ${icon('sparkle')}<span
                   >Seu melhor período é <strong>${PERIODS[bestPeriod]!.toLowerCase()}</strong>.</span
@@ -171,8 +171,8 @@ export function dashboardView(): Raw {
             <p class="small muted">Últimas 8 semanas</p>
           </div>
         </div>
-        ${meterList([1, 2, 3, 4, 5, 6, 0].map((d) => ({ label: SHORT_WEEKDAYS[d]!, value: weekdays[d]!, highlight: hasHistory && d === bestDay && weekdays[d]! > 0 })))}
-        ${hasHistory && weekdays[bestDay]! > 0 ? html`<p class="insight">${icon('sparkle')}<span>${WEEKDAYS[bestDay]} é o seu dia mais produtivo.</span></p>` : ''}
+        ${meterList([1, 2, 3, 4, 5, 6, 0].map((d) => ({ label: SHORT_WEEKDAYS[d]!, value: weekdays[d]!, highlight: d === bestDay })))}
+        ${bestDay !== null ? html`<p class="insight">${icon('sparkle')}<span>${WEEKDAYS[bestDay]} é o seu dia mais produtivo.</span></p>` : ''}
       </section>
     </div>`;
 }

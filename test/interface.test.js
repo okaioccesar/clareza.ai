@@ -554,7 +554,7 @@ test('painel mostra indicadores, gráficos e troca o período', async (t) => {
   assert.equal(app.$$('.bar-chart .bar').length, 30);
   assert.equal(app.$('.legend-list b'), null, 'nomes de áreas são escapados');
   assert.match(app.text('.legend-list'), /<b>Saúde<\/b>/);
-  assert.match(app.text('.insight'), /manhã/);
+  assert.equal(app.$('.insight'), null, 'com 3 tarefas não há veredito, só as barras (Pedido 036)');
 });
 
 test('Hoje mostra a sequência de dias e o resumo da semana', async (t) => {

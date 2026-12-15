@@ -6,8 +6,7 @@ import { html, plural, type Raw } from '../dom.ts';
 import { icon } from '../icons.ts';
 import { find, store } from '../store.ts';
 import { dateLabel } from '../format.ts';
-import { colorDot } from './common.ts';
-import { paletteKey } from '../../core/palette.ts';
+import { colorDot, shownColor } from './common.ts';
 
 export function projectCard(project: Project): Raw {
   const tasks = store.data.tasks.filter((t) => t.projectId === project.id);
@@ -16,7 +15,7 @@ export function projectCard(project: Project): Raw {
   const area = find.area(project.areaId);
   return html`<button
     type="button"
-    class="tile project-tile ${paletteKey(project.color)} ${project.archived ? 'archived' : ''}"
+    class="tile project-tile ${shownColor(project)} ${project.archived ? 'archived' : ''}"
     data-action="nav"
     data-view="project"
     data-id="${project.id}"
@@ -49,12 +48,12 @@ export function areaCard(area: Area): Raw {
   const pages = data.pages.filter((p) => effectiveArea(data, p) === area.id).length;
   return html`<button
     type="button"
-    class="tile area-tile ${paletteKey(area.color)}"
+    class="tile area-tile ${shownColor(area)}"
     data-action="nav"
     data-view="area"
     data-id="${area.id}"
   >
-    <span class="tile-top"><span class="tile-icon">${colorDot(area.color)}</span>${icon('arrow')}</span>
+    <span class="tile-top"><span class="tile-icon">${colorDot(area)}</span>${icon('arrow')}</span>
     <span class="tile-title">${area.title}</span>
     <span class="tile-text">${area.description || 'Tarefas, projetos e ideias desta parte da vida.'}</span>
     <span class="tile-stats"
@@ -91,7 +90,7 @@ export function pageCard(page: Page): Raw {
     </button>
     <p class="tile-text">${preview || 'Uma página em branco. Tudo pode começar aqui.'}</p>
     <span class="tile-footer"
-      >${project ? html`<span class="tag">${colorDot(project.color)}${project.title}</span>` : area ? html`<span class="tag">${colorDot(area.color)}${area.title}</span>` : html`<span></span>`}<span
+      >${project ? html`<span class="tag">${colorDot(project)}${project.title}</span>` : area ? html`<span class="tag">${colorDot(area)}${area.title}</span>` : html`<span></span>`}<span
         class="small muted"
         >${page.updatedAt ? dateLabel(dateKey(new Date(page.updatedAt))) : ''}</span
       ></span

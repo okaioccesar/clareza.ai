@@ -17,19 +17,30 @@ interface InstallPromptEvent extends Event {
 let deferred: InstallPromptEvent | null = null;
 let registration: Promise<ServiceWorkerRegistration | null> = Promise.resolve(null);
 
-export type InstallState = 'installed' | 'available' | 'ios' | 'unsupported';
+export type InstallState = 'installed' | 'available' | 'ios' | 'android' | 'desktop' | 'unsupported';
+
+export type Platform = 'ios' | 'android' | 'desktop' | 'other';
+
+/** Which install instructions fit this browser (Pedido 036, item 3). Pure, so it can be tested. */
+export function detectPlatform(userAgent: string, touchMac = false): Platform {
+  if (/iphone|ipad|ipod/i.test(userAgent) || touchMac) return 'ios';
+  if (/android/i.test(userAgent)) return 'android';
+  if (/edg\/|chrome\/|chromium\//i.test(userAgent)) return 'desktop';
+  return 'other';
+}
 
 const isStandalone = () =>
   window.matchMedia?.('(display-mode: standalone)').matches ||
   (navigator as { standalone?: boolean }).standalone === true;
-const isIOS = () =>
-  /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const platform = () =>
+  detectPlatform(navigator.userAgent, navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 export function installState(): InstallState {
   if (isStandalone()) return 'installed';
+  const where = platform();
+  if (where === 'ios') return 'ios';
   if (deferred) return 'available';
-  if (isIOS()) return 'ios';
-  return 'unsupported';
+  return where === 'other' ? 'unsupported' : where;
 }
 
 /** The active service worker registration, once ready (null where unsupported). */
@@ -49,10 +60,15 @@ export async function install(): Promise<boolean> {
 }
 
 const MESSAGES: Record<InstallState, string> = {
-  installed: 'O app já está instalado neste dispositivo.',
-  available: 'Instale para abrir pelo ícone, em tela cheia, e usar sem internet.',
-  ios: 'No iPhone: toque em Compartilhar (□↑) e depois em “Adicionar à Tela de Início”.',
-  unsupported: 'No menu do navegador, procure “Instalar app” ou “Adicionar à tela inicial”.',
+  installed: `O ${brand.name} já está instalado neste aparelho. Abra pelo ícone na tela inicial.`,
+  available:
+    platform() === 'android'
+      ? 'Toque em Instalar para abrir pelo ícone, em tela cheia, e usar sem internet.'
+      : 'Clique em Instalar para abrir pelo ícone, em janela própria, e usar sem internet.',
+  ios: 'No iPhone (Safari): toque em Compartilhar (□↑) e depois em “Adicionar à Tela de Início”.',
+  android: 'No Android (Chrome): toque no menu ⋮ e depois em “Instalar app” ou “Adicionar à tela inicial”.',
+  desktop: 'No computador (Chrome ou Edge): clique no ícone de instalar no fim da barra de endereço, ou no menu do navegador em “Instalar”.',
+  unsupported: 'Abra no Chrome (Android ou computador) ou no Safari (iPhone) e procure “Instalar app” ou “Adicionar à tela inicial”.',
 };
 
 /** Updates every install area on the page ([data-install] containers). */

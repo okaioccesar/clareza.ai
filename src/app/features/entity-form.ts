@@ -238,15 +238,16 @@ function taskFields(task: Task | undefined, d: Defaults): Raw {
     <div class="fields two task-when">
       <div class="field">
         <span>Prazo</span>
-        <div class="date-row">
+        <div class="date-row" data-has-date="${date ? 'true' : 'false'}">
           <input class="input" name="date" type="date" aria-label="Prazo" value="${date}" /><button
             type="button"
-            class="text-button"
+            class="chip date-chip"
             data-clear-date
             aria-pressed="${!date}"
           >
-            Sem prazo
-          </button>
+            ${icon('x')}Tirar prazo</button
+          ><span class="date-empty">Sem prazo</span
+          ><button type="button" class="chip date-chip" data-set-date>${icon('calendar')}Pôr data</button>
         </div>
       </div>
       <label class="field"
@@ -660,6 +661,7 @@ export function setupEntityForm() {
       v.date?.setCustomValidity('');
       if (v.time) v.time.disabled = !v.date?.value;
       maybe('[data-clear-date]', element)?.setAttribute('aria-pressed', String(!v.date?.value));
+      maybe('.date-row', element)?.setAttribute('data-has-date', String(!!v.date?.value));
     }
     if (target.name === 'notes' || target.name === 'description') warnSecret('entity-' + target.name, target.value);
     if (target.dataset.subtaskTitle) {
@@ -689,6 +691,19 @@ export function setupEntityForm() {
       date.value = '';
       date.dispatchEvent(new Event('input', { bubbles: true }));
       date.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    if (target.closest('[data-set-date]')) {
+      // "Pôr data": starts on today and opens the calendar to change it (Pedido 036, item 4).
+      const date = fields().date!;
+      date.value = dateKey();
+      date.dispatchEvent(new Event('input', { bubbles: true }));
+      date.dispatchEvent(new Event('change', { bubbles: true }));
+      date.focus();
+      try {
+        date.showPicker?.();
+      } catch {
+        /* some browsers only open it from a direct tap on the field */
+      }
     }
     const action = target.closest<HTMLElement>('[data-action]');
     if (action?.dataset.action === 'add-subtask') addSubtask();

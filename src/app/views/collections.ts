@@ -302,7 +302,7 @@ export function projectView(): Raw {
         >${button('Nova tarefa', 'new-task', 'primary', 'plus')}`,
     )}
     <p class="project-summary">
-      ${colorDot(project.color)}<strong>${plural(open, 'tarefa em aberto', 'tarefas em aberto')}</strong
+      ${colorDot(project)}<strong>${plural(open, 'tarefa em aberto', 'tarefas em aberto')}</strong
       ><span>${plural(tasks.length - open, 'concluída', 'concluídas')}</span>
     </p>
     ${milestonesPanel(project.id, open)} ${taskSection(shown, false)}

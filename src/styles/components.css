@@ -408,6 +408,32 @@ textarea.input,
   flex: 1;
 }
 
+/* Prazo (Pedido 036, item 4): with a date, the field and a "Tirar prazo" chip; without one,
+   "Sem prazo" as plain state text and a "Pôr data" chip. Both chips are clearly tappable. */
+.date-row .input[name='date'] {
+  flex: 1;
+  min-width: 0;
+}
+
+.date-chip {
+  flex: none;
+  min-height: 40px;
+  cursor: pointer;
+  border-color: var(--border-strong);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.date-empty {
+  flex: 1;
+  color: var(--text-2);
+}
+
+.date-row[data-has-date='true'] :is(.date-empty, [data-set-date]),
+.date-row[data-has-date='false'] :is(.input[name='date'], .picker, [data-clear-date]) {
+  display: none;
+}
+
 /* Round checkbox used to complete tasks. */
 .check {
   appearance: none;

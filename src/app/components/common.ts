@@ -1,7 +1,9 @@
 /** Building blocks shared by several views. */
 import { html, type Raw } from '../dom.ts';
 import { icon, type IconName } from '../icons.ts';
-import { paletteKey } from '../../core/palette.ts';
+import { distinctKeys, paletteKey } from '../../core/palette.ts';
+import type { Color } from '../../core/model.ts';
+import { store } from '../store.ts';
 
 export function button(
   label: string,
@@ -72,7 +74,18 @@ export function tabs(items: [key: string, label: string, count?: number][], curr
 }
 
 /** Category dot; any saved color is shown in the Joey palette (Pedido 030, item 6). */
-export const colorDot = (color: string) => html`<i class="dot ${paletteKey(color)}" aria-hidden="true"></i>`;
+export const colorDot = (color: string | { id: string; color?: unknown }) =>
+  html`<i class="dot ${typeof color === 'string' ? paletteKey(color) : shownColor(color)}" aria-hidden="true"></i>`;
+
+/**
+ * The palette key to SHOW for an area or project, without two areas (or two projects) sharing a
+ * tone (Pedido 036, item 1). The one place the views ask for an area/project color.
+ */
+export function shownColor(entity: { id: string; color?: unknown }): Color {
+  const data = store.data;
+  const list = data.areas.some((a) => a.id === entity.id) ? data.areas : data.projects;
+  return distinctKeys(list).get(entity.id) ?? paletteKey(entity.color);
+}
 
 /** "Joey, organiza pra mim": suggests dates for the tasks without a date (Pedido 030). */
 export function triageButton(count: number): Raw | '' {

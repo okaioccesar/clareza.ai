@@ -15,9 +15,9 @@ import { colorDot, emptyState } from './common.ts';
 /** Project (or, when absent, area) label shown next to a task. */
 export function contextLabel(task: { projectId: string; areaId: string }): Raw | '' {
   const project = find.project(task.projectId);
-  if (project) return html`<span class="tag">${colorDot(project.color)}${project.title}</span>`;
+  if (project) return html`<span class="tag">${colorDot(project)}${project.title}</span>`;
   const area = find.area(effectiveArea(store.data, task));
-  return area ? html`<span class="tag">${colorDot(area.color)}${area.title}</span>` : '';
+  return area ? html`<span class="tag">${colorDot(area)}${area.title}</span>` : '';
 }
 
 function dueLabel(task: Task): Raw | '' {

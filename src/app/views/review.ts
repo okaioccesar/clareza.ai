@@ -154,7 +154,7 @@ export function reviewView(): Raw {
                 ${review.byArea.map(({ areaId, count }) => {
                   const area = find.area(areaId);
                   return html`<span class="chip static"
-                    >${area ? colorDot(area.color) : ''}${area?.title ?? 'Sem área'} · ${count}</span
+                    >${area ? colorDot(area) : ''}${area?.title ?? 'Sem área'} · ${count}</span
                   >`;
                 })}
               </div>`

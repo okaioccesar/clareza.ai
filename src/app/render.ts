@@ -113,7 +113,7 @@ export function renderNav() {
   $('#area-nav').innerHTML = data.areas.length
     ? data.areas
         .map((a) =>
-          navButton('area', colorDot(a.color), a.title, ui.route.view === 'area' && ui.route.id === a.id, a.id),
+          navButton('area', colorDot(a), a.title, ui.route.view === 'area' && ui.route.id === a.id, a.id),
         )
         .join('')
     : html`<button type="button" class="nav-item muted" data-action="new-area">
