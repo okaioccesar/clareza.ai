@@ -659,6 +659,27 @@
       </div>
     </dialog>
 
+    <!-- "Joey, organiza pra mim": dates and priorities for the tasks without a date (Pedido 030). -->
+    <dialog id="triage-dialog" class="dialog triage-dialog" aria-labelledby="triage-title">
+      <div class="dialog-top">
+        <div>
+          <span class="eyebrow assistant-eyebrow"
+            ><span class="joey-avatar md" data-joey-avatar data-state="idle"></span>Joey</span
+          >
+          <h2 id="triage-title">Organizei o que estava sem data</h2>
+        </div>
+        <button type="button" class="icon-button" data-close aria-label="Fechar">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+      <p id="triage-summary" class="small muted"></p>
+      <div id="triage-list" class="triage-body"></div>
+      <div class="dialog-actions">
+        <button type="button" class="button secondary" data-close>Agora não</button
+        ><button type="button" class="button primary" id="triage-approve-all">Aprovar todas</button>
+      </div>
+    </dialog>
+
     <dialog id="assistant-dialog" class="dialog assistant-dialog" aria-labelledby="assistant-title">
       <div class="dialog-top">
         <div>

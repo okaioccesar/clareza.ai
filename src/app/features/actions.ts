@@ -15,6 +15,7 @@ import { captureDrafts, draftKey, taskResults } from '../components/tasks.ts';
 import { openEntity } from './entity-form.ts';
 import { openAssistant } from './assistant.ts';
 import { openSettings } from './settings.ts';
+import { openTriage } from './triage.ts';
 
 /** Tasks shown by the current list view, used when filters change. */
 function currentTasks() {
@@ -241,6 +242,9 @@ function onClick(event: MouseEvent) {
     case 'week-undated-all':
       ui.weekUndatedAll = !ui.weekUndatedAll;
       render();
+      break;
+    case 'joey-triage':
+      openTriage();
       break;
     case 'day-assistant':
       openAssistant('Organize meu dia');

@@ -7,7 +7,7 @@ import { icon } from '../icons.ts';
 import { store } from '../store.ts';
 import { ui } from '../ui.ts';
 import { rangeLabel, weekday, dateLabel } from '../format.ts';
-import { button, pageHeading, sectionHeading } from '../components/common.ts';
+import { button, pageHeading, sectionHeading, triageButton } from '../components/common.ts';
 import { contextLabel } from '../components/tasks.ts';
 
 /** "Sem data" can hold dozens of tasks: show a few and a "Ver todas" button. */
@@ -95,16 +95,20 @@ export function weekView(): Raw {
     </div>
     ${sectionHeading(
       'Sem data',
-      unscheduled.length > UNDATED
-        ? html`<button
-            type="button"
-            class="text-button"
-            data-action="week-undated-all"
-            aria-expanded="${String(ui.weekUndatedAll)}"
-          >
-            ${ui.weekUndatedAll ? `Mostrar só ${UNDATED}` : `Ver todas (${unscheduled.length})`}
-          </button>`
-        : '',
+      html`<div class="section-actions">
+        ${triageButton(unscheduled.length)}${
+          unscheduled.length > UNDATED
+            ? html`<button
+                type="button"
+                class="text-button"
+                data-action="week-undated-all"
+                aria-expanded="${String(ui.weekUndatedAll)}"
+              >
+                ${ui.weekUndatedAll ? `Mostrar só ${UNDATED}` : `Ver todas (${unscheduled.length})`}
+              </button>`
+            : ''
+        }
+      </div>`,
       unscheduled.length,
     )}
     <p class="small muted week-undated-hint">Arraste para um dia para definir o prazo.</p>

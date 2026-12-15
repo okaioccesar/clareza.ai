@@ -7,13 +7,14 @@ import { html, plural, type Raw } from '../dom.ts';
 import { icon } from '../icons.ts';
 import { find, store } from '../store.ts';
 import { ui } from '../ui.ts';
-import { button, colorDot, emptyState, pageHeading, sectionHeading, tabs } from '../components/common.ts';
+import { button, colorDot, emptyState, pageHeading, sectionHeading, tabs, triageButton } from '../components/common.ts';
 import { quickCapture, taskList, taskSection, filterTasks } from '../components/tasks.ts';
 import { areaCard, newProjectTile, pageCard, projectCard } from '../components/cards.ts';
 import { profile } from '../session.ts';
 
 export function allTasksView(): Raw {
-  return html`${pageHeading('', 'Suas tarefas', 'Tudo o que está em aberto, em um só lugar.')}
+  const undated = store.data.tasks.filter((t) => !t.done && !t.date).length;
+  return html`${pageHeading('', 'Suas tarefas', 'Tudo o que está em aberto, em um só lugar.', triageButton(undated))}
   ${taskSection(store.data.tasks)}`;
 }
 

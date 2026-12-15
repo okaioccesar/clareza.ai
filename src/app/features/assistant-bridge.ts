@@ -7,10 +7,21 @@
  */
 import { dateKey } from '../../core/dates.ts';
 import { parseIntent, type Intent } from '../../core/joey.ts';
+import type { Task } from '../../core/model.ts';
+import { suggestTriage, type TriageSuggestion } from '../../core/triage.ts';
 
-export type { Intent };
+export type { Intent, TriageSuggestion };
 
 /** O que a pessoa quer (tarefa, lançamento de dinheiro ou hábito), a partir do que ela falou ou escreveu. */
 export async function interpretar(texto: string, hoje = dateKey()): Promise<Intent> {
   return parseIntent(texto, hoje);
+}
+
+/** Sugestões de data/prioridade para as tarefas sem data ("Joey, organiza pra mim"). Hoje: regras locais. */
+export async function sugerirOrganizacao(
+  semData: Task[],
+  todas: Task[],
+  hoje = dateKey(),
+): Promise<TriageSuggestion[]> {
+  return suggestTriage(semData, todas, hoje);
 }

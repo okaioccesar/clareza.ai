@@ -2804,3 +2804,135 @@ button.tile:hover,
   max-width: 34ch;
   color: var(--muted);
 }
+
+/* ——— "Joey, organiza pra mim" (triagem do Sem data) ——— */
+.joey-triage-button .joey-avatar.sm {
+  width: 20px;
+  height: 20px;
+}
+
+.joey-triage-button .joey-avatar .icon-joey {
+  width: 20px;
+  height: 20px;
+}
+
+.section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.triage-dialog {
+  width: min(640px, calc(100vw - 32px));
+}
+
+.triage-body {
+  max-height: min(58vh, 560px);
+  margin: 4px -4px 0;
+  padding: 0 4px;
+  overflow-y: auto;
+}
+
+.triage-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.triage-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--border);
+}
+
+.triage-item:last-child {
+  border-bottom: 0;
+}
+
+.triage-pick {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.triage-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.triage-text strong {
+  overflow-wrap: anywhere;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.triage-text small {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.triage-when {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.triage-when .icon {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+
+.triage-when .priority {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 4px;
+  color: var(--orange);
+}
+
+.button.compact {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 0.82rem;
+}
+
+.triage-empty {
+  padding: 24px 0;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .triage-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'pick pick'
+      'when approve';
+    gap: 6px 10px;
+  }
+
+  .triage-pick {
+    grid-area: pick;
+  }
+
+  .triage-when {
+    grid-area: when;
+    padding-left: 30px;
+  }
+
+  .triage-item .button {
+    grid-area: approve;
+  }
+}

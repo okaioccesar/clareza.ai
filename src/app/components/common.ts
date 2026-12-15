@@ -71,3 +71,11 @@ export function tabs(items: [key: string, label: string, count?: number][], curr
 }
 
 export const colorDot = (color: string) => html`<i class="dot ${color}" aria-hidden="true"></i>`;
+
+/** "Joey, organiza pra mim": suggests dates for the tasks without a date (Pedido 030). */
+export function triageButton(count: number): Raw | '' {
+  if (!count) return '';
+  return html`<button type="button" class="button secondary joey-triage-button" data-action="joey-triage">
+    <span class="joey-avatar sm" data-state="idle" aria-hidden="true">${icon('joey')}</span>Joey, organiza pra mim
+  </button>`;
+}
