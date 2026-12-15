@@ -166,10 +166,9 @@ test('quadro respeita o filtro de status', async (t) => {
   assert.ok(app.$('[data-drag-task="a"]'));
   assert.equal(app.$('[data-drag-task="d"]'), null);
   assert.ok(app.$('[data-drop-status="done"]'));
-  app.change('[data-change="filter-status"]', 'done');
-  assert.equal(app.$('[data-drag-task="a"]'), null);
-  assert.ok(app.$('[data-drag-task="d"]'));
-  assert.equal(app.$('[data-drop-status="todo"]'), null);
+  app.$('[data-action="toggle-done"]').click();
+  assert.ok(app.$('[data-drag-task="a"]'));
+  assert.ok(app.$('[data-drag-task="d"]').classList.contains('done'), 'concluída aparece esmaecida');
 });
 
 test('arrastar no quadro muda o status e conclui tarefas recorrentes uma vez', async (t) => {
@@ -518,7 +517,7 @@ test('duplicar cria uma cópia aberta, sem vínculo com a original, e pode ser d
     ],
   });
   await app.go('#all');
-  app.change('[data-change="filter-status"]', 'all');
+  app.$('[data-action="toggle-done"]').click();
   app.$('[data-action="edit-task"][data-id="o"]').click();
   app.$('#entity-duplicate').click();
   const tasks = app.data().tasks;

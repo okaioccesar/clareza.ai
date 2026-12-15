@@ -68,6 +68,35 @@ export function createTask(input: CaptureInput, workspace: Workspace, now = new 
   return normalize({ ...workspace, tasks: [task] }).tasks[0]!;
 }
 
+export type DueGroup = 'late' | 'today' | 'upcoming' | 'undated' | 'done';
+export const DUE_GROUP_LABEL: Record<DueGroup, string> = {
+  late: 'Atrasadas',
+  today: 'Hoje',
+  upcoming: 'Próximas',
+  undated: 'Sem data',
+  done: 'Concluídas',
+};
+
+/** The "Lista" of Tarefas (Pedido 030): Atrasadas / Hoje / Próximas / Sem data (+ Concluídas when shown). Empty groups are left out; order inside a group is kept. */
+export function groupByDue(tasks: Task[], today = dateKey()): { key: DueGroup; tasks: Task[] }[] {
+  const groups: Record<DueGroup, Task[]> = { late: [], today: [], upcoming: [], undated: [], done: [] };
+  for (const task of tasks) {
+    const key: DueGroup = task.done
+      ? 'done'
+      : !task.date
+        ? 'undated'
+        : task.date < today
+          ? 'late'
+          : task.date === today
+            ? 'today'
+            : 'upcoming';
+    groups[key].push(task);
+  }
+  return (Object.keys(groups) as DueGroup[])
+    .filter((k) => groups[k].length)
+    .map((key) => ({ key, tasks: groups[key] }));
+}
+
 /** Sort order used by task lists: pinned first, then by date, then high priority. */
 export function compareTasks(a: Task, b: Task): number {
   return (

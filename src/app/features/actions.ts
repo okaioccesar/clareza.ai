@@ -8,7 +8,7 @@ import { changeStatus, effectiveArea, newId } from '../../core/workspace.ts';
 import { $, all, maybe } from '../dom.ts';
 import { autosave, find, save, store } from '../store.ts';
 import { toast } from '../toast.ts';
-import { saveViewPreference, ui, type Mode, type StatusFilter, type Tab } from '../ui.ts';
+import { saveViewPreference, ui, type Mode, type Tab } from '../ui.ts';
 import { dateLabel } from '../format.ts';
 import { commit, navigate, render, renderNav, resizeBlocks, updateTaskResults } from '../render.ts';
 import { captureDrafts, draftKey, taskResults } from '../components/tasks.ts';
@@ -243,6 +243,11 @@ function onClick(event: MouseEvent) {
       ui.weekUndatedAll = !ui.weekUndatedAll;
       render();
       break;
+    case 'toggle-done':
+      ui.status = ui.status === 'open' ? 'all' : 'open';
+      saveViewPreference();
+      render();
+      break;
     case 'joey-triage':
       openTriage();
       break;
@@ -332,10 +337,6 @@ function onChange(event: Event) {
       changeStatus(data.tasks, task, target.value as Status);
       commit('Status atualizado.');
     }
-  } else if (target.dataset.change === 'filter-status') {
-    ui.status = target.value as StatusFilter;
-    saveViewPreference();
-    updateTaskResults(() => taskResults(currentTasks()));
   } else if (target.dataset.change === 'filter-project') {
     ui.projectFilter = target.value;
     updateTaskResults(() => taskResults(currentTasks()));

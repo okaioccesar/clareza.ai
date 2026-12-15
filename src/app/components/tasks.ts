@@ -2,7 +2,7 @@
 import type { Task } from '../../core/model.ts';
 import { STATUSES } from '../../core/model.ts';
 import { dateKey } from '../../core/dates.ts';
-import { compareTasks } from '../../core/day.ts';
+import { DUE_GROUP_LABEL, compareTasks, groupByDue } from '../../core/day.ts';
 import { effectiveArea, ruleOf } from '../../core/workspace.ts';
 import { html, type Raw } from '../dom.ts';
 import { icon } from '../icons.ts';
@@ -95,6 +95,22 @@ export function taskList(tasks: Task[], empty?: Raw): Raw {
   return html`<div class="task-list">${tasks.map(taskRow)}</div>`;
 }
 
+/** "Lista" grouped by deadline: Atrasadas / Hoje / Próximas / Sem data (+ Concluídas, faded, when shown). */
+export function groupedTaskList(tasks: Task[]): Raw {
+  if (!tasks.length) return taskList(tasks);
+  return html`<div class="task-groups">
+    ${groupByDue(tasks).map(
+      (group) =>
+        html`<section class="task-group ${group.key}" aria-label="${DUE_GROUP_LABEL[group.key]}">
+          <h3 class="task-group-title">
+            ${DUE_GROUP_LABEL[group.key]} <span class="count">${group.tasks.length}</span>
+          </h3>
+          <div class="task-list">${group.tasks.map(taskRow)}</div>
+        </section>`,
+    )}
+  </div>`;
+}
+
 export function board(tasks: Task[], status = ui.status): Raw {
   // The status filter picks what shows: "done" keeps only that column; "open" keeps the
   // Concluída column as a drop target (to finish by dragging) but hides finished cards.
@@ -122,7 +138,7 @@ export function board(tasks: Task[], status = ui.status): Raw {
           cards.length
             ? cards.map(card)
             : html`<p class="column-empty">
-                ${hidden ? 'Arraste uma tarefa para cá para concluir. Para ver as concluídas, filtre por "Todos os status".' : 'Arraste uma tarefa para cá.'}
+                ${hidden ? 'Arraste uma tarefa para cá para concluir. Para ver as concluídas, use "Mostrar concluídas".' : 'Arraste uma tarefa para cá.'}
               </p>`
         }
       </section>`;
@@ -131,17 +147,12 @@ export function board(tasks: Task[], status = ui.status): Raw {
 }
 
 function card(task: Task): Raw {
-  return html`<article class="card" draggable="true" data-drag-task="${task.id}">
+  return html`<article class="card ${task.done ? 'done' : ''}" draggable="true" data-drag-task="${task.id}">
     <button type="button" class="card-title" data-action="edit-task" data-id="${task.id}">${task.title}</button>
     ${task.notes ? html`<p>${task.notes.slice(0, 90)}</p>` : ''}
     <div class="task-meta">
       ${dueLabel(task)}${contextLabel(task)}${task.priority === 'high' ? html`<span class="priority">${icon('flag')}Alta</span>` : ''}
     </div>
-    <select class="select compact" aria-label="Status de ${task.title}" data-change="status" data-id="${task.id}">
-      ${STATUSES.map(
-        (s) => html`<option value="${s}" ${task.status === s ? 'selected' : ''}>${STATUS_LABEL[s]}</option>`,
-      )}
-    </select>
   </article>`;
 }
 
@@ -170,11 +181,15 @@ export function toolbar(showProjectFilter = true): Raw {
       </button>
     </div>
     <div class="filters">
-      <select class="select" aria-label="Filtrar por status" data-change="filter-status">
-        <option value="open" ${ui.status === 'open' ? 'selected' : ''}>Em aberto</option>
-        <option value="all" ${ui.status === 'all' ? 'selected' : ''}>Todos os status</option>
-        <option value="done" ${ui.status === 'done' ? 'selected' : ''}>Concluídas</option>
-      </select>
+      <button
+        type="button"
+        class="chip toggle-done"
+        data-action="toggle-done"
+        aria-pressed="${String(ui.status !== 'open')}"
+        title="Concluídas ficam ocultas por padrão"
+      >
+        ${icon('check')}Mostrar concluídas
+      </button>
       ${
         showProjectFilter
           ? html`<select class="select" aria-label="Filtrar por projeto" data-change="filter-project">
@@ -202,7 +217,7 @@ export function toolbar(showProjectFilter = true): Raw {
 
 export function taskResults(tasks: Task[]): Raw {
   const list = filterTasks(tasks);
-  return ui.mode === 'board' ? board(filterTasks(tasks, 'all')) : taskList(list);
+  return ui.mode === 'board' ? board(filterTasks(tasks, 'all')) : groupedTaskList(list);
 }
 
 /** Toolbar + quick capture + results, used by task, project and area views. */

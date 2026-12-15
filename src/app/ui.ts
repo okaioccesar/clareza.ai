@@ -89,7 +89,8 @@ export function restoreViewPreference() {
     saved = null;
   }
   ui.mode = saved?.mode === 'board' ? 'board' : 'list';
-  ui.status = saved?.status === 'all' || saved?.status === 'done' ? saved.status : 'open';
+  // "Mostrar concluídas" (Pedido 030): the old "Concluídas" filter now means showing them too.
+  ui.status = saved?.status === 'all' || saved?.status === 'done' ? 'all' : 'open';
 }
 
 export function saveViewPreference() {

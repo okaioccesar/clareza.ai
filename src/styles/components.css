@@ -2936,3 +2936,49 @@ button.tile:hover,
     grid-area: approve;
   }
 }
+
+/* ——— Tarefas (Pedido 030): concluídas esmaecidas, "Mostrar concluídas" e Lista agrupada ——— */
+.toggle-done[aria-pressed='true'] {
+  border-color: var(--text);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.task-row.done,
+.card.done {
+  opacity: 0.55;
+  transition: opacity var(--fast) var(--ease);
+}
+
+.task-row.done:hover,
+.task-row.done:focus-within,
+.card.done:hover {
+  opacity: 0.9;
+}
+
+.task-groups {
+  display: grid;
+  gap: 22px;
+}
+
+.task-group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 2px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.task-group.late .task-group-title {
+  color: var(--danger, #c8412b);
+}
+
+.task-group.today .task-group-title {
+  color: var(--text);
+}
