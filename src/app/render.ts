@@ -252,14 +252,14 @@ export function render() {
 
 /**
  * The "+" at the top is the global quick capture: a task everywhere, a new entry (lançamento) on
- * Dinheiro, so that screen has just two ways to add money: this "+" and "Novo lançamento".
+ * Dinheiro: the one way to add money on that screen (aria-label "Novo lançamento", also when only the icon shows).
  */
 function updateQuickCreate() {
   const button = maybe('#quick-create');
   if (!button) return;
   const money = ui.route.view === 'finance' && store.data.finance.accounts.some((a) => !a.archived);
   button.dataset.action = money ? 'finance-new-tx' : 'new-task';
-  button.setAttribute('aria-label', money ? 'Novo lançamento' : 'Criar tarefa');
+  button.setAttribute('aria-label', money ? 'Novo lançamento' : 'Nova tarefa');
   const text = button.querySelector('.label');
   if (text) text.textContent = money ? 'Lançar' : 'Nova tarefa';
 }

@@ -11,11 +11,11 @@ export const REPEAT_LABEL: Record<Repeat, string> = {
   yearly: 'Todo ano',
 };
 export const COLOR_LABEL = {
-  blue: 'Azul',
+  blue: 'Lima',
   green: 'Verde',
-  orange: 'Terracota',
-  rose: 'Rosa',
-  purple: 'Lavanda',
+  orange: 'Âmbar',
+  rose: 'Coral',
+  purple: 'Menta',
 } as const;
 
 /** "Hoje", "Amanhã", "Ontem" or "12 de out.". */

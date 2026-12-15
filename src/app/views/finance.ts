@@ -517,14 +517,6 @@ export function financeView(): Raw {
             </button>
             ${ui.financeMonth ? html`<button type="button" class="text-button" data-action="finance-month" data-step="0">Mês atual</button>` : ''}
           </div>
-          <button
-            type="button"
-            class="button primary"
-            data-action="finance-new-tx"
-            ${accounts.length ? '' : 'disabled'}
-          >
-            ${icon('plus')}Novo lançamento
-          </button>
         </div>
       </section>
 
@@ -558,7 +550,7 @@ export function financeView(): Raw {
             : html`<div class="empty tx-empty">
                 ${joey('em-pe')}
                 <h3>Nenhum lançamento neste mês.</h3>
-                <p>Use Novo lançamento para registrar um gasto ou uma receita; pagar uma conta também lança aqui.</p>
+                <p>Use Lançar, no topo, para registrar um gasto ou uma receita; pagar uma conta também lança aqui.</p>
               </div>`
         }
       </section>

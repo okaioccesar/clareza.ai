@@ -6,7 +6,6 @@ import { ASSET_KINDS, billsForToday, dueState, money, moneyLine, monthSummary } 
 import { dueRow } from './finance.ts';
 import { isReviewDue, weekPriorities } from '../../core/review.ts';
 import { dailyCompletions, streak } from '../../core/stats.ts';
-import { sparkBars } from '../components/charts.ts';
 import { html, plural, type Raw } from '../dom.ts';
 import { icon } from '../icons.ts';
 import { store } from '../store.ts';
@@ -224,6 +223,23 @@ function moneyLineRow(today: string): Raw {
   </button>`;
 }
 
+/** One calm line about the rhythm (replaces the streak card and its mini chart); opens the Painel. */
+function rhythmLine(days: number, week: number): Raw {
+  if (!days && !week) return html``;
+  const parts: string[] = [];
+  if (days) parts.push(days === 1 ? '1 dia seguido' : `${days} dias seguidos`);
+  parts.push(`${week === 1 ? '1 tarefa concluída' : `${week} tarefas concluídas`} nos últimos 7 dias`);
+  return html`<button
+    type="button"
+    class="rhythm-line ${days ? 'active' : ''}"
+    data-action="nav"
+    data-view="dashboard"
+    aria-label="Abrir painel: ${parts.join(', ')}"
+  >
+    ${icon('flame')}<span>${parts.join(' · ')}</span>
+  </button>`;
+}
+
 export function todayView(): Raw {
   const data = store.data;
   const today = dateKey();
@@ -254,7 +270,8 @@ export function todayView(): Raw {
     <div class="today-main">
       <header class="today-hero">
         <p class="eyebrow">${longToday()}</p>
-        <h1>${greeting()}, <span class="hero-line">${name ? name + '.' : 'pronto para começar?'}</span></h1>
+        <h1>${greeting()}${name ? `, ${name}` : ''}.</h1>
+        <p class="hero-sub">Pronto para começar?</p>
         <p class="lead">${headline(stats)}</p>
         ${moneyLineRow(today)}
         ${
@@ -274,6 +291,7 @@ export function todayView(): Raw {
               </div>`
             : ''
         }
+        ${rhythmLine(series.current, weekTotal)}
       </header>
       <section class="today-tasks" aria-labelledby="tasks-heading">
         <div class="section-heading">
@@ -292,7 +310,7 @@ export function todayView(): Raw {
           }
         </div>
         <div class="day-results">${taskList(shown, emptyDay(ui.dayFilter, stats))}</div>
-        ${quickCapture()}
+        ${quickCapture(undefined, true)}
         <div class="tabs" role="group" aria-label="Filtrar tarefas do dia">
           ${filters.map(
             ([key, label, count]) =>
@@ -341,57 +359,49 @@ export function todayView(): Raw {
       </section>
     </div>
     <aside class="column-side today-side" aria-label="Apoio do dia">
-      <section class="panel rhythm" aria-label="Seu ritmo">
-        <div class="hero-stat streak ${series.current ? 'active' : ''}">
-          <span class="streak-icon">${icon('flame')}</span>
-          <div>
-            <strong>${series.current} ${series.current === 1 ? 'dia' : 'dias'}</strong>
-            <span>${series.current ? 'seguidos concluindo tarefas' : 'Conclua uma tarefa para começar'}</span>
-          </div>
-        </div>
-        <button
-          type="button"
-          class="hero-stat spark-card"
-          data-action="nav"
-          data-view="dashboard"
-          aria-label="Abrir painel: ${weekTotal} concluídas em 7 dias"
-        >
-          ${sparkBars(recent, today)}
-          <div><strong>${weekTotal}</strong><span>em 7 dias · ver painel</span></div>
-        </button>
-      </section>
       ${moneyPanel(today)}
-      <section class="panel note-panel">
-        <label for="daily-note"
-          ><h2>Intenção do dia</h2>
-          <span class="small muted">O que faria hoje valer a pena?</span></label
-        >
-        <textarea id="daily-note" class="note" maxlength="5000" placeholder="Hoje, quero dar atenção a…">
+      <button
+        type="button"
+        class="today-extra-toggle"
+        data-action="today-extra"
+        aria-expanded="${String(ui.todayExtra)}"
+        aria-controls="today-extra"
+      >
+        ${ui.todayExtra ? 'Mostrar menos' : 'Mostrar mais'}<small>Intenção, rascunho, projetos</small>${icon('chevron')}
+      </button>
+      <div id="today-extra" class="today-extra ${ui.todayExtra ? 'open' : ''}">
+        <section class="panel note-panel">
+          <label for="daily-note"
+            ><h2>Intenção do dia</h2>
+            <span class="small muted">O que faria hoje valer a pena?</span></label
+          >
+          <textarea id="daily-note" class="note" maxlength="5000" placeholder="Hoje, quero dar atenção a…">
 ${data.daily[today] || ''}</textarea>
-      </section>
-      <section class="panel note-panel">
-        <label for="scratch"
-          ><h2>Rascunho</h2>
-          <span class="small muted">Tire da cabeça. Organize depois.</span></label
-        >
-        <textarea id="scratch" class="note" maxlength="20000" placeholder="Uma ideia, um lembrete, qualquer coisa…">
+        </section>
+        <section class="panel note-panel">
+          <label for="scratch"
+            ><h2>Rascunho</h2>
+            <span class="small muted">Tire da cabeça. Organize depois.</span></label
+          >
+          <textarea id="scratch" class="note" maxlength="20000" placeholder="Uma ideia, um lembrete, qualquer coisa…">
 ${data.scratch}</textarea>
-        <div class="button-row">
-          <button type="button" class="text-button" data-action="scratch-task">Virar tarefa${icon('arrow')}</button
-          ><button type="button" class="text-button" data-action="scratch-page">Virar página${icon('arrow')}</button>
-        </div>
-      </section>
-      <section class="panel">
-        ${sectionHeading('Projetos', linkButton('Ver todos', 'projects'))}
-        ${
-          projects.length
-            ? html`<div class="mini-projects">${projects.map(projectCard)}</div>`
-            : html`<button type="button" class="tile tile-new" data-action="new-project">
-                ${icon('plus')}<span class="tile-title">Comece um projeto</span
-                ><span class="tile-text">Reúna tarefas e notas em torno de um objetivo.</span>
-              </button>`
-        }
-      </section>
+          <div class="button-row">
+            <button type="button" class="text-button" data-action="scratch-task">Virar tarefa${icon('arrow')}</button
+            ><button type="button" class="text-button" data-action="scratch-page">Virar página${icon('arrow')}</button>
+          </div>
+        </section>
+        <section class="panel">
+          ${sectionHeading('Projetos', linkButton('Ver todos', 'projects'))}
+          ${
+            projects.length
+              ? html`<div class="mini-projects">${projects.map(projectCard)}</div>`
+              : html`<button type="button" class="tile tile-new" data-action="new-project">
+                  ${icon('plus')}<span class="tile-title">Comece um projeto</span
+                  ><span class="tile-text">Reúna tarefas e notas em torno de um objetivo.</span>
+                </button>`
+          }
+        </section>
+      </div>
     </aside>
   </div>`;
 }

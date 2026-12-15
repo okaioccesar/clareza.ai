@@ -116,14 +116,14 @@ const income = (id: string, label: string, color: string): Category => ({ id, la
 
 export const EXPENSE_CATEGORIES: Category[] = [
   expense('food', 'Alimentação', '#e0662a'),
-  expense('home', 'Moradia', '#3f6ee8'),
-  expense('transport', 'Transporte', '#2b7fb8'),
+  expense('home', 'Moradia', '#6cc800'),
+  expense('transport', 'Transporte', '#c9a45c'),
   expense('fuel', 'Combustível', '#b5532d'),
   expense('health', 'Saúde', '#2f9467'),
-  expense('education', 'Educação', '#0e9aa7'),
-  expense('leisure', 'Lazer', '#d24f78'),
+  expense('education', 'Educação', '#5fc9a0'),
+  expense('leisure', 'Lazer', '#f0846a'),
   expense('shopping', 'Compras', '#c08a00'),
-  expense('bills', 'Contas e serviços', '#6b7a8f'),
+  expense('bills', 'Contas e serviços', '#85877e'),
   expense('subscriptions', 'Assinaturas', '#5f7d4a'),
   expense('debts', 'Dívidas', '#c8412b'),
   expense('other', 'Outros', '#9a9c93'),
@@ -137,16 +137,24 @@ export const INCOME_CATEGORIES: Category[] = [
 export const DEFAULT_CATEGORIES = [...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES];
 /** Fallback categories: they always exist and cannot be removed. */
 export const FIXED_CATEGORIES = ['other', 'other-income'];
+/** Old default colors (blue, teal, pink, slate) and their Joey replacement: saved categories are shown in the new palette. */
+export const OLD_CATEGORY_COLORS: Record<string, string> = {
+  '#3f6ee8': '#6cc800',
+  '#2b7fb8': '#c9a45c',
+  '#0e9aa7': '#5fc9a0',
+  '#d24f78': '#f0846a',
+  '#6b7a8f': '#85877e',
+};
 export const CATEGORY_COLORS = [
   '#e0662a',
-  '#3f6ee8',
-  '#2b7fb8',
+  '#6cc800',
+  '#c9a45c',
   '#b5532d',
   '#2f9467',
-  '#0e9aa7',
-  '#d24f78',
+  '#5fc9a0',
+  '#f0846a',
   '#c08a00',
-  '#6b7a8f',
+  '#85877e',
   '#5f7d4a',
   '#c8412b',
   '#4f8a00',
@@ -199,7 +207,9 @@ function normalizeCategories(raw: unknown): Category[] {
     .map((c) => ({
       id: text(c.id, 80),
       label: text(c.label, 40).trim() || 'Categoria',
-      color: COLOR_PATTERN.test(String(c.color)) ? String(c.color) : '#9a9c93',
+      color: COLOR_PATTERN.test(String(c.color))
+        ? (OLD_CATEGORY_COLORS[String(c.color).toLowerCase()] ?? String(c.color))
+        : '#9a9c93',
       kind: c.kind === 'income' ? ('income' as const) : ('expense' as const),
     }));
   for (const id of FIXED_CATEGORIES) if (!seen.has(id)) list.push({ ...DEFAULT_CATEGORIES.find((c) => c.id === id)! });

@@ -62,12 +62,14 @@
   --heat-3: #7cb518;
   --heat-4: #3f7000;
 
-  /* Category colors (areas and projects). */
-  --blue: #3f6ee8;
-  --green: #2f9467;
-  --orange: #e0662a;
-  --rose: #d24f78;
-  --purple: #8360cf;
+  /* Category colors (areas, projects, habits, accounts) in the Joey palette: no blue or purple.
+     The keys stay the same (saved data says "blue"), only the tone changed: blue = lima, green = verde,
+     orange = âmbar, rose = coral, purple = menta. */
+  --blue: #5f9e00;
+  --green: #3f8a1c;
+  --orange: #b7791f;
+  --rose: #d0604a;
+  --purple: #2f9a78;
 
   --radius-sm: 10px;
   --radius: 14px;
@@ -133,11 +135,11 @@
   --heat-3: #92c42c;
   --heat-4: #b4ff00;
 
-  --blue: #7d94ff;
-  --green: #5cc191;
-  --orange: #f0955f;
-  --rose: #f07aa0;
-  --purple: #b195f0;
+  --blue: #b4ff00;
+  --green: #6cc800;
+  --orange: #e2b25c;
+  --rose: #f0846a;
+  --purple: #7fdcb4;
 
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -10px rgb(0 0 0 / 0.55);

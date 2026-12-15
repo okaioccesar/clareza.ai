@@ -56,7 +56,7 @@ test('lista vazia oferece começar e cria cartão com lembrete mensal nas tarefa
 test('valor inválido mostra erro e não salva', async (t) => {
   const app = await open(t, { finance: { accounts: [checking], transactions: [] } });
   await app.go('#finance');
-  app.$('.finance-hero [data-action="finance-new-tx"]').click();
+  app.$('#quick-create').click();
   fill(app, { amount: 'abc' });
   app.submit('#money-form');
   assert.equal(app.$('#money-dialog').open, true);
@@ -67,7 +67,7 @@ test('valor inválido mostra erro e não salva', async (t) => {
 test('compra parcelada no cartão gera parcelas, usa o limite e exclui o grupo com desfazer', async (t) => {
   const app = await open(t, { finance: { accounts: [checking, card], transactions: [] } });
   await app.go('#finance');
-  app.$('.finance-hero [data-action="finance-new-tx"]').click();
+  app.$('#quick-create').click();
   app.change(app.$('[name="accountId"]'), card.id);
   assert.ok(app.$('[name="installments"]'), 'parcelas aparecem para cartão');
   fill(app, { amount: '1000', description: 'Geladeira' });
@@ -122,7 +122,7 @@ test('receita entra no resumo do mês e o filtro por conta funciona', async (t) 
   const cash = { id: 'acc-cash', name: 'Carteira', kind: 'cash', color: 'green', openingBalance: 5000 };
   const app = await open(t, { finance: { accounts: [checking, cash], transactions: [] } });
   await app.go('#finance');
-  app.$('.finance-hero [data-action="finance-new-tx"]').click();
+  app.$('#quick-create').click();
   app.$('[name="txKind"][value="income"]').checked = true;
   app.change(app.$('[name="txKind"][value="income"]'));
   fill(app, { amount: '3.200,50', description: 'Salário' });
@@ -298,8 +298,13 @@ test('Dinheiro v2: abre no saldo com a composição, duas entradas, lista única
   assert.equal(view.querySelector('.page-heading'), null, 'sem eyebrow, título e subtítulo');
   assert.equal(view.querySelector('.finance-main').firstElementChild.className, 'finance-hero');
   assert.match(app.text('.finance-composition'), /Banco R\$\s5\.750,00 · Espécie R\$\s50,00/);
-  assert.equal(view.querySelectorAll('[data-action="finance-new-tx"]').length, 1, 'só o Novo lançamento na tela');
+  assert.equal(
+    view.querySelectorAll('[data-action="finance-new-tx"]').length,
+    0,
+    'sem segundo “Novo lançamento” no meio',
+  );
   assert.equal(app.$('#quick-create').dataset.action, 'finance-new-tx', 'o + do topo lança no Dinheiro');
+  assert.equal(app.$('#quick-create').getAttribute('aria-label'), 'Novo lançamento');
   assert.doesNotMatch(app.text('#view'), /Saiu no mês =/);
   const rows = [...view.querySelectorAll('.tx-row')].map((r) => r.textContent.replace(/\s+/g, ' '));
   assert.doesNotMatch(

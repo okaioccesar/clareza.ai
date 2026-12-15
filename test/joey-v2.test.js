@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { addDays, dateKey, weekStart } from '../src/core/dates.ts';
 import { reviewWeekLabel } from '../src/app/views/review.ts';
+import { CATEGORY_COLORS, normalizeFinance } from '../src/core/finance.ts';
+import { COLOR_LABEL } from '../src/app/format.ts';
 import { open } from './helpers/browser.js';
 
 const today = dateKey();
@@ -69,4 +71,41 @@ test('números com vírgula decimal', async () => {
   assert.equal(decimal(0.7), '0,7');
   assert.equal(decimal(2), '2');
   assert.equal(decimal(10 / 3), '3,3');
+});
+
+test('Pedido 028: saudação, captura rápida discreta, rodapé recolhível e cores sem azul', async (t) => {
+  const app = await open(t, {
+    tasks: [{ id: 'a', title: 'Ligar para o contador', date: today }],
+    finance: {
+      accounts: [{ id: 'b', name: 'Banco', kind: 'checking', color: 'blue', openingBalance: 100000 }],
+      categories: [{ id: 'home', label: 'Moradia', color: '#3f6ee8', kind: 'expense' }],
+    },
+  });
+  await app.go('#today');
+  const view = app.$('#view');
+  assert.match(
+    view.querySelector('.today-hero h1').textContent.trim(),
+    /^Bo[am] (dia|tarde|noite)\.$/,
+    'sem nome: só a saudação',
+  );
+  assert.equal(view.querySelector('.hero-sub').textContent.trim(), 'Pronto para começar?');
+  const capture = view.querySelector('#quick-task-form');
+  assert.ok(capture.classList.contains('capture-quiet'));
+  assert.equal(capture.querySelector('#quick-task-title').placeholder, 'Captura rápida: digite e Enter');
+  assert.equal(app.$('#quick-create').dataset.action, 'new-task', 'o topo é o caminho principal');
+  const toggle = view.querySelector('[data-action="today-extra"]');
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+  assert.ok(view.querySelector('.today-extra #daily-note'), 'intenção dentro do que recolhe no celular');
+  assert.equal(view.querySelector('.today-extra .habits-panel'), null, 'hábitos ficam abertos');
+  toggle.click();
+  assert.ok(app.$('#view .today-extra.open'));
+  assert.match(app.$('#view [data-action="today-extra"]').textContent, /Mostrar menos/);
+  const home = normalizeFinance({ categories: [{ id: 'home', label: 'Moradia', color: '#3F6EE8', kind: 'expense' }] });
+  assert.equal(
+    home.categories.find((c) => c.id === 'home').color,
+    '#6cc800',
+    'categoria salva azul aparece na paleta nova',
+  );
+  assert.doesNotMatch(CATEGORY_COLORS.join(), /#3f6ee8|#2b7fb8|#0e9aa7/i);
+  assert.equal(COLOR_LABEL.blue, 'Lima');
 });

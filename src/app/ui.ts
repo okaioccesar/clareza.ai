@@ -43,6 +43,8 @@ export const ui = {
   financeCharts: false,
   /** "Hoje": show every task of the filter instead of the top 3. */
   dayShowAll: false,
+  /** "Hoje" on a phone: intention, scratch and projects open only after "Mostrar mais". */
+  todayExtra: false,
   /** "Semana": the "Sem data" list shows the first few tasks until the person asks for all. */
   weekUndatedAll: false,
 };

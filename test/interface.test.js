@@ -562,9 +562,12 @@ test('Hoje mostra a sequência de dias e o resumo da semana', async (t) => {
   const yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - 1);
   const app = await open(t, { tasks: [{ id: 'y', title: 'Ontem', done: true, completedAt: yesterday.toISOString() }] });
-  assert.match(app.text('.streak'), /1 dia/);
-  assert.match(app.text('.spark-card'), /1\s*em 7 dias/);
-  app.$('.spark-card').click();
+  assert.equal(
+    app.text('.rhythm-line').replace(/\s+/g, ' ').trim(),
+    '1 dia seguido · 1 tarefa concluída nos últimos 7 dias',
+  );
+  assert.equal(app.$('.spark-card'), null, 'sem o mini gráfico');
+  app.$('.rhythm-line').click();
   await tick();
   assert.equal(app.w.location.hash, '#dashboard');
 });

@@ -215,9 +215,15 @@ const drafts = new Map<string, { title: string; date: string }>();
 export const draftKey = () => ui.route.view + '/' + ui.route.id;
 export const captureDrafts = drafts;
 
-export function quickCapture(defaultDate = ui.route.view === 'today' ? dateKey() : ''): Raw {
+/** The inline task field. `quiet` (on "Hoje"): a discreet quick capture, the top button stays the main way to add. */
+export function quickCapture(defaultDate = ui.route.view === 'today' ? dateKey() : '', quiet = false): Raw {
   const draft = drafts.get(draftKey()) ?? { title: '', date: defaultDate };
-  return html`<form class="capture" id="quick-task-form" aria-label="Adicionar tarefa rapidamente" autocomplete="off">
+  return html`<form
+    class="capture ${quiet ? 'capture-quiet' : ''}"
+    id="quick-task-form"
+    aria-label="Captura rápida de tarefa"
+    autocomplete="off"
+  >
     <span class="capture-icon" aria-hidden="true">${icon('plus')}</span>
     <label class="sr-only" for="quick-task-title">Título da nova tarefa</label>
     <input
@@ -225,7 +231,7 @@ export function quickCapture(defaultDate = ui.route.view === 'today' ? dateKey()
       name="title"
       required
       maxlength="200"
-      placeholder="Adicionar tarefa…"
+      placeholder="${quiet ? 'Captura rápida: digite e Enter' : 'Adicionar tarefa…'}"
       value="${draft.title}"
     />
     <label class="capture-date"

@@ -218,6 +218,10 @@ function onClick(event: MouseEvent) {
       ui.dayShowAll = !ui.dayShowAll;
       render();
       break;
+    case 'today-extra':
+      ui.todayExtra = !ui.todayExtra;
+      render();
+      break;
     // "Você": the account card reuses the menu's own buttons.
     case 'edit-profile':
       $('#profile-open').click();

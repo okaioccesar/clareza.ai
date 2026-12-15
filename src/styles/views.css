@@ -2701,3 +2701,213 @@ button.hero-stat:hover {
     position: static;
   }
 }
+
+/* ——— Hoje (Pedido 028) ——— */
+/* Name in the greeting, the invitation smaller below. */
+.today-hero .hero-sub {
+  margin-top: -4px;
+  color: var(--text-2);
+  font-size: 1.05rem;
+  font-weight: 550;
+}
+
+/* Rhythm in one calm line (no card, no mini chart); opens the Painel. */
+.rhythm-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rhythm-line .icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.rhythm-line.active .icon {
+  color: var(--volt-strong);
+}
+
+.rhythm-line:hover {
+  color: var(--text-2);
+}
+
+/* Quick capture on "Hoje": discreet, the top button is the main way to add a task. */
+.capture-quiet {
+  padding-left: 10px;
+  border-color: transparent;
+  border-bottom: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+}
+
+.capture-quiet input:not([type='date']) {
+  min-height: 34px;
+  font-size: 0.88rem;
+}
+
+.capture-quiet .capture-date {
+  display: none; /* on "Hoje" the date is today; the full form ("Nova tarefa") picks another */
+}
+
+.capture-quiet .capture-submit {
+  width: 30px;
+  height: 30px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.capture-quiet .capture-submit:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+/* Filters always on one line: scroll sideways if needed, never a second row. */
+.today-tasks .tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.today-tasks .tabs::-webkit-scrollbar {
+  display: none;
+}
+
+/* Desktop: intention, scratch and projects always open in the side column. */
+.today-extra {
+  display: contents;
+}
+
+.today-extra-toggle {
+  display: none;
+}
+
+/* One column (phone, tablet): tasks, then habits, then money; intention, scratch and projects
+   behind "Mostrar mais". The columns dissolve so the panels can be ordered by importance. */
+@media (max-width: 1080px) {
+  .today-grid {
+    gap: 20px;
+  }
+
+  .today-grid .today-main,
+  .today-grid .today-side,
+  .today-grid .today-more {
+    display: contents;
+  }
+
+  .today-hero {
+    order: 1;
+  }
+  .today-tasks {
+    order: 2;
+  }
+  .today-more-title {
+    order: 3;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .today-grid .habits-panel {
+    order: 4;
+  }
+  .today-grid .money-today {
+    order: 5;
+  }
+  .today-more .priorities {
+    order: 6;
+  }
+  .today-more .callout {
+    order: 7;
+  }
+  .today-grid .joey-action {
+    order: 8;
+  }
+  .today-grid .week-strip {
+    order: 9;
+  }
+  .today-grid .suggestions {
+    order: 10;
+  }
+  .today-extra-toggle {
+    order: 11;
+  }
+  .today-extra {
+    order: 12;
+  }
+
+  .today-extra-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-weight: 650;
+    text-align: left;
+  }
+
+  .today-extra-toggle small {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .today-extra-toggle .icon {
+    width: 16px;
+    height: 16px;
+    color: var(--muted);
+    transform: rotate(90deg);
+    transition: transform var(--fast) var(--ease);
+  }
+
+  .today-extra-toggle[aria-expanded='true'] .icon {
+    transform: rotate(-90deg);
+  }
+
+  .today-extra {
+    display: none;
+  }
+
+  .today-extra.open {
+    display: grid;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 760px) {
+  .today-tasks .tabs {
+    gap: 2px;
+  }
+
+  .today-tasks .tabs button {
+    gap: 4px;
+    min-height: 32px;
+    padding: 0 6px;
+    font-size: 0.76rem;
+  }
+
+  .today-tasks .tabs .count {
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    font-size: 0.68rem;
+  }
+}
