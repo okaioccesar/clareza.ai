@@ -26,13 +26,12 @@ test('Semana: “Sem data” mostra 5 tarefas e “Ver todas”; contagem do dia
   assert.equal(app.text('.day-column.today .day-heading .count').trim(), '1/2');
 });
 
-test('Você: cartão da conta com tema, Ajustes e entrar/sair no topo do Meu espaço', async (t) => {
+test('Você: cartão da conta com Ajustes (onde fica o tema) e entrar/sair no topo do Meu espaço', async (t) => {
   const app = await open(t);
   await app.go('#space');
   const card = app.$('.you-card');
   assert.ok(card);
-  assert.ok(card.querySelector('[data-theme-choice="light"]'));
-  assert.ok(card.querySelector('[data-theme-choice="dark"]'));
+  assert.equal(card.querySelector('[data-theme-choice]'), null, 'o tema mora nas preferências');
   assert.ok(card.querySelector('[data-action="open-settings"]'));
   assert.ok(card.querySelector('[data-account-action="logout"]'), 'conta conectada: Sair');
   card.querySelector('[data-action="open-settings"]').click();

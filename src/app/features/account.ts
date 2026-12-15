@@ -205,7 +205,10 @@ function displayName(): string {
 function update() {
   updateAccess();
   const signedIn = !!account;
-  setStatus(signedIn || connecting ? MESSAGES[phase] : localMode ? 'Modo local' : MESSAGES.local);
+  setStatus(
+    signedIn || connecting ? MESSAGES[phase] : localMode ? 'Modo local' : MESSAGES.local,
+    signedIn && ['offline', 'conflict', 'expired', 'error'].includes(phase),
+  );
   const before = `${profile.name}|${profile.email}|${profile.signedIn}|${profile.status}`;
   profile.name = displayName();
   profile.email = account?.email || '';

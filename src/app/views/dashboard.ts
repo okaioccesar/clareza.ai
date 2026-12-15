@@ -16,6 +16,7 @@ import { html, type Raw } from '../dom.ts';
 import { icon, type IconName } from '../icons.ts';
 import { find, store } from '../store.ts';
 import { ui } from '../ui.ts';
+import { decimal } from '../format.ts';
 import { pageHeading } from '../components/common.ts';
 import { barChart, donutChart, heatmapChart, meterList, type Slice } from '../components/charts.ts';
 
@@ -87,7 +88,7 @@ export function dashboardView(): Raw {
       <div class="section-heading">
         <div>
           <h2>Tarefas concluídas</h2>
-          <p class="small muted">${total} em ${range} dias · média de ${(total / range).toFixed(1)} por dia</p>
+          <p class="small muted">${total} em ${range} dias · média de ${decimal(total / range)} por dia</p>
         </div>
         <div class="segmented" role="group" aria-label="Período">
           ${RANGES.map((r) => html`<button type="button" data-action="stats-range" data-range="${r}" aria-pressed="${r === range}">${r}d</button>`)}

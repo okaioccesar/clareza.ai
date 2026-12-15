@@ -371,7 +371,8 @@
 
 .save-status {
   margin-right: 4px;
-  color: var(--faint);
+  color: var(--danger);
+  font-weight: 600;
   font-size: 0.78rem;
   white-space: nowrap;
 }

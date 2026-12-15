@@ -35,7 +35,7 @@ const SUGGESTED_AREAS: [string, string][] = [
 ];
 
 /**
- * "Você" on the phone opens this screen: who is signed in, the theme, settings and sign out at the
+ * "Você" on the phone opens this screen: who is signed in, settings (with the theme) and sign out at the
  * top, instead of hidden in the menu (☰). The buttons reuse the menu's own actions.
  */
 export function youCard(): Raw {
@@ -47,11 +47,6 @@ export function youCard(): Raw {
       .slice(0, 2)
       .map((word) => word[0]!.toUpperCase())
       .join('') || 'EU';
-  const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
-  const themeButton = (value: 'light' | 'dark', label: string, symbol: 'sun' | 'moon') =>
-    html`<button type="button" data-theme-choice="${value}" aria-pressed="${String(theme === value)}">
-      ${icon(symbol)}${label}
-    </button>`;
   return html`<section class="you-card" aria-label="Sua conta">
     <div class="you-who">
       <button type="button" class="avatar you-avatar" data-action="edit-profile" aria-label="Editar meu perfil">
@@ -70,10 +65,9 @@ export function youCard(): Raw {
       }
     </div>
     <div class="you-actions">
-      <div class="segmented you-theme" role="group" aria-label="Tema">
-        ${themeButton('light', 'Claro', 'sun')}${themeButton('dark', 'Escuro', 'moon')}
-      </div>
-      <button type="button" class="button secondary" data-action="open-settings">${icon('settings')}Ajustes</button>
+      <button type="button" class="button secondary" data-action="open-settings">
+        ${icon('settings')}Ajustes e tema
+      </button>
     </div>
     <nav class="you-links" aria-label="Mais telas">
       ${(

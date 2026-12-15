@@ -50,3 +50,8 @@ export function greeting(now = new Date()): string {
   const hour = now.getHours();
   return hour < 5 ? 'Boa noite' : hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
 }
+
+/** One decimal with a comma, as written in Portuguese: 0.7 → "0,7", 2 → "2". */
+export function decimal(n: number, digits = 1): string {
+  return n.toLocaleString('pt-BR', { maximumFractionDigits: digits });
+}

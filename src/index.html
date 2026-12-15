@@ -58,26 +58,6 @@
             ><svg class="brand-mark" aria-hidden="true"><use href="#brand-mark" /></svg
             ><span class="brand-name">%BRAND%</span></a
           >
-          <div class="theme-switch" role="group" aria-label="Aparência">
-            <button
-              type="button"
-              data-theme-choice="light"
-              aria-label="Tema claro"
-              aria-pressed="false"
-              title="Tema claro"
-            >
-              <span data-icon="sun"></span>
-            </button>
-            <button
-              type="button"
-              data-theme-choice="dark"
-              aria-label="Tema escuro"
-              aria-pressed="false"
-              title="Tema escuro"
-            >
-              <span data-icon="moon"></span>
-            </button>
-          </div>
         </div>
         <div class="landing-copy">
           <h1>Boas-vindas ao <span class="wordmark">joey</span></h1>
@@ -182,27 +162,7 @@
             ><strong id="breadcrumb">Hoje</strong>
           </div>
           <div class="topbar-actions">
-            <span id="save-status" class="save-status" role="status">Salvo localmente</span>
-            <div class="theme-switch" role="group" aria-label="Aparência">
-              <button
-                type="button"
-                data-theme-choice="light"
-                aria-label="Tema claro"
-                aria-pressed="false"
-                title="Tema claro"
-              >
-                <span data-icon="sun"></span>
-              </button>
-              <button
-                type="button"
-                data-theme-choice="dark"
-                aria-label="Tema escuro"
-                aria-pressed="false"
-                title="Tema escuro"
-              >
-                <span data-icon="moon"></span>
-              </button>
-            </div>
+            <span id="save-status" class="save-status" role="status" hidden>Salvo localmente</span>
             <button
               id="joey-open"
               class="button ghost"
@@ -324,11 +284,11 @@
         <h2 id="settings-title">Seu espaço, do seu jeito.</h2>
         <section class="settings-section">
           <label class="setting-row" for="theme-preference"
-            ><span><strong>Aparência</strong><small>Escolha um tema ou acompanhe o dispositivo.</small></span
+            ><span><strong>Aparência</strong><small>Escuro é o padrão do Joey.</small></span
             ><select id="theme-preference" data-theme-picker>
-              <option value="system">Sistema</option>
-              <option value="light">Claro</option>
               <option value="dark">Escuro</option>
+              <option value="light">Claro</option>
+              <option value="system">Sistema</option>
             </select></label
           >
         </section>

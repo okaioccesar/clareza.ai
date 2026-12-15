@@ -8,10 +8,12 @@
   type Preference = 'light' | 'dark' | 'system';
   const system = window.matchMedia('(prefers-color-scheme: dark)');
   const root = document.documentElement;
-  let preference: Preference = 'system';
+  let preference: Preference = 'dark';
   let transition: ReturnType<typeof setTimeout> | undefined;
 
-  const normalize = (value: unknown): Preference => (value === 'light' || value === 'dark' ? value : 'system');
+  // Joey is dark by default (Pedido 022): light and "Sistema" are choices in Preferências.
+  const normalize = (value: unknown): Preference =>
+    value === 'light' || value === 'system' ? value : 'dark';
 
   function stopTransition() {
     clearTimeout(transition);
@@ -55,7 +57,7 @@
   try {
     preference = normalize(localStorage.getItem(STORAGE_KEY));
   } catch {
-    preference = 'system';
+    preference = 'dark';
   }
   apply(preference);
 

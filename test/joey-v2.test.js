@@ -63,3 +63,10 @@ test('Tarefas e Semana sem um segundo botão “Nova tarefa” no título', asyn
   await app.go('#week');
   assert.equal(app.$('#view .page-heading [data-action="new-task"]'), null);
 });
+
+test('números com vírgula decimal', async () => {
+  const { decimal } = await import('../src/app/format.ts');
+  assert.equal(decimal(0.7), '0,7');
+  assert.equal(decimal(2), '2');
+  assert.equal(decimal(10 / 3), '3,3');
+});

@@ -79,19 +79,21 @@ test('sistema acompanha o dispositivo; seleção manual persiste até restaurar 
   assert.equal(app.root.dataset.theme, 'dark');
 });
 
-test('remover a preferência ou limpar o armazenamento em outra aba restaura o sistema', (t) => {
-  const app = setup(t, { stored: 'dark' });
+test('sem preferência o Joey abre escuro; limpar em outra aba volta ao escuro', (t) => {
+  const fresh = setup(t);
+  assert.equal(fresh.root.dataset.theme, 'dark', 'padrão escuro mesmo com o sistema claro');
+  const app = setup(t, { stored: 'light' });
   app.storage('clareza.theme', null);
-  assert.equal(app.root.dataset.theme, 'light');
-  app.storage('clareza.theme', 'dark');
+  assert.equal(app.root.dataset.theme, 'dark');
+  app.storage('clareza.theme', 'light');
   app.storage(null, null);
-  assert.equal(app.root.dataset.theme, 'light');
-  app.storage('unrelated', 'dark');
-  assert.equal(app.root.dataset.theme, 'light');
+  assert.equal(app.root.dataset.theme, 'dark');
+  app.storage('unrelated', 'light');
+  assert.equal(app.root.dataset.theme, 'dark');
 });
 
 test('teclado interrompe movimento e alterna o tema imediatamente', (t) => {
-  const app = setup(t);
+  const app = setup(t, { stored: 'light' });
   app
     .$('#landing [data-theme-choice="dark"]')
     .dispatchEvent(new app.w.MouseEvent('click', { bubbles: true, detail: 1 }));
@@ -105,8 +107,9 @@ test('teclado interrompe movimento e alterna o tema imediatamente', (t) => {
 
 test('armazenamento indisponível ou preferência inválida não impede alternar temas', (t) => {
   const app = setup(t, { storageUnavailable: true });
-  app.$('#landing [data-theme-choice="dark"]').click();
   assert.equal(app.root.dataset.theme, 'dark');
+  app.$('#landing [data-theme-choice="light"]').click();
+  assert.equal(app.root.dataset.theme, 'light');
   const invalid = setup(t, { stored: 'invalid', systemDark: true });
   assert.equal(invalid.root.dataset.theme, 'dark');
 });

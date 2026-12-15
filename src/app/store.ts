@@ -49,9 +49,15 @@ export const store = {
   },
 };
 
-export function setStatus(text: string) {
+/**
+ * The save/sync status in the top bar. It stays hidden while everything is fine ("Sincronizado",
+ * "Salvo localmente"): it only appears when something needs attention (Pedido 022).
+ */
+export function setStatus(text: string, problem = false) {
   const status = maybe('#save-status');
-  if (status) status.textContent = text;
+  if (!status) return;
+  status.textContent = text;
+  status.hidden = !problem;
 }
 
 /** Reports persistence errors to the UI (registered by the toast module). */
@@ -73,7 +79,7 @@ export function saveGuest(): boolean {
     setStatus('Salvo localmente');
     return true;
   } catch {
-    setStatus('Falha ao salvar');
+    setStatus('Falha ao salvar', true);
     fail('Não foi possível salvar. Exporte seu espaço para preservar as alterações.');
     return false;
   }

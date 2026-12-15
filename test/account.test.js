@@ -42,6 +42,7 @@ test('alterações offline sobrevivem na cópia da conta e são enviadas quando 
   await tick();
   assert.equal(app.remote.data.tasks[0].title, 'Tarefa offline');
   assert.equal(app.text('#save-status'), 'Sincronizado');
+  assert.equal(app.$('#save-status').hidden, true, 'sincronizado não aparece no topo');
 });
 
 test('conflito exige escolha e guarda cópia antes de carregar a versão remota', async (t) => {
@@ -110,6 +111,7 @@ test('uma sessão de outra conta não pode receber alterações da conta anterio
   await app.sync();
   assert.equal(app.writes.length, 0);
   assert.equal(app.text('#save-status'), 'Entre novamente para sincronizar');
+  assert.equal(app.$('#save-status').hidden, false, 'problema de sincronização aparece');
   assert.equal(cached(app).dirty, true);
 });
 

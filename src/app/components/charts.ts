@@ -4,7 +4,7 @@
  */
 import type { DayCount } from '../../core/stats.ts';
 import { esc, html, raw, type Raw } from '../dom.ts';
-import { shortDate, weekday } from '../format.ts';
+import { decimal, shortDate, weekday } from '../format.ts';
 
 const plural = (n: number) => `${n} ${n === 1 ? 'tarefa' : 'tarefas'}`;
 
@@ -14,7 +14,7 @@ export interface ChartFormat {
   axis: (n: number) => string;
   average: (n: number) => string;
 }
-const TASKS: ChartFormat = { value: plural, axis: String, average: (n) => n.toFixed(1) };
+const TASKS: ChartFormat = { value: plural, axis: String, average: (n) => decimal(n) };
 
 /** A "nice" axis maximum: 1, 2, 5, 10, 20, 50… */
 function niceMax(value: number): number {
