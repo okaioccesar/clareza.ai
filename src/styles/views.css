@@ -208,6 +208,8 @@
 .week-board {
   display: grid;
   grid-template-columns: repeat(7, minmax(140px, 1fr));
+  /* Each day is as tall as its tasks: no tall empty columns (Pedido 030). */
+  align-items: start;
   gap: 10px;
   overflow-x: auto;
   padding-bottom: 8px;
@@ -219,7 +221,7 @@
   flex-direction: column;
   min-width: 0;
   gap: 8px;
-  min-height: 320px;
+  min-height: 0;
   padding: 12px 10px;
   border-radius: var(--radius-lg);
   background: var(--bg-sunken);
@@ -309,15 +311,14 @@
   max-width: 100%;
 }
 
-.day-add {
-  display: flex;
+/* "+" in each day's heading adds a task on that day. */
+.day-heading {
   align-items: center;
-  gap: 6px;
-  margin-top: auto;
-  padding: 8px 6px;
-  border-radius: var(--radius-sm);
-  color: var(--faint);
-  font-size: 0.82rem;
+}
+
+.day-add {
+  flex: none;
+  color: var(--muted);
 }
 
 .day-add:hover {
@@ -326,8 +327,16 @@
 }
 
 .day-add .icon {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
+}
+
+/* An empty day: a quiet line, not a big empty box. */
+.day-empty {
+  margin: 0;
+  padding: 2px 4px 4px;
+  color: var(--faint);
+  font-size: 0.8rem;
 }
 
 .week-undated-hint {
@@ -736,10 +745,6 @@
 
   .day-column.past:not(:has(.week-task)) {
     display: none;
-  }
-
-  .day-add {
-    margin-top: 0;
   }
 
   .board {

@@ -78,18 +78,18 @@ export function weekView(): Raw {
         >
           <div class="day-heading">
             <span>${weekday(date)}</span
-            ><strong>${Number(date.slice(-2))}</strong>${tasks.length ? dayCount(tasks) : ''}
+            ><strong>${Number(date.slice(-2))}</strong>${tasks.length ? dayCount(tasks) : ''}<button
+              type="button"
+              class="icon-button small day-add"
+              data-action="new-task"
+              data-date="${date}"
+              aria-label="Adicionar tarefa em ${dateLabel(date)}"
+              title="Adicionar neste dia"
+            >
+              ${icon('plus')}
+            </button>
           </div>
-          ${tasks.map(weekTask)}
-          <button
-            type="button"
-            class="day-add"
-            data-action="new-task"
-            data-date="${date}"
-            aria-label="Adicionar tarefa em ${dateLabel(date)}"
-          >
-            ${icon('plus')}Adicionar
-          </button>
+          ${tasks.length ? tasks.map(weekTask) : html`<p class="day-empty">${date < today ? '—' : 'Livre'}</p>`}
         </section>`;
       })}
     </div>
