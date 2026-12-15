@@ -56,7 +56,7 @@ export function weekView(): Raw {
       '',
       'Faça espaço na agenda.',
       'Distribua as tarefas nos dias. Arraste para mudar o prazo.',
-      html`${ui.weekOffset === 0 || isReviewDue(data) ? button('Revisar semana', 'nav-review', 'secondary', 'sparkle') : ''}${button('Nova tarefa', 'new-task', 'primary', 'plus')}`,
+      ui.weekOffset === 0 || isReviewDue(data) ? button('Revisar semana', 'nav-review', 'secondary', 'sparkle') : '',
     )}
     <div class="week-controls">
       <button type="button" class="icon-button" data-action="week-prev" aria-label="Semana anterior">

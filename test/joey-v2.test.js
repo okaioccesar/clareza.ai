@@ -37,3 +37,29 @@ test('rótulo da semana revisada: passada na segunda, atual nos outros dias', ()
   assert.match(reviewWeekLabel(last, addDays(last, 6), monday), /^Semana passada · /);
   assert.match(reviewWeekLabel(monday, addDays(monday, 6), addDays(monday, 2)), /^Esta semana · /);
 });
+
+test('Hoje: um caminho só de nova tarefa, Joey como ação do assistente e saldo uma vez', async (t) => {
+  const app = await open(t, {
+    tasks: [{ id: 'a', title: 'Ligar para o contador', date: today }],
+    finance: { accounts: [{ id: 'b', name: 'Banco', kind: 'checking', color: 'blue', openingBalance: 100000 }] },
+  });
+  await app.go('#today');
+  const view = app.$('#view');
+  assert.equal(view.querySelectorAll('[data-action="new-task"]').length, 0, 'sem “+ Nova tarefa” na tela');
+  assert.ok(view.querySelector('#quick-task-title'), 'fica o campo “Adicionar tarefa…”');
+  const more = view.querySelector('.today-more');
+  assert.equal(more.querySelector('.today-more-title').textContent.trim(), 'Mais do seu dia');
+  assert.doesNotMatch(more.textContent, /Progresso, hábitos, dinheiro e notas/);
+  assert.match(more.querySelector('.joey-action').textContent, /Organizar meu dia com o Joey/);
+  assert.equal(app.text('#view').match(/R\$\s1\.000,00/g).length, 1, 'saldo aparece uma vez');
+  assert.equal(view.querySelectorAll('.progress-ring').length, 0, 'progresso só na barra do topo');
+  assert.match(app.text('.day-progress-label'), /0% do dia/);
+});
+
+test('Tarefas e Semana sem um segundo botão “Nova tarefa” no título', async (t) => {
+  const app = await open(t);
+  await app.go('#all');
+  assert.equal(app.$('#view .page-heading [data-action="new-task"]'), null);
+  await app.go('#week');
+  assert.equal(app.$('#view .page-heading [data-action="new-task"]'), null);
+});

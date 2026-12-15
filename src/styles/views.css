@@ -768,13 +768,37 @@
   }
 }
 
-/* ——— Today: minimal (greeting, one line, the 3 tasks that matter) ——— */
-.today-minimal {
+/* ——— Today: one grid (main 8 + side 4 on wide screens), same container as every screen ——— */
+.today-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+  align-items: start;
+  gap: 32px;
+  margin-top: 8px;
+}
+
+.today-main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 26px;
-  max-width: 640px;
-  margin: 8px auto 28px;
+  align-content: start;
+  gap: 28px;
+  min-width: 0;
+}
+
+.today-side {
+  position: sticky;
+  top: 80px;
+}
+
+@media (max-width: 1080px) {
+  .today-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .today-side {
+    position: static;
+  }
 }
 
 .today-hero {
@@ -784,19 +808,34 @@
 }
 
 .today-hero h1 {
-  font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.4rem);
-  line-height: 1.02;
-}
-
-.today-hero .hero-line {
-  display: block;
+  font-size: clamp(2.1rem, 1.5rem + 1.6vw, 2.9rem);
+  line-height: 1.05;
+  text-wrap: balance;
 }
 
 .today-hero .lead {
   color: var(--muted);
 }
 
-/* Progress as light: a thin lime line that fills during the day. */
+/* Progress as light: a thin lime line that fills during the day, with its label. */
+.day-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.day-progress-row .day-progress {
+  flex: 1;
+}
+
+.day-progress-label {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .day-progress {
   height: 4px;
   overflow: hidden;
@@ -867,53 +906,99 @@
 }
 
 .today-more {
-  margin: 0 0 24px;
+  display: grid;
+  gap: 16px;
+  padding-top: 24px;
   border-top: 1px solid var(--border);
 }
 
-/* Always open (the person asked to see it without opening/closing). */
-.today-more-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 20px 0 8px;
-}
-
-.today-more-heading h2 {
+/* Aligned with the column, no generic subtitle. */
+.today-more-title {
   margin: 0;
+  font: 750 1.15rem var(--font-display);
+  letter-spacing: -0.02em;
 }
 
-.today-more-body {
+/* The assistant's action: Joey's head in a volt badge, one clear line, an arrow. */
+.joey-action {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 16px 12px 12px;
+  border: 1px solid color-mix(in srgb, var(--volt) 28%, var(--border));
+  border-radius: var(--radius-lg);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--volt) 9%, var(--surface)), var(--surface));
+  color: var(--text);
+  text-align: left;
+  transition:
+    border-color var(--fast) var(--ease),
+    background var(--fast) var(--ease);
+}
+
+.joey-action:hover {
+  border-color: var(--volt);
+}
+
+.joey-action > span:nth-child(2) {
   display: grid;
-  gap: 18px;
-  padding-top: 6px;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
 }
 
-.today-more .hero-stats {
-  padding: 14px;
-  border-radius: var(--radius-xl);
-  background: var(--ink);
-  color: #f1f2ec;
+.joey-action strong {
+  font-weight: 650;
 }
 
-.hero-stats {
+.joey-action small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.joey-action > .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--volt-strong);
+}
+
+.joey-action-face {
   display: grid;
-  gap: 10px;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 12px;
+  background: var(--volt);
+  color: var(--ink);
+}
+
+.joey-action-face .icon {
+  width: 24px;
+  height: 24px;
+}
+
+/* Rhythm (streak + last 7 days) in the side column: one card, two rows. */
+.rhythm {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
 }
 
 .hero-stat {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 14px 16px;
-  border: 1px solid rgb(255 255 255 / 0.08);
-  border-radius: var(--radius-lg);
-  background: rgb(255 255 255 / 0.05);
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface-2);
   color: inherit;
   text-align: left;
+}
+
+button.hero-stat:hover {
+  background: var(--surface-hover);
 }
 
 .hero-stat > div {
@@ -922,29 +1007,13 @@
 }
 
 .hero-stat strong {
-  font: 800 1.15rem var(--font-display);
+  font: 800 1.1rem var(--font-display);
   letter-spacing: -0.02em;
 }
 
 .hero-stat span {
-  color: #a3a59b;
+  color: var(--muted);
   font-size: 0.82rem;
-}
-
-.hero-stats .progress-ring > span {
-  color: #a3a59b;
-}
-
-.hero-stats .progress-ring strong {
-  color: #fff;
-}
-
-.hero-stats .ring-track {
-  stroke: rgb(255 255 255 / 0.1);
-}
-
-.hero-stats .ring-value {
-  stroke: var(--volt);
 }
 
 .streak-icon {
@@ -954,13 +1023,13 @@
   height: 44px;
   flex: none;
   border-radius: 14px;
-  background: rgb(255 255 255 / 0.08);
-  color: #a3a59b;
+  background: var(--bg-sunken);
+  color: var(--muted);
 }
 
 .streak.active .streak-icon {
-  background: var(--orange);
-  color: #fff;
+  background: var(--accent-soft);
+  color: var(--volt-strong);
 }
 
 .streak-icon .icon {
@@ -971,10 +1040,6 @@
 .spark-card {
   justify-content: space-between;
   transition: background var(--fast) var(--ease);
-}
-
-.spark-card:hover {
-  background: rgb(255 255 255 / 0.1);
 }
 
 .spark-card > div {
@@ -988,7 +1053,7 @@
 }
 
 .spark .bar {
-  fill: rgb(255 255 255 / 0.25);
+  fill: var(--border-strong);
 }
 
 .spark .bar.today {
@@ -1353,10 +1418,6 @@
 }
 
 @media (max-width: 1080px) {
-  .hero-stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1367,17 +1428,12 @@
 }
 
 @media (max-width: 760px) {
-  .today-minimal {
+  .today-main {
     gap: 22px;
-    margin-top: 0;
   }
 
   .today-hero h1 {
     font-size: 2.05rem;
-  }
-
-  .hero-stats {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .dashboard-grid {

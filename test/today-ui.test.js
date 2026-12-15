@@ -60,7 +60,7 @@ test('dia vazio recebe sugestões e traz para hoje', async (t) => {
   assert.equal(app.data().tasks[0].date, today);
 });
 
-test('resumo do dinheiro na Hoje: total, espécie, entradas e contas vencendo', async (t) => {
+test('resumo do dinheiro na Hoje: saldo só no topo, entradas e contas vencendo', async (t) => {
   const app = await open(t, {
     finance: {
       accounts: [
@@ -83,8 +83,9 @@ test('resumo do dinheiro na Hoje: total, espécie, entradas e contas vencendo', 
   });
   await app.go('#today');
   const panel = app.text('.money-today');
-  assert.match(panel, /Total disponível\s*R\$\s3\.510,00/);
-  assert.match(panel, /Em espécie\s*R\$\s10,00/);
+  // The balance lives only in the top line; the panel does not repeat it.
+  assert.match(app.text('.money-line'), /Disponível\s*R\$\s3\.510,00/);
+  assert.doesNotMatch(panel, /disponível/i);
   assert.match(panel, /Entrou no mês/);
   assert.match(panel, /1\.000,00/);
   assert.match(panel, /Internet/);
@@ -99,7 +100,7 @@ test('Hoje minimalista: só as 3 tarefas que importam, com "ver todas"', async (
   app.$('[data-action="day-all"]').click();
   assert.equal(app.$$('.day-results [data-task-row]').length, 5);
   assert.equal(app.$('.voice-button'), null, 'sem o botão de voz grande no meio da Hoje');
-  assert.doesNotMatch(app.text('.today-minimal'), /Diga “adicionar tarefa”/);
+  assert.doesNotMatch(app.text('.today-main'), /Diga “adicionar tarefa”/);
 });
 
 test('o canguru no topo abre o painel com Falar e Escrever; Esc e toque fora fecham', async (t) => {
