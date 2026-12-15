@@ -1,6 +1,7 @@
 import type { Finance } from './finance.ts';
 import type { Milestone } from './milestones.ts';
 import type { Habit } from './habits.ts';
+import type { JoeyLogEntry } from './joey-log.ts';
 
 /** Shared data model. The workspace is stored as one JSON document (format version 3). */
 
@@ -109,4 +110,6 @@ export interface Workspace {
   finance: Finance;
   habits: Habit[];
   milestones: Milestone[];
+  /** "O que o Joey fez": what the assistant created or organized, with undo (Pedido 030). */
+  joeyLog: JoeyLogEntry[];
 }

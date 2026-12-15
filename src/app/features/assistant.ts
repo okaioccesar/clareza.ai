@@ -13,6 +13,9 @@ import { dateLabel } from '../format.ts';
 import { render } from '../render.ts';
 import { LOCKED_EVENT } from '../session.ts';
 import { accountService } from './account.ts';
+import { logJoey } from '../../core/joey-log.ts';
+import { newId } from '../../core/workspace.ts';
+import { joeyHistory, setJoeyState } from './joey.ts';
 
 type Status = 'pending' | 'applied' | 'discarded' | 'undone';
 interface Message {
@@ -105,7 +108,29 @@ function proposal(message: Message) {
       const result = applyPlan(plan, store.data);
       const previous = store.data;
       store.replace(result.next);
+      // "O que o Joey fez": the created tasks and the previous date/priority of the changed ones.
+      const existed = new Set(previous.tasks.map((t) => t.id));
+      const created = result.next.tasks
+        .filter((t) => !existed.has(t.id))
+        .map((t) => ({ type: 'task' as const, id: t.id }));
+      const changes = plan.actions
+        .filter((a) => a.type === 'update' && a.id)
+        .map((a) => previous.tasks.find((t) => t.id === a.id))
+        .filter((t) => !!t)
+        .map((t) => ({ id: t.id, date: t.date, priority: t.priority }));
+      const entry = logJoey(
+        store.data,
+        {
+          kind: 'plan',
+          source: 'ia',
+          label: plan.actions.length === 1 ? plan.actions[0]!.title : `Proposta com ${plan.actions.length} mudanças`,
+          created,
+          changes,
+        },
+        newId(),
+      );
       if (!save()) return store.replace(previous);
+      setJoeyState('confirming');
       message.status = 'applied';
       render();
       const status = element('p', 'chat-plan-status', 'Proposta aplicada.');
@@ -120,7 +145,8 @@ function proposal(message: Message) {
             'O espaço mudou depois da proposta. Ajuste as tarefas individualmente para preservar suas alterações.',
           );
         const current = store.data;
-        store.replace(result.before);
+        store.replace(structuredClone(result.before));
+        store.data.joeyLog.push({ ...entry, undone: true });
         if (!save()) {
           store.replace(current);
           return void addMessage('assistant', 'Não foi possível salvar. As alterações da proposta foram mantidas.');
@@ -295,12 +321,37 @@ async function submit(raw: string) {
   }
 }
 
+/** "Conversa" or "O que o Joey fez" inside the assistant. */
+export function showAssistantTab(tab: 'chat' | 'history') {
+  const history = tab === 'history';
+  all<HTMLElement>('[data-assistant-tab]').forEach((b) =>
+    b.setAttribute('aria-pressed', String(b.dataset.assistantTab === tab)),
+  );
+  const box = $('#joey-history');
+  box.hidden = !history;
+  if (history) box.innerHTML = joeyHistory().html;
+  for (const selector of [
+    '#assistant-messages',
+    '.assistant-suggestions',
+    '#assistant-form',
+    '#assistant-availability',
+  ])
+    $(selector).hidden = history;
+}
+
+/** Opens the assistant on "O que o Joey fez". */
+export function openJoeyHistory() {
+  openAssistant();
+  showAssistantTab('history');
+}
+
 export function openAssistant(prompt = '') {
   if (!messages.length) welcome();
   // "Conversar com o Joey" lives in the small Joey panel: swap it for the full assistant.
   document.querySelector<HTMLDialogElement>('#joey-panel')?.close();
   const dialog = $<HTMLDialogElement>('#assistant-dialog');
   if (!dialog.open) dialog.showModal();
+  showAssistantTab('chat');
   if (prompt) input().value = prompt;
   syncButtons();
   input().focus();
@@ -309,6 +360,13 @@ export function openAssistant(prompt = '') {
 
 export function setupAssistant() {
   $('#assistant-open').addEventListener('click', () => openAssistant());
+  $('#joey-history-open').addEventListener('click', openJoeyHistory);
+  all<HTMLElement>('[data-assistant-tab]').forEach((button) =>
+    button.addEventListener('click', () => {
+      showAssistantTab(button.dataset.assistantTab as 'chat' | 'history');
+      if (button.dataset.assistantTab === 'chat') input().focus();
+    }),
+  );
   $('#assistant-form').addEventListener('submit', (event) => {
     event.preventDefault();
     submit(input().value);

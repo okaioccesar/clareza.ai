@@ -21,6 +21,7 @@ import { setupFinance } from './features/finance.ts';
 import { setupHabits } from './features/habits.ts';
 import { setupCalendar } from './features/calendar.ts';
 import { setupVoice } from './features/voice.ts';
+import { setupJoey } from './features/joey.ts';
 
 function start() {
   loadGuest();
@@ -44,6 +45,7 @@ function start() {
   setupFinance();
   setupHabits();
   setupCalendar();
+  setupJoey();
   setupVoice();
 
   window.addEventListener('hashchange', readRoute);

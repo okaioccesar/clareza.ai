@@ -171,7 +171,7 @@
               aria-haspopup="dialog"
               aria-controls="joey-panel"
             >
-              <span data-icon="joey"></span><span class="label">Joey</span>
+              <span class="joey-avatar sm" data-joey-avatar data-state="idle"></span><span class="label">Joey</span>
             </button>
             <button
               id="quick-create"
@@ -289,6 +289,16 @@
               <option value="dark">Escuro</option>
               <option value="light">Claro</option>
               <option value="system">Sistema</option>
+            </select></label
+          >
+          <label class="setting-row" for="joey-voice-preference"
+            ><span
+              ><strong>Voz do Joey</strong
+              ><small>Ele confirma em voz alta o que anotou. Usa a voz do aparelho.</small></span
+            ><select id="joey-voice-preference">
+              <option value="falar">Quando eu usar Falar</option>
+              <option value="sempre">Sempre</option>
+              <option value="nunca">Nunca</option>
             </select></label
           >
         </section>
@@ -607,7 +617,10 @@
             <span data-icon="x"></span>
           </button>
         </div>
-        <h2 id="joey-panel-title">O que você quer lembrar?</h2>
+        <div class="joey-panel-hero">
+          <span class="joey-avatar lg" data-joey-avatar data-state="idle"></span>
+          <h2 id="joey-panel-title">O que você quer lembrar?</h2>
+        </div>
         <div class="joey-choices">
           <button type="button" class="joey-choice" id="joey-speak" data-voice="start" aria-pressed="false">
             <span data-icon="mic"></span><strong>Falar</strong><small>Toque e diga a tarefa</small>
@@ -630,21 +643,39 @@
             <span data-icon="send"></span>
           </button>
         </form>
+        <!-- Money said or typed to the Joey is only saved after this confirmation (Pedido 030). -->
+        <div id="joey-confirm" class="joey-confirm" hidden>
+          <p id="joey-confirm-text"></p>
+          <div class="joey-confirm-actions">
+            <button type="button" class="button primary" id="joey-confirm-yes">Confirmar</button
+            ><button type="button" class="button secondary" id="joey-confirm-edit">Editar</button>
+          </div>
+        </div>
         <p id="joey-status" class="joey-status" role="status" aria-live="polite"></p>
-        <button type="button" id="assistant-open" class="text-button joey-chat-link">Conversar com o Joey</button>
+        <div class="joey-links">
+          <button type="button" id="assistant-open" class="text-button joey-chat-link">Conversar com o Joey</button
+          ><button type="button" id="joey-history-open" class="text-button joey-chat-link">O que o Joey fez</button>
+        </div>
       </div>
     </dialog>
 
     <dialog id="assistant-dialog" class="dialog assistant-dialog" aria-labelledby="assistant-title">
       <div class="dialog-top">
         <div>
-          <span class="eyebrow assistant-eyebrow"><span data-icon="joey"></span>Joey</span>
+          <span class="eyebrow assistant-eyebrow"
+            ><span class="joey-avatar md" data-joey-avatar data-state="idle"></span>Joey</span
+          >
           <h2 id="assistant-title">Como posso ajudar?</h2>
         </div>
         <button type="button" class="icon-button" data-close aria-label="Fechar o Joey">
           <span data-icon="x"></span>
         </button>
       </div>
+      <div class="segmented assistant-tabs" role="group" aria-label="Assistente">
+        <button type="button" data-assistant-tab="chat" aria-pressed="true">Conversa</button
+        ><button type="button" data-assistant-tab="history" aria-pressed="false">O que o Joey fez</button>
+      </div>
+      <section id="joey-history" class="joey-history" aria-label="O que o Joey fez" hidden></section>
       <p id="assistant-availability" class="small muted" role="status"></p>
       <div
         id="assistant-messages"

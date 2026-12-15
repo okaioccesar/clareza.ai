@@ -1,14 +1,18 @@
 /**
  * The kangaroo in the top bar opens a small panel with two ways to capture a task:
  * "Falar" (the browser's own speech recognition, pt-BR: no cost, no external API) and
- * "Escrever" (a text field). Both follow the same path: the sentence becomes a task.
+ * "Escrever" (a text field). Both follow the same path: the assistant-bridge interprets the sentence
+ * (task, money or habit) and the Joey creates it with undo. Money waits for a confirmation card.
  * Browsers without speech recognition (e.g. Firefox) go straight to "Escrever".
  */
-import { dateKey } from '../../core/dates.ts';
-import { voiceError, voiceToTask } from '../../core/voice.ts';
+import { voiceError } from '../../core/voice.ts';
+import type { MoneyIntent } from '../../core/joey.ts';
+import type { JoeySource } from '../../core/joey-log.ts';
 import { $ } from '../dom.ts';
 import { toast } from '../toast.ts';
-import { addTask } from './actions.ts';
+import { interpretar } from './assistant-bridge.ts';
+import { joeyAddHabit, joeyAddMoney, joeyAddTask, joeyState, moneyQuestion, setJoeyState } from './joey.ts';
+import { openTxForm } from './finance.ts';
 
 interface Recognition {
   lang: string;
@@ -39,17 +43,81 @@ function say(message: string) {
   else toast(message);
 }
 
-/** Creates the task from what was said or typed. Returns true when a task was added (and closes the panel). */
-export function addSpokenTask(text: string): boolean {
-  const input = voiceToTask(text, dateKey());
-  if (!input.title) {
-    say('Não entendi a tarefa. Tente de novo, por exemplo: "pagar luz amanhã às 9h".');
+let pendingMoney: { money: MoneyIntent; source: JoeySource } | null = null;
+
+/** "Lançar R$ 50,00 em Mercado hoje?" Confirmar / Editar: money is saved only after this. */
+function askMoney(money: MoneyIntent, source: JoeySource) {
+  pendingMoney = { money, source };
+  $('#joey-confirm-text').textContent = moneyQuestion(money);
+  $('#joey-confirm').hidden = false;
+  $('.joey-choices', panel()).hidden = true;
+  form().hidden = true;
+  $('#joey-status').textContent = '';
+  setJoeyState('idle');
+  $<HTMLButtonElement>('#joey-confirm-yes').focus();
+}
+
+function confirmMoney() {
+  if (!pendingMoney) return;
+  const { money, source } = pendingMoney;
+  try {
+    if (joeyAddMoney(money, source)) {
+      pendingMoney = null;
+      panel().close();
+    }
+  } catch (error) {
+    say((error as Error).message);
+  }
+}
+
+function editMoney() {
+  if (!pendingMoney) return;
+  const { money } = pendingMoney;
+  pendingMoney = null;
+  panel().close();
+  openTxForm(undefined, {
+    kind: money.kind,
+    amount: money.amount,
+    description: money.description,
+    category: money.category,
+    date: money.date,
+  });
+}
+
+/**
+ * What was said ("voz") or typed ("texto") to the Joey: interpreted by the assistant-bridge, then created
+ * with undo (task, habit) or confirmed first (money). Resolves true when something was created or is waiting
+ * for confirmation.
+ */
+export async function handleJoeyText(text: string, source: JoeySource = 'texto'): Promise<boolean> {
+  setJoeyState('thinking');
+  let intent;
+  try {
+    intent = await interpretar(text);
+  } catch {
+    setJoeyState('idle');
+    say('Não consegui entender agora. Tente de novo.');
     return false;
   }
+  if (intent.kind === 'none') {
+    setJoeyState('idle');
+    say('Não entendi. Tente de novo, por exemplo: "pagar luz amanhã às 9h" ou "gastei 50 no mercado".');
+    return false;
+  }
+  if (intent.kind === 'money') {
+    askMoney(intent.money, source);
+    return true;
+  }
   try {
-    const task = addTask(input, { named: true, beforeRender: () => panel().close() });
-    return Boolean(task);
+    const close = { beforeRender: () => panel().close() };
+    const created =
+      intent.kind === 'habit'
+        ? joeyAddHabit(intent.habit.title, source, close)
+        : joeyAddTask(intent.task, source, close);
+    if (!created) setJoeyState('idle');
+    return Boolean(created);
   } catch (error) {
+    setJoeyState('idle');
     say((error as Error).message);
     return false;
   }
@@ -60,6 +128,8 @@ let current: Recognition | null = null;
 function setListening(listening: boolean) {
   const button = $('#joey-speak');
   button.classList.toggle('listening', listening);
+  if (listening) setJoeyState('listening');
+  else if (joeyState() === 'listening') setJoeyState('idle');
   button.setAttribute('aria-pressed', String(listening));
   $('strong', button).textContent = listening ? 'Ouvindo…' : 'Falar';
   $('small', button).textContent = listening ? 'Toque para parar' : 'Toque e diga a tarefa';
@@ -100,7 +170,7 @@ function listen() {
   recognition.onend = () => {
     current = null;
     setListening(false);
-    if (heard.trim()) addSpokenTask(heard);
+    if (heard.trim()) handleJoeyText(heard, 'voz');
     else if (!failed) say(voiceError('no-speech').message);
   };
   current = recognition;
@@ -131,6 +201,9 @@ function reset() {
     recognition.stop();
   }
   setListening(false);
+  pendingMoney = null;
+  $('#joey-confirm').hidden = true;
+  $('.joey-choices', panel()).hidden = false;
   form().reset();
   form().hidden = true;
   $('#joey-write').setAttribute('aria-expanded', 'false');
@@ -149,6 +222,10 @@ export function setupVoice() {
   $('#joey-write').addEventListener('click', () => showWrite());
   form().addEventListener('submit', (event) => {
     event.preventDefault();
-    if (!addSpokenTask(field().value)) field().focus();
+    handleJoeyText(field().value, 'texto').then((ok) => {
+      if (!ok && panel().open) field().focus();
+    });
   });
+  $('#joey-confirm-yes').addEventListener('click', confirmMoney);
+  $('#joey-confirm-edit').addEventListener('click', editMoney);
 }

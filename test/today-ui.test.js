@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { addDays, dateKey } from '../src/core/dates.ts';
 import { blankTask } from '../src/core/workspace.ts';
-import { open } from './helpers/browser.js';
+import { open, tick } from './helpers/browser.js';
 
 const today = dateKey();
 
@@ -135,12 +135,13 @@ test('"Escrever" no painel cria tarefa com hora, fecha e confirma', async (t) =>
   assert.equal(app.w.document.activeElement, app.$('#voice-text'));
   app.input('#voice-text', 'lembrete às 15h ligar para o médico');
   app.submit('#voice-form');
+  await tick();
   const task = app.data().tasks.at(-1);
   assert.equal(task.title, 'Ligar para o médico');
   assert.equal(task.date, today);
   assert.equal(task.time, '15:00');
   assert.equal(app.$('#joey-panel').open, false, 'fecha após criar');
-  assert.match(app.text('#toast'), /Tarefa criada: Ligar para o médico/);
+  assert.match(app.text('#toast'), /Joey criou: Ligar para o médico/);
   assert.match(app.text('.day-results'), /Ligar para o médico/);
 });
 
@@ -170,13 +171,14 @@ test('com reconhecimento de voz, o que foi dito vira tarefa pelo mesmo caminho',
   assert.equal(app.$('#joey-speak').getAttribute('aria-pressed'), 'true');
   instance.onresult({ results: [[{ transcript: 'adicionar tarefa pagar luz amanhã às 9h' }]] });
   instance.onend();
+  await tick();
   const task = app.data().tasks.at(-1);
   assert.equal(task.title, 'Pagar luz');
   assert.equal(task.date, addDays(today, 1));
   assert.equal(task.time, '09:00');
   assert.equal(app.$('#joey-speak').getAttribute('aria-pressed'), 'false');
   assert.equal(app.$('#joey-panel').open, false);
-  assert.match(app.text('#toast'), /Tarefa criada: Pagar luz/);
+  assert.match(app.text('#toast'), /Joey criou: Pagar luz/);
 });
 
 test('erro de microfone mostra a mensagem em português e abre o "Escrever"', async (t) => {

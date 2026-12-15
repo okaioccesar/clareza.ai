@@ -7,6 +7,7 @@ import type { Area, Block, Color, Page, Project, Review, Status, Subtask, Task, 
 import { dateKey, isDateKey, isTime } from './dates.ts';
 import { emptyFinance, normalizeFinance } from './finance.ts';
 import { normalizeHabits } from './habits.ts';
+import { normalizeJoeyLog } from './joey-log.ts';
 import { normalizeMilestones } from './milestones.ts';
 import { nextDate, normalizeDays, normalizeEvery, type RepeatRule } from './recurrence.ts';
 
@@ -49,6 +50,7 @@ export function emptyWorkspace(): Workspace {
     finance: emptyFinance(),
     habits: [],
     milestones: [],
+    joeyLog: [],
   };
 }
 
@@ -126,6 +128,7 @@ export function normalize(raw: unknown): Workspace {
     finance: normalizeFinance(raw.finance),
     habits: normalizeHabits(raw.habits, areaId),
     milestones,
+    joeyLog: normalizeJoeyLog(raw.joeyLog),
   };
 }
 
@@ -213,6 +216,7 @@ export function merge(existing: Workspace, incoming: Workspace): Workspace {
     },
     habits: lastById([...incoming.habits, ...existing.habits]),
     milestones: lastById([...incoming.milestones, ...existing.milestones]),
+    joeyLog: lastById([...existing.joeyLog, ...incoming.joeyLog]),
   });
 }
 
