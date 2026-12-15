@@ -82,7 +82,7 @@ test('compra parcelada no cartão gera parcelas, usa o limite e exclui o grupo c
     [33334, 33333, 33333],
   );
   assert.equal(new Set(txs.map((t) => t.group)).size, 1);
-  assert.match(app.text('.account-tile.purple'), /Usado R\$\s1\.000,00/);
+  assert.match(app.text('.account-tile.purple'), /Limite disponível R\$\s2\.000,00\s*de R\$\s3\.000,00/);
 
   app.$(`[data-action="finance-edit-tx"][data-id="${txs[0].id}"]`).click();
   assert.match(app.text('#money-delete'), /3 parcelas/);
@@ -114,7 +114,7 @@ test('pagar fatura abre transferência já preenchida e reduz o saldo da conta',
   const { transactions } = app.data().finance;
   assert.equal(transactions.length, 2);
   assert.match(app.text('.account-tile.blue'), /R\$\s4\.880,00/);
-  assert.match(app.text('.account-tile.purple'), /Disponível: R\$\s3\.000,00/);
+  assert.match(app.text('.account-tile.purple'), /Limite disponível R\$\s3\.000,00/);
 });
 
 test('receita entra no resumo do mês e o filtro por conta funciona', async (t) => {
@@ -126,7 +126,7 @@ test('receita entra no resumo do mês e o filtro por conta funciona', async (t) 
   app.change(app.$('[name="txKind"][value="income"]'));
   fill(app, { amount: '3.200,50', description: 'Salário' });
   app.submit('#money-form');
-  assert.match(app.text('.kpis'), /Entrou no mês\s*R\$\s3\.200,50/);
+  assert.match(app.text('.finance-flow'), /Entrou\s*R\$\s3\.200,50/);
 
   app.$('[data-action="finance-filter"][data-id="acc-cash"]').click();
   assert.match(app.text('.finance-columns'), /Só Carteira/);
@@ -181,7 +181,35 @@ test('orçamento e categorias próprias', async (t) => {
   fill(app, { 'budget-fuel': '400', [`budget-${pets.id}`]: '150' });
   app.submit('#money-form');
   assert.deepEqual(app.data().finance.budgets, { fuel: 40000, [pets.id]: 15000 });
-  assert.match(app.text('.budget-list'), /Combustível/);
+  assert.match(app.text('.budget-list'), /Combustível\s*restam R\$\s400,00/);
+});
+
+test('Dinheiro: topo com entrou e saiu, dias agrupados e Pix identificado', async (t) => {
+  const tx = (id, kind, amount, description, category) => ({
+    id,
+    kind,
+    amount,
+    description,
+    category,
+    date: today,
+    accountId: 'acc-bank',
+    createdAt: id,
+  });
+  const app = await open(t, {
+    finance: {
+      accounts: [checking],
+      transactions: [
+        tx('t1', 'income', 80000, 'Pix da Ana', 'other-income'),
+        tx('t2', 'expense', 5000, 'Mercado', 'food'),
+      ],
+      budgets: { food: 3000 },
+    },
+  });
+  await app.go('#finance');
+  assert.match(app.text('.finance-flow'), /Entrou\s*R\$\s800,00\s*Saiu\s*R\$\s50,00/);
+  assert.match(app.text('.tx-day h3'), /Hoje\s*\+R\$\s750,00/);
+  assert.match(app.text('.tx-day'), /Pix recebido/);
+  assert.match(app.text('.plan-panel'), /passou R\$\s20,00/);
 });
 
 test('marcar conta principal desmarca a outra', async (t) => {

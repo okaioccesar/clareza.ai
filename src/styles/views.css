@@ -1457,7 +1457,93 @@
 }
 
 .finance-hero .button {
-  margin-top: 14px;
+  margin-top: 10px;
+}
+
+/* Money in and out of the month, right under the big number: same area, no cards. */
+.finance-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 10px 0 0;
+}
+
+.finance-flow div {
+  display: grid;
+  gap: 2px;
+}
+
+.finance-flow dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.finance-flow dt .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.finance-flow div:first-child dt .icon {
+  color: var(--volt-strong);
+}
+
+.finance-flow dd {
+  margin: 0;
+  font: 750 1.3rem / 1.1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.finance-hero .month-switch {
+  margin: 4px 0 0 -8px;
+}
+
+.finance-hero .month-switch strong {
+  min-width: 0;
+  padding: 0 4px;
+  color: var(--text-2);
+  font: 650 0.9rem var(--font-sans);
+}
+
+/* Planning: brand-green bars, red only when the limit was passed. */
+.plan-panel {
+  margin-bottom: 24px;
+}
+
+.plan-panel .section-heading {
+  margin-bottom: 12px;
+}
+
+.plan-left {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.progress.plan i {
+  background: var(--volt);
+}
+
+.plan-empty {
+  margin: -14px 0 24px;
+}
+
+.pix-tag {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.pix-tag.expense {
+  background: var(--bg-sunken);
+  color: var(--text-2);
 }
 
 @media (min-width: 1081px) {
@@ -1590,10 +1676,19 @@
 }
 
 .tx-day + .tx-day {
-  margin-top: 10px;
+  margin-top: 14px;
+}
+
+.tx-day-total {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .tx-day h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
   margin: 0 0 4px;
   color: var(--faint);
   font-size: 0.75rem;
@@ -1963,7 +2058,7 @@
   gap: 5px;
 }
 
-.budget-list i,
+.budget-list .progress-label i,
 .budget-field i {
   display: inline-block;
   width: 9px;

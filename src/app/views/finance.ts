@@ -13,7 +13,9 @@ import {
   monthDues,
   suggestedPayment,
   dueState,
+  groupByDay,
   loanStatus,
+  pixLabel,
   money,
   monthSummary,
   overview,
@@ -62,15 +64,6 @@ function monthLabel(month: string) {
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
-function kpi(symbol: IconName, label: string, value: string, detail: Raw | string, tone = ''): Raw {
-  return html`<section class="kpi ${tone}">
-    <span class="kpi-icon">${icon(symbol)}</span>
-    <span class="kpi-label">${label}</span>
-    <strong class="kpi-value money">${value}</strong>
-    <span class="kpi-detail">${detail}</span>
-  </section>`;
-}
-
 function accountTile(account: Account, today: string): Raw {
   const data = store.data.finance;
   const selected = ui.financeAccount === account.id;
@@ -98,15 +91,18 @@ function accountTile(account: Account, today: string): Raw {
       <span class="tile-text"
         >${due === status.open ? 'Fatura aberta' : 'Fatura fechada'} · vence ${shortDate(due.due)}</span
       >
-      <span class="progress-label"
-        ><span>Usado ${money(status.used)}</span><span>de ${money(account.limit)}</span></span
-      >
-      <span
-        class="progress ${status.usedPercent >= 90 ? 'danger' : status.usedPercent >= 70 ? 'warning' : ''}"
-        aria-hidden="true"
-        ><i style="width:${status.usedPercent}%"></i
-      ></span>
-      <span class="tile-text">Disponível: <strong>${money(status.available)}</strong></span>
+      <span class="tile-text">Fecha dia ${account.closingDay}</span>
+      ${
+        account.limit
+          ? html`<span class="progress-label"
+                ><span>Limite disponível <strong>${money(status.available)}</strong></span
+                ><span>de ${money(account.limit)}</span></span
+              >
+              <span class="progress ${status.usedPercent >= 90 ? 'danger' : 'plan'}" aria-hidden="true"
+                ><i style="width:${status.usedPercent}%"></i
+              ></span>`
+          : ''
+      }
       <button
         type="button"
         class="button secondary small-button"
@@ -158,6 +154,7 @@ function transactionRow(t: Transaction, accounts: Map<string, Account>): Raw {
   const cat = t.kind === 'transfer' ? null : category(store.data.finance, t.category);
   const title =
     t.description || (t.kind === 'transfer' ? `${account?.name ?? ''} → ${to?.name ?? ''}` : (cat?.label ?? ''));
+  const pix = pixLabel(t);
   return html`<button type="button" class="tx-row" data-action="finance-edit-tx" data-id="${t.id}">
     <span class="tx-icon ${t.kind}" style="${cat ? `--cat:${cat.color}` : ''}"
       >${icon(t.kind === 'transfer' ? 'transfer' : t.kind === 'income' ? 'arrowDown' : 'arrowUp')}</span
@@ -167,7 +164,7 @@ function transactionRow(t: Transaction, accounts: Map<string, Account>): Raw {
         >${title}${t.installments > 1 ? html` <span class="tx-installment">${t.installment}/${t.installments}</span>` : ''}</strong
       >
       <small
-        >${t.kind === 'transfer' ? `${account?.name ?? ''} → ${to?.name ?? ''}` : `${cat?.label ?? ''} · ${account?.name ?? ''}`}</small
+        >${pix ? html`<span class="pix-tag ${t.kind}">${pix}</span> ` : ''}${t.kind === 'transfer' ? `${account?.name ?? ''} → ${to?.name ?? ''}` : `${cat?.label ?? ''} · ${account?.name ?? ''}`}</small
       >
     </span>
     <span class="tx-amount ${t.kind}">${sign}${money(t.amount)}</span>
@@ -364,47 +361,36 @@ function billsPanel(finance: Finance, today: string): Raw {
   </section>`;
 }
 
+/** Planning: only categories with a monthly limit, in calm words ("restam"), red only when it passed. */
 function budgetPanel(finance: Finance, month: string): Raw {
   const lines = budgetStatus(finance, month);
-  return html`<section class="panel">
+  if (!lines.length)
+    return html`<p class="plan-empty small muted">
+      Quer um teto para mercado ou lazer?
+      <button type="button" class="text-button" data-action="finance-budget">Definir limite</button>
+    </p>`;
+  return html`<section class="panel plan-panel" aria-label="Planejamento do mês">
     <div class="section-heading">
-      <div>
-        <h2>Orçamento</h2>
-        <p class="small muted">${monthLabel(month)}</p>
-      </div>
-      <button type="button" class="button ghost" data-action="finance-budget">
-        ${lines.length ? 'Ajustar' : 'Definir'}
-      </button>
+      <h2>Planejamento</h2>
+      <button type="button" class="text-button" data-action="finance-budget">Definir limite</button>
     </div>
-    ${
-      lines.length
-        ? html`<ul class="budget-list">
-            ${lines.map(
-              (line) =>
-                html`<li>
-                  <span class="progress-label"
-                    ><span><i style="background:${line.category.color}"></i>${line.category.label}</span
-                    ><span class="${line.percent > 100 ? 'trend down' : ''}"
-                      >${money(line.spent)} de ${money(line.budget)}</span
-                    ></span
-                  >
-                  <span
-                    class="progress ${line.percent > 100 ? 'danger' : line.percent >= 80 ? 'warning' : 'good'}"
-                    aria-hidden="true"
-                    ><i style="width:${Math.min(100, line.percent)}%"></i
-                  ></span>
-                  <small class="muted"
-                    >${
-                      line.percent > 100
-                        ? `Passou ${money(line.spent - line.budget)}`
-                        : `Restam ${money(line.budget - line.spent)}`
-                    }</small
-                  >
-                </li>`,
-            )}
-          </ul>`
-        : html`<p class="small muted">Defina quanto quer gastar por categoria e acompanhe aqui.</p>`
-    }
+    <ul class="budget-list">
+      ${lines.map((line) => {
+        const over = line.left < 0;
+        return html`<li class="${over ? 'over' : ''}">
+          <span class="progress-label"
+            ><span><i style="background:${line.category.color}"></i>${line.category.label}</span
+            ><strong class="plan-left ${over ? 'trend down' : ''}"
+              >${over ? `passou ${money(-line.left)}` : `restam ${money(line.left)}`}</strong
+            ></span
+          >
+          <span class="progress ${over ? 'danger' : 'plan'}" aria-hidden="true"
+            ><i style="width:${Math.min(100, line.percent)}%"></i
+          ></span>
+          <small class="muted">${money(line.spent)} de ${money(line.budget)}</small>
+        </li>`;
+      })}
+    </ul>
   </section>`;
 }
 
@@ -429,7 +415,7 @@ export function financeView(): Raw {
   const transactions = finance.transactions
     .filter((t) => t.date.startsWith(month) && (!filter || t.accountId === filter || t.toAccountId === filter))
     .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
-  const days = [...new Set(transactions.map((t) => t.date))];
+  const days = groupByDay(transactions, today);
 
   // One short line and no buttons on top: the numbers come first. Secondary actions live by the accounts.
   const heading = pageHeading('Dinheiro', 'Seu dinheiro, sem mistério.', 'Lançado por você, sem conectar o banco.');
@@ -475,28 +461,32 @@ export function financeView(): Raw {
       <strong class="finance-hero-value money ${totals.available < 0 ? 'negative' : ''}"
         >${money(totals.available)}</strong
       >
-      <span class="small muted">em contas e dinheiro</span>
+      <dl class="finance-flow">
+        <div>
+          <dt>${icon('arrowDown')}Entrou</dt>
+          <dd class="money">${money(summary.income)}</dd>
+        </div>
+        <div>
+          <dt>${icon('arrowUp')}Saiu</dt>
+          <dd class="money">${money(summary.expenses)}</dd>
+        </div>
+      </dl>
+      <div class="month-switch">
+        <button type="button" class="icon-button" data-action="finance-month" data-step="-1" aria-label="Mês anterior">
+          ${icon('left')}
+        </button>
+        <strong>${monthLabel(month)}</strong>
+        <button type="button" class="icon-button" data-action="finance-month" data-step="1" aria-label="Próximo mês">
+          ${icon('chevron')}
+        </button>
+        ${ui.financeMonth ? html`<button type="button" class="text-button" data-action="finance-month" data-step="0">Mês atual</button>` : ''}
+      </div>
       <button type="button" class="button primary" data-action="finance-new-tx" ${accounts.length ? '' : 'disabled'}>
         ${icon('plus')}Novo lançamento
       </button>
     </section>
 
-    <div class="month-switch">
-      <button type="button" class="icon-button" data-action="finance-month" data-step="-1" aria-label="Mês anterior">
-        ${icon('left')}
-      </button>
-      <strong>${monthLabel(month)}</strong>
-      <button type="button" class="icon-button" data-action="finance-month" data-step="1" aria-label="Próximo mês">
-        ${icon('chevron')}
-      </button>
-      ${ui.financeMonth ? html`<button type="button" class="button ghost" data-action="finance-month" data-step="0">Mês atual</button>` : ''}
-    </div>
-
-    <div class="kpis finance-kpis">
-      ${kpi('arrowDown', 'Entrou no mês', money(summary.income), 'receitas')}
-      ${kpi('arrowUp', 'Saiu no mês', money(summary.expenses), html`<span class="trend ${summary.net >= 0 ? 'up' : 'down'}">${summary.net >= 0 ? 'sobrou ' : 'faltou '}${money(Math.abs(summary.net))}</span>`)}
-      ${kpi('chart', 'Patrimônio', money(totals.netWorth), `cartões ${money(totals.cardDebt)} · financiamentos ${money(totals.loanDebt)}`)}
-    </div>
+    ${budgetPanel(finance, month)}
 
     <div class="section-heading">
       <h2>Contas, cartões e financiamentos</h2>
@@ -520,10 +510,13 @@ export function financeView(): Raw {
         ${
           days.length
             ? days.map(
-                (date) =>
+                (day) =>
                   html`<div class="tx-day">
-                    <h3>${dateLabel(date)}</h3>
-                    ${transactions.filter((t) => t.date === date).map((t) => transactionRow(t, byId))}
+                    <h3>
+                      <span>${day.label}</span
+                      >${day.total ? html`<span class="tx-day-total">${day.total > 0 ? '+' : '−'}${money(Math.abs(day.total))}</span>` : ''}
+                    </h3>
+                    ${day.items.map((t) => transactionRow(t, byId))}
                   </div>`,
               )
             : html`<div class="empty tx-empty">
@@ -548,7 +541,7 @@ export function financeView(): Raw {
       </section>
 
       <aside class="column-side">
-        ${billsPanel(finance, today)} ${budgetPanel(finance, month)}
+        ${billsPanel(finance, today)}
         ${
           bills.length
             ? html`<section class="panel">

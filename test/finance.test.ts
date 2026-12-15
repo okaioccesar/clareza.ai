@@ -24,6 +24,9 @@ import {
   advanceBill,
   monthDues,
   suggestedPayment,
+  dayLabel,
+  groupByDay,
+  pixLabel,
   type Transaction,
 } from '../src/core/finance.ts';
 import { normalize, merge } from '../src/core/workspace.ts';
@@ -490,4 +493,77 @@ test('linha calma de dinheiro na Hoje: disponível e próxima conta, alerta só 
   assert.equal(line.alert, false);
   assert.equal(moneyLine(finance, '2026-12-18')!.alert, true, 'vence hoje');
   assert.equal(moneyLine(finance, '2026-12-19')!.alert, true, 'Luz atrasada');
+});
+
+test('planejamento: "restam" é limite menos gasto e fica negativo ("passou") quando estoura', () => {
+  const f = normalizeFinance({
+    accounts: [{ id: 'bank', name: 'Banco', kind: 'checking' }],
+    transactions: [
+      { id: 'a', kind: 'expense', amount: 62000, date: '2026-12-02', accountId: 'bank', category: 'food' },
+      { id: 'b', kind: 'expense', amount: 4550, date: '2026-12-03', accountId: 'bank', category: 'transport' },
+      { id: 'c', kind: 'expense', amount: 9999, date: '2026-11-30', accountId: 'bank', category: 'transport' },
+    ],
+    budgets: { food: 50000, transport: 20000 },
+  });
+  const lines = budgetStatus(f, '2026-12');
+  assert.deepEqual(
+    lines.map((l) => [l.category.id, l.left]),
+    [
+      ['food', -12000],
+      ['transport', 15450],
+    ],
+  );
+  // Dados antigos sem orçamento continuam funcionando: nenhuma linha.
+  assert.deepEqual(budgetStatus(normalizeFinance({ accounts: [] }), '2026-12'), []);
+});
+
+test('lançamentos agrupados por dia com rótulo e total do dia', () => {
+  const list = [
+    tx({ kind: 'expense', amount: 3000, date: '2026-12-14', accountId: 'bank' }),
+    tx({ kind: 'income', amount: 500000, date: '2026-12-15', accountId: 'bank' }),
+    tx({ kind: 'expense', amount: 2500, date: '2026-12-15', accountId: 'bank' }),
+    tx({ kind: 'transfer', amount: 9000, date: '2026-12-15', accountId: 'bank', toAccountId: 'card' }),
+    tx({ kind: 'expense', amount: 1000, date: '2026-12-08', accountId: 'bank' }),
+  ];
+  const days = groupByDay(list, '2026-12-15');
+  assert.deepEqual(
+    days.map((d) => [d.label, d.total, d.items.length]),
+    [
+      ['Hoje', 497500, 3],
+      ['Ontem', -3000, 1],
+      ['ter, 8 dez', -1000, 1],
+    ],
+  );
+  assert.equal(dayLabel('2025-12-12', '2026-12-15'), 'sex, 12 dez 2025');
+});
+
+test('Pix identificado pela descrição: recebido na receita, enviado na despesa', () => {
+  assert.equal(pixLabel({ kind: 'income', description: 'Pix da Ana' }), 'Pix recebido');
+  assert.equal(pixLabel({ kind: 'expense', description: 'PIX aluguel' }), 'Pix enviado');
+  assert.equal(pixLabel({ kind: 'expense', description: 'Mercado' }), '');
+  assert.equal(pixLabel({ kind: 'expense', description: 'Pixel 9' }), '');
+});
+
+test('cartão: fatura aberta, limite disponível e fechamento', () => {
+  const f = normalizeFinance({
+    accounts: [
+      { id: 'bank', name: 'Banco', kind: 'checking', openingBalance: 100000 },
+      { id: 'card', name: 'Cartão', kind: 'credit', limit: 200000, closingDay: 20, dueDay: 28 },
+    ],
+    transactions: [
+      { id: 'a', kind: 'expense', amount: 30000, date: '2026-12-05', accountId: 'card', category: 'food' },
+      { id: 'b', kind: 'expense', amount: 12000, date: '2026-12-21', accountId: 'card', category: 'food' },
+    ],
+  });
+  const card = f.accounts[1]!;
+  const status = cardStatus(f, card, '2026-12-15');
+  assert.equal(status.open.closing, '2026-12-20');
+  assert.equal(status.open.due, '2026-12-28');
+  assert.equal(status.open.total, 30000);
+  assert.equal(status.used, 42000);
+  assert.equal(status.available, 158000);
+  // Cartão antigo sem limite: nada quebra, disponível fica zero.
+  const old = normalizeFinance({ accounts: [{ id: 'c', name: 'Velho', kind: 'credit' }] });
+  assert.equal(cardStatus(old, old.accounts[0]!, '2026-12-15').available, 0);
+  assert.equal(old.accounts[0]!.closingDay, 1);
 });

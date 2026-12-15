@@ -117,14 +117,14 @@ const income = (id: string, label: string, color: string): Category => ({ id, la
 export const EXPENSE_CATEGORIES: Category[] = [
   expense('food', 'Alimentação', '#e0662a'),
   expense('home', 'Moradia', '#3f6ee8'),
-  expense('transport', 'Transporte', '#8360cf'),
+  expense('transport', 'Transporte', '#2b7fb8'),
   expense('fuel', 'Combustível', '#b5532d'),
   expense('health', 'Saúde', '#2f9467'),
   expense('education', 'Educação', '#0e9aa7'),
   expense('leisure', 'Lazer', '#d24f78'),
   expense('shopping', 'Compras', '#c08a00'),
   expense('bills', 'Contas e serviços', '#6b7a8f'),
-  expense('subscriptions', 'Assinaturas', '#a35ad1'),
+  expense('subscriptions', 'Assinaturas', '#5f7d4a'),
   expense('debts', 'Dívidas', '#c8412b'),
   expense('other', 'Outros', '#9a9c93'),
 ];
@@ -140,14 +140,14 @@ export const FIXED_CATEGORIES = ['other', 'other-income'];
 export const CATEGORY_COLORS = [
   '#e0662a',
   '#3f6ee8',
-  '#8360cf',
+  '#2b7fb8',
   '#b5532d',
   '#2f9467',
   '#0e9aa7',
   '#d24f78',
   '#c08a00',
   '#6b7a8f',
-  '#a35ad1',
+  '#5f7d4a',
   '#c8412b',
   '#4f8a00',
   '#7cb518',
@@ -743,6 +743,8 @@ export interface BudgetLine {
   budget: number;
   spent: number;
   percent: number;
+  /** What is still left this month ("restam"); negative when the limit was passed ("passou"). */
+  left: number;
 }
 
 /** Spending against each category budget in a month (YYYY-MM), most used first. */
@@ -751,9 +753,56 @@ export function budgetStatus(finance: Finance, month: string): BudgetLine[] {
   return Object.entries(finance.budgets)
     .map(([id, budget]) => {
       const used = spent.get(id) || 0;
-      return { category: category(finance, id), budget, spent: used, percent: Math.round((used / budget) * 100) };
+      return {
+        category: category(finance, id),
+        budget,
+        spent: used,
+        percent: Math.round((used / budget) * 100),
+        left: budget - used,
+      };
     })
     .sort((a, b) => b.percent - a.percent);
+}
+
+// ——— Transactions by day ———
+
+/** "Hoje", "Ontem" or "seg, 12 dez" (with the year when it is not this year). */
+export function dayLabel(date: string, today = dateKey()): string {
+  if (date === today) return 'Hoje';
+  if (date === addDays(today, -1)) return 'Ontem';
+  const d = fromKey(date);
+  const clean = (s: string) => s.replace('.', '');
+  const weekday = clean(d.toLocaleDateString('pt-BR', { weekday: 'short' }));
+  const month = clean(d.toLocaleDateString('pt-BR', { month: 'short' }));
+  const year = d.getFullYear() === fromKey(today).getFullYear() ? '' : ` ${d.getFullYear()}`;
+  return `${weekday}, ${d.getDate()} ${month}${year}`;
+}
+
+export interface TransactionDay {
+  date: string;
+  label: string;
+  /** Income minus spending of the day (transfers do not count). */
+  total: number;
+  items: Transaction[];
+}
+
+/** Groups transactions by date, newest day first, keeping the given order inside each day. */
+export function groupByDay(transactions: Transaction[], today = dateKey()): TransactionDay[] {
+  const days = new Map<string, TransactionDay>();
+  for (const t of [...transactions].sort((a, b) => b.date.localeCompare(a.date))) {
+    let group = days.get(t.date);
+    if (!group) days.set(t.date, (group = { date: t.date, label: dayLabel(t.date, today), total: 0, items: [] }));
+    group.items.push(t);
+    if (t.kind === 'income') group.total += t.amount;
+    if (t.kind === 'expense') group.total -= t.amount;
+  }
+  return [...days.values()];
+}
+
+/** "Pix recebido" / "Pix enviado" when the description mentions Pix; '' otherwise. */
+export function pixLabel(t: Pick<Transaction, 'kind' | 'description'>): string {
+  if (!/\bpix\b/i.test(t.description)) return '';
+  return t.kind === 'income' ? 'Pix recebido' : t.kind === 'expense' ? 'Pix enviado' : 'Pix';
 }
 
 // ——— Upcoming payments ———
