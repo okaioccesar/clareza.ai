@@ -218,6 +218,12 @@ function onClick(event: MouseEvent) {
       ui.dayShowAll = !ui.dayShowAll;
       render();
       break;
+    case 'today-section': {
+      const key = button.dataset.section as keyof typeof ui.todaySections;
+      if (key in ui.todaySections) ui.todaySections[key] = !ui.todaySections[key];
+      render();
+      break;
+    }
     case 'today-extra':
       ui.todayExtra = !ui.todayExtra;
       render();
