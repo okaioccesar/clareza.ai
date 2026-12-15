@@ -4,7 +4,7 @@
  */
 import type { DayCount } from '../../core/stats.ts';
 import { esc, html, raw, type Raw } from '../dom.ts';
-import { decimal, shortDate, weekday } from '../format.ts';
+import { axisDate, decimal, shortDate, weekday } from '../format.ts';
 
 const plural = (n: number) => `${n} ${n === 1 ? 'tarefa' : 'tarefas'}`;
 
@@ -44,7 +44,21 @@ export function barChart(
   const total = days.reduce((sum, d) => sum + d.count, 0);
   const average = total / days.length;
   const ticks = [0, max / 2, max].filter((t, i, all) => all.indexOf(t) === i && Number.isInteger(t));
-  const labelEvery = days.length <= 7 ? 1 : days.length <= 14 ? 2 : days.length <= 31 ? 5 : 15;
+  // Real dates on the axis ("9 dez"), spaced so they never collide, even on a phone.
+  const labelEvery =
+    days.length <= 7
+      ? 1
+      : days.length <= 14
+        ? compact
+          ? 3
+          : 2
+        : days.length <= 31
+          ? compact
+            ? 7
+            : 5
+          : compact
+            ? 30
+            : 15;
 
   const bars = days.map((d, i) => {
     const x = pad.left + i * slot + (slot - barW) / 2;
@@ -55,7 +69,7 @@ export function barChart(
   const labels = days
     .map((d, i) =>
       (days.length - 1 - i) % labelEvery === 0
-        ? `<text class="axis" x="${(pad.left + i * slot + slot / 2).toFixed(1)}" y="${height - 8}" text-anchor="middle">${days.length <= 7 ? weekday(d.date) : Number(d.date.slice(-2))}</text>`
+        ? `<text class="axis" x="${(pad.left + i * slot + slot / 2).toFixed(1)}" y="${height - 8}" text-anchor="middle">${axisDate(d.date)}</text>`
         : '',
     )
     .join('');

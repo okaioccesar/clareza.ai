@@ -8,6 +8,7 @@
  * and the whole purchase reserves the card limit until it is paid.
  */
 import { COLORS, type Color } from './model.ts';
+import { CATEGORY_PALETTE } from './palette.ts';
 import { addDays, dateKey, daysInMonth, fromKey, isDateKey } from './dates.ts';
 
 export const ACCOUNT_KINDS = ['cash', 'checking', 'savings', 'credit', 'loan'] as const;
@@ -145,22 +146,8 @@ export const OLD_CATEGORY_COLORS: Record<string, string> = {
   '#d24f78': '#f0846a',
   '#6b7a8f': '#85877e',
 };
-export const CATEGORY_COLORS = [
-  '#e0662a',
-  '#6cc800',
-  '#c9a45c',
-  '#b5532d',
-  '#2f9467',
-  '#5fc9a0',
-  '#f0846a',
-  '#c08a00',
-  '#85877e',
-  '#5f7d4a',
-  '#c8412b',
-  '#4f8a00',
-  '#7cb518',
-  '#9a9c93',
-];
+/** Same list as the Joey category palette (core/palette.ts). */
+export const CATEGORY_COLORS: readonly string[] = CATEGORY_PALETTE;
 const FALLBACK = DEFAULT_CATEGORIES.find((c) => c.id === 'other')!;
 
 /** The category with this id (from the person's list), or "Outros". */

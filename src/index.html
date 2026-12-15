@@ -282,15 +282,32 @@
           </button>
         </div>
         <h2 id="settings-title">Seu espaço, do seu jeito.</h2>
-        <section class="settings-section">
+        <section class="settings-section" id="settings-account" aria-labelledby="settings-account-heading">
+          <h3 id="settings-account-heading">Conta</h3>
+          <div class="setting-row">
+            <span
+              ><strong id="settings-account-name">Espaço pessoal</strong
+              ><small id="settings-account-status">Salvo neste navegador</small></span
+            >
+            <div class="button-row tight">
+              <button type="button" class="button secondary" id="settings-profile">Perfil</button
+              ><button type="button" class="button secondary" id="settings-account-open">Conta</button>
+            </div>
+          </div>
+        </section>
+        <section class="settings-section" aria-labelledby="settings-look-heading">
+          <h3 id="settings-look-heading">Aparência</h3>
           <label class="setting-row" for="theme-preference"
-            ><span><strong>Aparência</strong><small>Escuro é o padrão do Joey.</small></span
+            ><span><strong>Tema</strong><small>Escuro é o padrão do Joey.</small></span
             ><select id="theme-preference" data-theme-picker>
               <option value="dark">Escuro</option>
               <option value="light">Claro</option>
               <option value="system">Sistema</option>
             </select></label
           >
+        </section>
+        <section class="settings-section" aria-labelledby="settings-joey-heading">
+          <h3 id="settings-joey-heading">Joey e voz</h3>
           <label class="setting-row" for="joey-voice-preference"
             ><span
               ><strong>Voz do Joey</strong
@@ -346,8 +363,9 @@
             <button type="button" class="text-button" id="notify-test">Enviar notificação de teste</button>
           </div>
         </section>
+        <h3 class="settings-group">Dados</h3>
         <section class="settings-section" id="calendar-settings" aria-labelledby="calendar-heading">
-          <h3 id="calendar-heading">Google Agenda</h3>
+          <h4 id="calendar-heading">Google Agenda</h4>
           <p class="small muted">
             Veja os prazos das tarefas e as contas a pagar na sua agenda. O link é privado: quem tiver ele vê títulos e
             datas, então não compartilhe.
@@ -373,7 +391,7 @@
           </div>
         </section>
         <section class="settings-section">
-          <h3>Cópia de segurança</h3>
+          <h4>Cópia de segurança</h4>
           <p class="small muted">
             Exporte tarefas, projetos e páginas em um arquivo. A importação adiciona registros e preserva os existentes.
           </p>
@@ -384,6 +402,50 @@
             ><input id="import-file" type="file" accept="application/json,.json" hidden />
           </div>
         </section>
+        <section class="settings-section danger-zone" id="danger-zone" aria-labelledby="danger-heading">
+          <h3 id="danger-heading">Zona de perigo</h3>
+          <p class="small muted">Ações que apagam dados. Cada uma pede confirmação antes.</p>
+          <div class="setting-row">
+            <span
+              ><strong>Apagar tudo deste espaço</strong
+              ><small>Tarefas, projetos, páginas, hábitos e finanças voltam ao zero.</small></span
+            ><button type="button" class="button danger-outline" id="reset-open">Apagar tudo</button>
+          </div>
+          <div class="setting-row" id="danger-account" hidden>
+            <span
+              ><strong>Excluir minha conta</strong
+              ><small>Apaga o login e tudo o que está guardado na conta. Não dá para desfazer.</small></span
+            ><button type="button" class="button danger-outline" data-account-action="delete">Excluir conta</button>
+          </div>
+        </section>
+      </dialog>
+
+      <dialog id="reset-dialog" class="dialog" aria-labelledby="reset-title">
+        <form id="reset-form" method="dialog">
+          <div class="dialog-top">
+            <span class="eyebrow">Zona de perigo</span
+            ><button type="button" class="icon-button" data-close aria-label="Fechar">
+              <span data-icon="x"></span>
+            </button>
+          </div>
+          <h2 id="reset-title">Apagar tudo deste espaço?</h2>
+          <p class="muted">
+            Tarefas, projetos, páginas, áreas, hábitos e finanças são apagados. Sua conta e suas preferências continuam.
+          </p>
+          <p class="small muted">
+            Quer guardar uma cópia antes?
+            <button type="button" class="text-button" id="reset-export">Exportar meu espaço</button>
+          </p>
+          <label class="field"
+            >Para confirmar, digite <strong>APAGAR</strong
+            ><input id="reset-confirm" class="input" autocomplete="off" autocapitalize="characters" spellcheck="false"
+          /></label>
+          <div class="dialog-actions">
+            <span class="spacer"></span>
+            <button type="button" class="button secondary" data-close>Cancelar</button>
+            <button type="submit" class="button danger" id="reset-submit" disabled>Apagar tudo</button>
+          </div>
+        </form>
       </dialog>
 
       <dialog id="onboarding-dialog" class="dialog onboarding-dialog" aria-labelledby="onboarding-title">
@@ -496,7 +558,6 @@
         <div class="account-legal">
           <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>
           <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a>
-          <button type="button" class="text-button danger" data-account-action="delete">Excluir minha conta</button>
         </div>
       </section>
       <section id="account-auth">

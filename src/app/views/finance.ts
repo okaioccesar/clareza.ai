@@ -33,6 +33,7 @@ import { store } from '../store.ts';
 import { ui } from '../ui.ts';
 import { dateLabel, shortDate } from '../format.ts';
 import { joey } from '../components/common.ts';
+import { paletteHex } from '../../core/palette.ts';
 import { barChart, donutChart, type ChartFormat } from '../components/charts.ts';
 
 export const KIND_LABEL: Record<AccountKind, string> = {
@@ -171,7 +172,7 @@ function transactionRow(t: Transaction, accounts: Map<string, Account>): Raw {
   const pixText = pixLabel(t);
   const pix = pixText && !title.toLowerCase().includes(pixText.toLowerCase()) ? pixText : '';
   return html`<button type="button" class="tx-row" data-action="finance-edit-tx" data-id="${t.id}">
-    <span class="tx-icon ${t.kind}" style="${cat ? `--cat:${cat.color}` : ''}"
+    <span class="tx-icon ${t.kind}" style="${cat ? `--cat:${paletteHex(cat.color)}` : ''}"
       >${icon(t.kind === 'transfer' ? 'transfer' : t.kind === 'income' ? 'arrowDown' : 'arrowUp')}</span
     >
     <span class="tx-main">
@@ -228,7 +229,7 @@ export function dueRow(item: Due, today: string): Raw {
           Pagar
         </button>`;
   return html`<li class="due-row ${state}">
-    <span class="tx-icon" style="--cat:${item.color.startsWith('#') ? item.color : `var(--${item.color})`}"
+    <span class="tx-icon" style="--cat:${item.color.startsWith('#') ? paletteHex(item.color) : `var(--${item.color})`}"
       >${icon(DUE_ICON[item.icon])}</span
     >
     <button
@@ -400,7 +401,7 @@ function budgetPanel(finance: Finance, month: string): Raw {
         const over = line.left < 0;
         return html`<li class="${over ? 'over' : ''}">
           <span class="progress-label"
-            ><span><i style="background:${line.category.color}"></i>${line.category.label}</span
+            ><span><i style="background:${paletteHex(line.category.color)}"></i>${line.category.label}</span
             ><strong class="plan-left ${over ? 'trend down' : ''}"
               >${over ? `passou ${money(-line.left)}` : `restam ${money(line.left)}`}</strong
             ></span

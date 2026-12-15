@@ -506,7 +506,7 @@ textarea.input,
   background: var(--surface-2);
 }
 
-.details summary {
+.details > summary {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -517,11 +517,11 @@ textarea.input,
   list-style: none;
 }
 
-.details summary::-webkit-details-marker {
+.details > summary::-webkit-details-marker {
   display: none;
 }
 
-.details summary::after {
+.details > summary::after {
   content: '';
   width: 7px;
   height: 7px;
@@ -532,7 +532,7 @@ textarea.input,
   transition: transform var(--fast) var(--ease);
 }
 
-.details[open] summary::after {
+.details[open] > summary::after {
   transform: rotate(-135deg);
 }
 
@@ -3001,4 +3001,104 @@ button.tile:hover,
 
 .task-group.today .task-group-title {
   color: var(--text);
+}
+
+/* ——— New task form: "Mais opções" (Pedido 030, item 9) ——— */
+.more-options > summary {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
+.more-summary {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 450;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.more-options > summary::after {
+  margin-left: 0;
+}
+
+.more-options > .more-body {
+  display: grid;
+  gap: 14px;
+}
+
+.more-options .details {
+  background: var(--surface);
+}
+
+/* ——— Preferences in clear groups, danger zone isolated at the end (Pedido 030, item 8) ——— */
+.settings-section h3,
+.settings-group {
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.settings-group {
+  margin: 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.settings-group + .settings-section {
+  padding-top: 10px;
+  border-top: 0;
+}
+
+.settings-section h4 {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.button-row.tight {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+.settings-section.danger-zone {
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+  border-radius: var(--radius);
+  background: var(--danger-soft);
+}
+
+.settings-section.danger-zone h3 {
+  color: var(--danger);
+}
+
+.danger-zone .setting-row {
+  cursor: default;
+}
+
+.danger-zone .setting-row + .setting-row {
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--danger) 20%, transparent);
+}
+
+.button.danger-outline {
+  flex: none;
+  border: 1px solid var(--danger);
+  background: transparent;
+  color: var(--danger);
+}
+
+.button.danger-outline:hover:not(:disabled) {
+  background: var(--danger);
+  color: #fff;
+}
+
+@media (max-width: 760px) {
+  .danger-zone .setting-row,
+  #settings-account .setting-row {
+    flex-wrap: wrap;
+  }
 }

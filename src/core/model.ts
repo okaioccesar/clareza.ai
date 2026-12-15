@@ -59,14 +59,16 @@ export interface Area {
   id: string;
   title: string;
   description: string;
-  color: Color;
+  /** A Color key; older data may carry another name or a hex. It is kept and shown via paletteKey(). */
+  color: Color | (string & {});
 }
 
 export interface Project {
   id: string;
   title: string;
   description: string;
-  color: Color;
+  /** A Color key; older data may carry another name or a hex. It is kept and shown via paletteKey(). */
+  color: Color | (string & {});
   archived: boolean;
   areaId: string;
 }

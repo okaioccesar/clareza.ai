@@ -34,6 +34,14 @@ export function shortDate(key: string): string {
   return fromKey(key).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
 }
 
+const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
+/** Compact date for chart axes: "9 dez" (Pedido 030, item 5). */
+export function axisDate(key: string): string {
+  const date = fromKey(key);
+  return `${date.getDate()} ${MONTHS[date.getMonth()]}`;
+}
+
 export function rangeLabel(start: string, end: string): string {
   return `${shortDate(start)} – ${shortDate(end)}`;
 }

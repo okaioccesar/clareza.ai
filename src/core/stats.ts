@@ -142,3 +142,26 @@ export function overview(workspace: Workspace, today = dateKey()): Overview {
     doneTotal: workspace.tasks.filter((t) => t.done).length,
   };
 }
+
+export interface ChangeSummary {
+  direction: 'up' | 'down' | 'flat' | 'none';
+  text: string;
+}
+
+/**
+ * How "this week vs. last week" is written (Pedido 030, item 5). A percentage only makes sense
+ * with a real base: with fewer than 5 last week, or a jump past 100%, the absolute difference is
+ * clearer ("+8 vs. semana anterior" instead of "+800%"). With nothing last week it is "novo".
+ */
+export function describeChange(current: number, previous: number): ChangeSummary {
+  const tasks = (n: number) => `${n} ${n === 1 ? 'tarefa' : 'tarefas'}`;
+  if (!previous && !current) return { direction: 'none', text: 'nenhuma nas duas últimas semanas' };
+  if (!previous) return { direction: 'up', text: `novo: nenhuma na semana anterior` };
+  const diff = current - previous;
+  if (!diff) return { direction: 'flat', text: 'igual à semana anterior' };
+  const direction = diff > 0 ? 'up' : 'down';
+  const percent = Math.round((diff / previous) * 100);
+  if (previous < 5 || Math.abs(percent) > 100)
+    return { direction, text: `${diff > 0 ? '+' : '−'}${tasks(Math.abs(diff))} vs. semana anterior` };
+  return { direction, text: `${diff > 0 ? '+' : '−'}${Math.abs(percent)}% vs. semana anterior` };
+}

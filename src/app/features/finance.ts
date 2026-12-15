@@ -38,6 +38,7 @@ import { hydrateIcons, icon } from '../icons.ts';
 import { store } from '../store.ts';
 import { ui } from '../ui.ts';
 import { COLOR_LABEL } from '../format.ts';
+import { CATEGORY_PALETTE, paletteHex } from '../../core/palette.ts';
 import { commit } from '../render.ts';
 import { KIND_ICON, KIND_LABEL } from '../views/finance.ts';
 
@@ -866,7 +867,7 @@ export function openBudgetForm() {
         ${categoriesOf(finance(), 'expense').map(
           (c) =>
             html`<label class="budget-field"
-              ><span><i style="background:${c.color}"></i>${c.label}</span
+              ><span><i style="background:${paletteHex(c.color)}"></i>${c.label}</span
               ><span class="money-input"
                 ><span aria-hidden="true">R$</span
                 ><input
@@ -905,7 +906,13 @@ function categoryRow(c: Category): Raw {
   const used = categoryUsage(finance(), c.id);
   const fixed = FIXED_CATEGORIES.includes(c.id);
   return html`<div class="category-row">
-    <input type="color" name="color-${c.id}" value="${c.color}" aria-label="Cor de ${c.label}" />
+    <input
+      type="color"
+      name="color-${c.id}"
+      value="${paletteHex(c.color)}"
+      list="joey-palette"
+      aria-label="Cor de ${c.label}"
+    />
     <input class="input" name="label-${c.id}" maxlength="40" value="${c.label}" aria-label="Nome da categoria" />
     ${
       fixed
@@ -931,6 +938,7 @@ export function openCategoriesForm() {
         <input
           type="color"
           name="new-color"
+          list="joey-palette"
           value="${CATEGORY_COLORS[finance().categories.length % CATEGORY_COLORS.length]}"
           aria-label="Cor"
         />
@@ -946,7 +954,11 @@ export function openCategoriesForm() {
           <option value="income">Receita</option>
         </select>
       </div>
-      <p class="small muted">Ao excluir, os lançamentos, contas e orçamento da categoria passam para "Outros".</p>`,
+      <datalist id="joey-palette">${CATEGORY_PALETTE.map((hex) => html`<option value="${hex}"></option>`)}</datalist>
+      <p class="small muted">
+        As cores seguem a paleta do Joey. Ao excluir, os lançamentos, contas e orçamento da categoria passam para
+        "Outros".
+      </p>`,
     false,
   );
   maybe<HTMLInputElement>('[name="new-label"]')?.focus();
@@ -959,7 +971,9 @@ function saveCategories() {
     const label = value(`label-${c.id}`);
     if (!label) return fail('Toda categoria precisa de um nome.', `label-${c.id}`);
     c.label = label.slice(0, 40);
-    c.color = value(`color-${c.id}`) || c.color;
+    // Only a color the person changed is saved (snapped to the palette); an old one stays as it was.
+    const picked = value(`color-${c.id}`);
+    if (picked && picked !== paletteHex(c.color)) c.color = paletteHex(picked);
     if (field<HTMLInputElement>(`remove-${c.id}`)?.checked) removeCategory(data, c.id);
   }
   const label = value('new-label');
@@ -969,7 +983,7 @@ function saveCategories() {
     data.categories.push({
       id: newId(),
       label: label.slice(0, 40),
-      color: value('new-color') || '#9a9c93',
+      color: paletteHex(value('new-color') || '#9a9c93'),
       kind: value('new-kind') === 'income' ? 'income' : 'expense',
     });
   }

@@ -15,6 +15,7 @@ import { openHabitForm } from './habits.ts';
 import { googleCalendarUrl } from './calendar.ts';
 import { warnSecret } from '../secret-warning.ts';
 import { milestonesOf } from '../../core/milestones.ts';
+import { paletteKey } from '../../core/palette.ts';
 
 export type Kind = 'task' | 'project' | 'page' | 'area';
 type Entity = Task | Project | Page | Area;
@@ -199,8 +200,32 @@ function syncRepeat() {
   }
 }
 
+/** What "Mais opções" already holds, so a closed section never hides a choice. */
+function moreSummary(task: Task | undefined, projectId: string, areaId: string): string {
+  const project = projectId ? find.project(projectId)?.title : '';
+  const area = !project && areaId ? find.area(areaId)?.title : '';
+  return [
+    task?.priority === 'high' ? 'Alta' : '',
+    project,
+    area,
+    task && task.repeat !== 'none' ? 'Repete' : '',
+    task?.notes ? 'Notas' : '',
+    subtasks.length ? `${subtasks.length} ${subtasks.length === 1 ? 'passo' : 'passos'}` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+/**
+ * Task form (Pedido 030, item 9): title and deadline first; priority, status, project, area,
+ * notes, pinning, repetition and steps live in "Mais opções" — closed for a new task,
+ * open when editing one.
+ */
 function taskFields(task: Task | undefined, d: Defaults): Raw {
   const date = task?.date ?? d.date ?? (ui.route.view === 'today' ? dateKey() : '');
+  const projectId = task?.projectId ?? d.projectId ?? contextProject();
+  const areaId = task?.areaId ?? d.areaId ?? contextArea();
+  const summary = moreSummary(task, projectId, areaId);
   return html` <label class="field"
       >O que precisa ser feito?<input
         class="input"
@@ -210,7 +235,7 @@ function taskFields(task: Task | undefined, d: Defaults): Raw {
         value="${task?.title ?? d.title ?? ''}"
         placeholder="Ex.: revisar a proposta"
     /></label>
-    <div class="fields two">
+    <div class="fields two task-when">
       <div class="field">
         <span>Prazo</span>
         <div class="date-row">
@@ -229,54 +254,66 @@ function taskFields(task: Task | undefined, d: Defaults): Raw {
         ><input class="input" name="time" type="time" value="${task?.time ?? ''}" ${date ? '' : 'disabled'}
       /></label>
     </div>
-    <div class="fields two">
-      <label class="field"
-        >Prioridade<select class="select" name="priority">
-          <option value="normal">Normal</option>
-          <option value="high" ${task?.priority === 'high' ? 'selected' : ''}>Alta</option>
-        </select></label
-      >
-      <label class="field"
-        >Status<select class="select" name="status">
-          ${options(STATUSES, STATUS_LABEL, task?.status ?? d.status ?? 'todo')}
-        </select></label
-      >
-    </div>
-    <div class="fields two">
-      <label class="field"
-        >Projeto<select class="select" name="projectId">
-          ${projectOptions(task?.projectId ?? d.projectId ?? contextProject())}
-        </select></label
-      >
-      <label class="field"
-        >Área da vida<select class="select" name="areaId">
-          ${areaOptions(task?.areaId ?? d.areaId ?? contextArea(), true)}
-        </select></label
-      >
-    </div>
-    ${milestoneField(task?.projectId ?? d.projectId ?? contextProject(), task?.milestoneId ?? (ui.route.view === 'project' ? ui.milestoneFilter : ''))}
-    <label class="field"
-      >Notas <span class="optional">opcional</span
-      ><textarea class="input" name="notes" rows="3" maxlength="2000">${task?.notes ?? d.notes ?? ''}</textarea>
-    </label>
-    <label class="check-label"
-      ><input class="check small" name="pinned" type="checkbox" ${task?.pinned ? 'checked' : ''} />Fixar em Hoje</label
-    >
-    ${repeatFields(task, date)}
-    <details class="details" ${subtasks.length ? 'open' : ''}>
-      <summary>Passos${subtasks.length ? html` <span class="count">${subtasks.length}</span>` : ''}</summary>
-      <div class="field">
-        <span>Passos desta tarefa</span>
-        <div id="subtask-editor" class="subtasks"></div>
-        <div class="subtask-add">
-          <input
-            class="input"
-            id="new-subtask"
-            aria-label="Novo passo"
-            placeholder="Adicionar um passo…"
-            maxlength="200"
-          /><button type="button" class="button secondary" data-action="add-subtask">${icon('plus')}Adicionar</button>
+    <details class="details more-options" id="task-more" ${task ? 'open' : ''}>
+      <summary>
+        Mais opções<span class="more-summary small muted"
+          >${summary || 'prioridade, área, projeto, notas, repetição'}</span
+        >
+      </summary>
+      <div class="more-body">
+        <div class="fields two">
+          <label class="field"
+            >Prioridade<select class="select" name="priority">
+              <option value="normal">Normal</option>
+              <option value="high" ${task?.priority === 'high' ? 'selected' : ''}>Alta</option>
+            </select></label
+          >
+          <label class="field"
+            >Status<select class="select" name="status">
+              ${options(STATUSES, STATUS_LABEL, task?.status ?? d.status ?? 'todo')}
+            </select></label
+          >
         </div>
+        <div class="fields two">
+          <label class="field"
+            >Área da vida<select class="select" name="areaId">
+              ${areaOptions(areaId, true)}
+            </select></label
+          >
+          <label class="field"
+            >Projeto<select class="select" name="projectId">
+              ${projectOptions(projectId)}
+            </select></label
+          >
+        </div>
+        ${milestoneField(projectId, task?.milestoneId ?? (ui.route.view === 'project' ? ui.milestoneFilter : ''))}
+        <label class="field"
+          >Notas <span class="optional">opcional</span
+          ><textarea class="input" name="notes" rows="3" maxlength="2000">${task?.notes ?? d.notes ?? ''}</textarea>
+        </label>
+        ${repeatFields(task, date)}
+        <label class="check-label"
+          ><input class="check small" name="pinned" type="checkbox" ${task?.pinned ? 'checked' : ''} />Fixar em
+          Hoje</label
+        >
+        <details class="details" ${subtasks.length ? 'open' : ''}>
+          <summary>Passos${subtasks.length ? html` <span class="count">${subtasks.length}</span>` : ''}</summary>
+          <div class="field">
+            <span>Passos desta tarefa</span>
+            <div id="subtask-editor" class="subtasks"></div>
+            <div class="subtask-add">
+              <input
+                class="input"
+                id="new-subtask"
+                aria-label="Novo passo"
+                placeholder="Adicionar um passo…"
+                maxlength="200"
+              /><button type="button" class="button secondary" data-action="add-subtask">
+                ${icon('plus')}Adicionar
+              </button>
+            </div>
+          </div>
+        </details>
       </div>
     </details>`;
 }
@@ -298,7 +335,7 @@ function projectFields(project: Project | undefined): Raw {
     <div class="fields two">
       <label class="field"
         >Cor<select class="select" name="color">
-          ${options(COLORS, COLOR_LABEL, project?.color ?? 'blue')}
+          ${options(COLORS, COLOR_LABEL, paletteKey(project?.color ?? 'blue'))}
         </select></label
       >
       <label class="field"
@@ -354,7 +391,7 @@ function areaFields(area: Area | undefined, d: Defaults): Raw {
     </label>
     <label class="field"
       >Cor<select class="select" name="color">
-        ${options(COLORS, COLOR_LABEL, area?.color ?? d.color ?? 'blue')}
+        ${options(COLORS, COLOR_LABEL, paletteKey(area?.color ?? d.color ?? 'blue'))}
       </select></label
     >
     <p class="small muted">Uma área reúne tarefas, projetos e páginas de uma parte da sua vida.</p>`;

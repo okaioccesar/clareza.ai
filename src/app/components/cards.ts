@@ -7,6 +7,7 @@ import { icon } from '../icons.ts';
 import { find, store } from '../store.ts';
 import { dateLabel } from '../format.ts';
 import { colorDot } from './common.ts';
+import { paletteKey } from '../../core/palette.ts';
 
 export function projectCard(project: Project): Raw {
   const tasks = store.data.tasks.filter((t) => t.projectId === project.id);
@@ -15,7 +16,7 @@ export function projectCard(project: Project): Raw {
   const area = find.area(project.areaId);
   return html`<button
     type="button"
-    class="tile project-tile ${project.color} ${project.archived ? 'archived' : ''}"
+    class="tile project-tile ${paletteKey(project.color)} ${project.archived ? 'archived' : ''}"
     data-action="nav"
     data-view="project"
     data-id="${project.id}"
@@ -48,7 +49,7 @@ export function areaCard(area: Area): Raw {
   const pages = data.pages.filter((p) => effectiveArea(data, p) === area.id).length;
   return html`<button
     type="button"
-    class="tile area-tile ${area.color}"
+    class="tile area-tile ${paletteKey(area.color)}"
     data-action="nav"
     data-view="area"
     data-id="${area.id}"

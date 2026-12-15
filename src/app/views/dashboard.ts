@@ -8,6 +8,7 @@ import {
   heatmap,
   onTimeRate,
   overview,
+  describeChange,
   PERIODS,
   streak,
   weeklyComparison,
@@ -18,19 +19,12 @@ import { find, store } from '../store.ts';
 import { ui } from '../ui.ts';
 import { decimal } from '../format.ts';
 import { pageHeading } from '../components/common.ts';
-import { barChart, donutChart, heatmapChart, meterList, type Slice } from '../components/charts.ts';
+import { barChart, heatmapChart, meterList } from '../components/charts.ts';
+import { paletteKey } from '../../core/palette.ts';
 
 const RANGES = [7, 14, 30, 90] as const;
 const WEEKDAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const SHORT_WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-/** Same order as the category colors in tokens.css; "Sem área" uses a neutral tone. */
-const AREA_COLORS: Record<string, string> = {
-  blue: 'var(--blue)',
-  green: 'var(--green)',
-  orange: 'var(--orange)',
-  rose: 'var(--rose)',
-  purple: 'var(--purple)',
-};
 
 function kpi(symbol: IconName, label: string, value: string, detail: Raw | string, tone = ''): Raw {
   return html`<section class="kpi ${tone}">
@@ -41,11 +35,29 @@ function kpi(symbol: IconName, label: string, value: string, detail: Raw | strin
   </section>`;
 }
 
-function changeBadge(change: number | null): Raw {
-  if (change === null) return html`sem semana anterior para comparar`;
-  const direction = change > 0 ? 'up' : change < 0 ? 'down' : 'flat';
-  const text = change === 0 ? 'igual à semana anterior' : `${change > 0 ? '+' : ''}${change}% vs. semana anterior`;
-  return html`<span class="trend ${direction}">${text}</span>`;
+function changeBadge(current: number, previous: number): Raw {
+  const { direction, text } = describeChange(current, previous);
+  return direction === 'none' ? html`${text}` : html`<span class="trend ${direction}">${text}</span>`;
+}
+
+/**
+ * Areas as a ranked list with bars (Pedido 030, item 5): easier to read than a donut whose
+ * slices share close greens. Each row keeps the area's own dot color.
+ */
+function areaBars(rows: { label: string; value: number; color: string }[]): Raw {
+  const max = Math.max(1, ...rows.map((r) => r.value));
+  const total = rows.reduce((sum, r) => sum + r.value, 0);
+  return html`<ul class="area-bars legend-list">
+    ${rows.map(
+      (r) =>
+        html`<li class="area-${r.color}">
+          <span class="area-bar-label"><i class="dot ${r.color}"></i><span>${r.label}</span></span>
+          <span class="meter-track"><i style="width:${Math.round((r.value / max) * 100)}%"></i></span>
+          <strong>${r.value}</strong>
+          <span class="small muted area-bar-share">${Math.round((r.value / total) * 100)}%</span>
+        </li>`,
+    )}
+  </ul>`;
 }
 
 export function dashboardView(): Raw {
@@ -65,9 +77,9 @@ export function dashboardView(): Raw {
   const bestPeriod = periods.indexOf(Math.max(...periods));
   const hasHistory = data.tasks.some((t) => t.done && t.completedAt);
 
-  const slices: Slice[] = areas.slice(0, 6).map(({ areaId, count }) => {
+  const slices = areas.slice(0, 6).map(({ areaId, count }) => {
     const area = find.area(areaId);
-    return { label: area?.title ?? 'Sem área', value: count, color: area ? AREA_COLORS[area.color]! : 'var(--faint)' };
+    return { label: area?.title ?? 'Sem área', value: count, color: area ? paletteKey(area.color) : 'none' };
   });
 
   return html`${pageHeading(
@@ -78,7 +90,7 @@ export function dashboardView(): Raw {
         : 'Conclua tarefas e o painel começa a mostrar seu ritmo.',
     )}
     <div class="kpis">
-      ${kpi('check', 'Concluídas em 7 dias', String(week.current), changeBadge(week.change), 'brand')}
+      ${kpi('check', 'Concluídas em 7 dias', String(week.current), changeBadge(week.current, week.previous), 'brand')}
       ${kpi('flame', 'Sequência', `${series.current} ${series.current === 1 ? 'dia' : 'dias'}`, `melhor: ${series.best} ${series.best === 1 ? 'dia' : 'dias'}`)}
       ${kpi('target', 'No prazo (30 dias)', punctual === null ? '—' : `${punctual}%`, punctual === null ? 'nenhuma tarefa com prazo concluída' : 'das tarefas com prazo')}
       ${kpi('list', 'Em aberto', String(open.open), open.late ? html`<span class="trend down">${open.late} atrasada${open.late === 1 ? '' : 's'}</span>` : `${open.upcoming} nos próximos 7 dias`)}
@@ -128,12 +140,7 @@ export function dashboardView(): Raw {
         </div>
         ${
           slices.length
-            ? html`<div class="donut-row">
-                ${donutChart(slices, 'concluídas')}
-                <ul class="legend-list">
-                  ${slices.map((s) => html`<li><i style="background:${s.color}"></i><span>${s.label}</span><strong>${s.value}</strong></li>`)}
-                </ul>
-              </div>`
+            ? areaBars(slices)
             : html`<p class="muted chart-empty">As áreas aparecem aqui quando você concluir tarefas ligadas a elas.</p>`
         }
       </section>

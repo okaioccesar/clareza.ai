@@ -1240,6 +1240,7 @@ button.hero-stat:hover {
 .dashboard-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start; /* each card as tall as its content: no empty space inside (Pedido 030, item 5) */
   gap: 16px;
 }
 
@@ -1350,6 +1351,63 @@ button.hero-stat:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Areas on the dashboard: ranked bars in each area's own Joey color (Pedido 030, item 5). */
+.area-bars {
+  gap: 12px;
+}
+
+.area-bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) 1fr 2rem 2.6rem;
+  gap: 12px;
+  --area: var(--faint);
+}
+.area-bars li.area-blue {
+  --area: var(--blue);
+}
+.area-bars li.area-green {
+  --area: var(--green);
+}
+.area-bars li.area-orange {
+  --area: var(--orange);
+}
+.area-bars li.area-rose {
+  --area: var(--rose);
+}
+.area-bars li.area-purple {
+  --area: var(--purple);
+}
+
+.area-bar-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text-2);
+}
+
+.legend-list .area-bar-label i.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--area);
+}
+
+.area-bars .meter-track i {
+  background: var(--area);
+}
+
+.area-bars strong {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.legend-list .area-bar-share {
+  flex: none;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .meters {

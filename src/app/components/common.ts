@@ -1,6 +1,7 @@
 /** Building blocks shared by several views. */
 import { html, type Raw } from '../dom.ts';
 import { icon, type IconName } from '../icons.ts';
+import { paletteKey } from '../../core/palette.ts';
 
 export function button(
   label: string,
@@ -70,7 +71,8 @@ export function tabs(items: [key: string, label: string, count?: number][], curr
   </div>`;
 }
 
-export const colorDot = (color: string) => html`<i class="dot ${color}" aria-hidden="true"></i>`;
+/** Category dot; any saved color is shown in the Joey palette (Pedido 030, item 6). */
+export const colorDot = (color: string) => html`<i class="dot ${paletteKey(color)}" aria-hidden="true"></i>`;
 
 /** "Joey, organiza pra mim": suggests dates for the tasks without a date (Pedido 030). */
 export function triageButton(count: number): Raw | '' {

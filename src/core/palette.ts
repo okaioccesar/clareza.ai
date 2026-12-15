@@ -1,0 +1,130 @@
+/**
+ * Joey palette for projects, areas and money categories (Pedido 030, item 6).
+ *
+ * Saved data is never rewritten here: a color outside the palette (an old blue, a custom hex
+ * from the color picker, a name from an import) is only mapped to the closest Joey tone when
+ * it is SHOWN. The palette is graphite, lime, green, amber, coral and mint: no blue or purple.
+ */
+import { COLORS, type Color } from './model.ts';
+
+/** Money category tones (hex, saved as-is). Every one is a lime/green, amber, coral, mint or graphite. */
+export const CATEGORY_PALETTE = [
+  '#e0662a',
+  '#6cc800',
+  '#c9a45c',
+  '#b5532d',
+  '#2f9467',
+  '#5fc9a0',
+  '#f0846a',
+  '#c08a00',
+  '#85877e',
+  '#5f7d4a',
+  '#c8412b',
+  '#4f8a00',
+  '#7cb518',
+  '#9a9c93',
+] as const;
+
+export const NEUTRAL = '#9a9c93';
+
+/** Reference tones for the five category keys (same order as COLORS: lima, verde, âmbar, coral, menta). */
+const KEY_TONES: Record<Color, string> = {
+  blue: '#7cb518',
+  green: '#3f8a1c',
+  orange: '#c08a00',
+  rose: '#e0662a',
+  purple: '#5fc9a0',
+};
+
+/** Color names that older versions or imports may carry. */
+const NAMED: Record<string, Color> = {
+  lima: 'blue',
+  lime: 'blue',
+  verde: 'green',
+  teal: 'purple',
+  cyan: 'purple',
+  mint: 'purple',
+  menta: 'purple',
+  indigo: 'green',
+  violet: 'purple',
+  sky: 'purple',
+  yellow: 'orange',
+  amber: 'orange',
+  ambar: 'orange',
+  brown: 'orange',
+  red: 'rose',
+  pink: 'rose',
+  coral: 'rose',
+  gray: 'green',
+  grey: 'green',
+  slate: 'green',
+};
+
+const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+
+function rgb(hex: string): [number, number, number] {
+  let h = hex.slice(1);
+  if (h.length === 3) h = [...h].map((c) => c + c).join('');
+  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)) as [number, number, number];
+}
+
+/** Hue (0–360), saturation and lightness (0–1). */
+function hsl(hex: string): [number, number, number] {
+  const [r, g, b] = rgb(hex).map((v) => v / 255) as [number, number, number];
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const d = max - min;
+  if (!d) return [0, 0, l];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [(h * 60 + 360) % 360, s, l];
+}
+
+/**
+ * Blue and purple hues are first turned to their Joey counterpart (blue → mint, purple → coral),
+ * then the closest tone wins. Greys stay grey.
+ */
+function closest(hex: string, tones: readonly string[]): string {
+  let [h, s, l] = hsl(hex);
+  if (s >= 0.15) {
+    if (h >= 190 && h < 260)
+      h = 160; // blue → mint
+    else if (h >= 260 && h < 330) h = 12; // purple/magenta → coral
+  }
+  let best = tones[0]!;
+  let score = Infinity;
+  for (const tone of tones) {
+    const [th, ts, tl] = hsl(tone);
+    const greyish = s < 0.15 || ts < 0.15;
+    const dh = greyish ? (s < 0.15 && ts < 0.15 ? 0 : 1) : Math.min(Math.abs(h - th), 360 - Math.abs(h - th)) / 180;
+    const value = dh * 4 + Math.abs(s - ts) + Math.abs(l - tl) * 1.5;
+    if (value < score) [best, score] = [tone, value];
+  }
+  return best;
+}
+
+/** The category key to SHOW for any saved value (keys pass through; the rest is mapped). */
+export function paletteKey(value: unknown): Color {
+  if (COLORS.includes(value as Color)) return value as Color;
+  if (typeof value !== 'string') return 'blue';
+  const name = value.trim().toLowerCase();
+  if (NAMED[name]) return NAMED[name];
+  if (!HEX.test(name)) return 'blue';
+  const tone = closest(name, Object.values(KEY_TONES));
+  return (Object.keys(KEY_TONES) as Color[]).find((key) => KEY_TONES[key] === tone)!;
+}
+
+/** The hex to SHOW for a money category color: palette tones pass through, anything else is mapped. */
+export function paletteHex(value: unknown): string {
+  if (typeof value !== 'string' || !HEX.test(value.trim())) return NEUTRAL;
+  const hex = value.trim().toLowerCase();
+  if ((CATEGORY_PALETTE as readonly string[]).includes(hex)) return hex;
+  return closest(hex, CATEGORY_PALETTE);
+}
+
+/** True for a blue or purple tone (used by tests to prove nothing blue is shown). */
+export function isBlueOrPurple(hex: string): boolean {
+  const [h, s] = hsl(hex);
+  return s >= 0.15 && h >= 190 && h < 330;
+}

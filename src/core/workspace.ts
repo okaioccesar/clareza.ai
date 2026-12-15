@@ -21,7 +21,13 @@ const isObject = (value: unknown): value is Raw => !!value && typeof value === '
 const text = (value: unknown, max: number) => (typeof value === 'string' ? value.slice(0, max) : '');
 const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 const isTimestamp = (value: unknown): value is string => typeof value === 'string' && !Number.isNaN(Date.parse(value));
-const color = (value: unknown): Color => (COLORS.includes(value as Color) ? (value as Color) : 'blue');
+/** Palette keys pass; an old color outside the palette (a name or hex) is KEPT and only mapped on screen. */
+const color = (value: unknown): Color | (string & {}) =>
+  COLORS.includes(value as Color)
+    ? (value as Color)
+    : typeof value === 'string' && /^#?[a-z0-9-]{1,24}$/i.test(value.trim())
+      ? value.trim()
+      : 'blue';
 const titled = (value: unknown): value is Raw & { id: string; title: string } =>
   isObject(value) && typeof value.id === 'string' && typeof value.title === 'string';
 
