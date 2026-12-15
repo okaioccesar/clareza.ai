@@ -134,7 +134,7 @@ export function donutChart(
       const length = (s.value / total) * circumference;
       // A small gap between slices keeps them distinguishable without relying on color alone.
       const gap = slices.length > 1 ? Math.min(3, length / 3) : 0;
-      const arc = `<circle cx="70" cy="70" r="${radius}" fill="none" stroke="${esc(s.color)}" stroke-width="18" stroke-dasharray="${(length - gap).toFixed(2)} ${(circumference - length + gap).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 70 70)"><title>${esc(s.label)}: ${format.value(s.value)}</title></circle>`;
+      const arc = `<circle cx="70" cy="70" r="${radius}" fill="none" style="stroke:${esc(s.color)}" stroke-width="18" stroke-dasharray="${(length - gap).toFixed(2)} ${(circumference - length + gap).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 70 70)"><title>${esc(s.label)}: ${format.value(s.value)}</title></circle>`;
       offset += length;
       return arc;
     })

@@ -39,6 +39,8 @@ export const ui = {
   /** Finance: months away from the current one, and an optional account filter. */
   financeMonth: 0,
   financeAccount: '',
+  /** Finance: the charts stay open across re-renders once the person opens them. */
+  financeCharts: false,
   /** "Hoje": show every task of the filter instead of the top 3. */
   dayShowAll: false,
   /** "Semana": the "Sem data" list shows the first few tasks until the person asks for all. */

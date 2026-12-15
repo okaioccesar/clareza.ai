@@ -220,6 +220,7 @@ export function render() {
   $('#breadcrumb').textContent = label;
   $('.breadcrumb').classList.toggle('nested', section(ui.route.view) !== ui.route.view);
   document.title = pageTitle(label);
+  updateQuickCreate();
   const view = $('#view');
   view.className = 'view view-' + ui.route.view;
   view.innerHTML = VIEWS[ui.route.view]().html;
@@ -238,6 +239,20 @@ export function render() {
     );
   lastRoute = key;
   document.dispatchEvent(new Event('clareza:rendered'));
+}
+
+/**
+ * The "+" at the top is the global quick capture: a task everywhere, a new entry (lançamento) on
+ * Dinheiro, so that screen has just two ways to add money: this "+" and "Novo lançamento".
+ */
+function updateQuickCreate() {
+  const button = maybe('#quick-create');
+  if (!button) return;
+  const money = ui.route.view === 'finance' && store.data.finance.accounts.some((a) => !a.archived);
+  button.dataset.action = money ? 'finance-new-tx' : 'new-task';
+  button.setAttribute('aria-label', money ? 'Novo lançamento' : 'Criar tarefa');
+  const text = button.querySelector('.label');
+  if (text) text.textContent = money ? 'Lançar' : 'Nova tarefa';
 }
 
 /** Grows page-block textareas to fit their content. */

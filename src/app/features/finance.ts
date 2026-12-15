@@ -1088,6 +1088,9 @@ export function setupFinance() {
       const step = Number(button.dataset.step);
       ui.financeMonth = step === 0 ? 0 : ui.financeMonth + step;
       commit();
+    } else if (action === 'finance-charts') {
+      // The <summary> toggles the <details> itself; remember it so a re-render keeps it as the person left it.
+      ui.financeCharts = !(button.closest('details') as HTMLDetailsElement | null)?.open;
     }
   });
 }

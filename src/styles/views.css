@@ -1740,11 +1740,15 @@
   min-width: 0;
 }
 
-.tx-main strong,
-.tx-main small {
+.tx-main strong {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Category · account: wraps to a second line instead of being cut ("Outras receit..."). */
+.tx-main small {
+  overflow-wrap: anywhere;
 }
 
 .tx-main strong {
@@ -2009,6 +2013,7 @@
 .due-main small {
   color: var(--muted);
   font-size: 0.78rem;
+  white-space: normal;
 }
 
 .due-main:hover strong {
@@ -2454,12 +2459,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.month-audit {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-}
-
 .money-next {
   margin-bottom: 6px;
 }
@@ -2527,5 +2526,89 @@
 @media (min-width: 761px) {
   .you-card {
     display: none;
+  }
+}
+
+/* Dinheiro v2 (Pedido 027): composition of the balance, actions on one line, charts behind "Ver gráficos". */
+.finance-composition {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.finance-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.finance-hero-actions .month-switch {
+  margin: 0 0 0 -8px;
+}
+
+.finance-hero-actions .button {
+  margin: 0;
+}
+
+.card-limit strong,
+.card-available strong {
+  color: var(--text);
+}
+
+.dues-panel .heading-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.finance-charts {
+  margin: 8px 0 16px;
+}
+
+.finance-charts > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-2);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.finance-charts > summary::-webkit-details-marker {
+  display: none;
+}
+
+.finance-charts > summary:hover {
+  background: var(--surface-hover);
+}
+
+.finance-charts > summary .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--volt-strong);
+}
+
+.finance-charts[open] > summary {
+  margin-bottom: 16px;
+}
+
+.finance-charts-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1080px) {
+  .finance-charts-body {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

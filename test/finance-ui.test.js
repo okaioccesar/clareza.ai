@@ -82,7 +82,8 @@ test('compra parcelada no cartão gera parcelas, usa o limite e exclui o grupo c
     [33334, 33333, 33333],
   );
   assert.equal(new Set(txs.map((t) => t.group)).size, 1);
-  assert.match(app.text('.account-tile.purple'), /Limite disponível R\$\s2\.000,00\s*de R\$\s3\.000,00/);
+  assert.match(app.text('.account-tile.purple'), /Usado R\$\s1\.000,00 de R\$\s3\.000,00/);
+  assert.match(app.text('.account-tile.purple'), /Disponível R\$\s2\.000,00/);
 
   app.$(`[data-action="finance-edit-tx"][data-id="${txs[0].id}"]`).click();
   assert.match(app.text('#money-delete'), /3 parcelas/);
@@ -114,7 +115,7 @@ test('pagar fatura abre transferência já preenchida e reduz o saldo da conta',
   const { transactions } = app.data().finance;
   assert.equal(transactions.length, 2);
   assert.match(app.text('.account-tile.blue'), /R\$\s4\.880,00/);
-  assert.match(app.text('.account-tile.purple'), /Limite disponível R\$\s3\.000,00/);
+  assert.match(app.text('.account-tile.purple'), /Disponível R\$\s3\.000,00/);
 });
 
 test('receita entra no resumo do mês e o filtro por conta funciona', async (t) => {
@@ -265,5 +266,53 @@ test('dívida mostra total, já pago e parcela separados', async (t) => {
   assert.match(card, /Total\s+R\$\s3\.000,00/);
   assert.match(card, /já pago\s+R\$\s1\.000,00/);
   assert.match(card, /parcela\s+R\$\s2\.000,00/);
-  assert.match(app.text('.dues-summary'), /Total em dívidas\s*R\$\s2\.000,00/);
+  assert.match(app.text('.dues-summary'), /Em dívidas\s*R\$\s2\.000,00/);
+});
+
+test('Dinheiro v2: abre no saldo com a composição, duas entradas, lista única a pagar e gráficos recolhidos', async (t) => {
+  const cash = { id: 'acc-cash', name: 'Carteira', kind: 'cash', color: 'green', openingBalance: 5000 };
+  const tx = (id, kind, amount, description, category) => ({
+    id,
+    kind,
+    amount,
+    description,
+    category,
+    date: today,
+    accountId: 'acc-bank',
+    createdAt: id,
+  });
+  const app = await open(t, {
+    finance: {
+      accounts: [checking, cash],
+      transactions: [
+        tx('t1', 'income', 80000, 'Pix recebido do Leo', 'other-income'),
+        tx('t2', 'expense', 5000, 'Pix feira', 'food'),
+      ],
+      bills: [
+        { id: 'b1', kind: 'bill', title: 'Luz', amount: 18000, dueDate: today, monthly: true, category: 'bills' },
+      ],
+    },
+  });
+  await app.go('#finance');
+  const view = app.$('#view');
+  assert.equal(view.querySelector('.page-heading'), null, 'sem eyebrow, título e subtítulo');
+  assert.equal(view.firstElementChild.className, 'finance-hero');
+  assert.match(app.text('.finance-composition'), /Banco R\$\s5\.750,00 · Espécie R\$\s50,00/);
+  assert.equal(view.querySelectorAll('[data-action="finance-new-tx"]').length, 1, 'só o Novo lançamento na tela');
+  assert.equal(app.$('#quick-create').dataset.action, 'finance-new-tx', 'o + do topo lança no Dinheiro');
+  assert.doesNotMatch(app.text('#view'), /Saiu no mês =/);
+  const rows = [...view.querySelectorAll('.tx-row')].map((r) => r.textContent.replace(/\s+/g, ' '));
+  assert.doesNotMatch(
+    rows.find((r) => r.includes('Leo')),
+    /Pix recebido Outras/,
+    'título já diz Pix recebido',
+  );
+  assert.match(
+    rows.find((r) => r.includes('feira')),
+    /Pix enviado/,
+  );
+  assert.equal(app.text('#view').match(/Luz/g).length, 1, 'a conta aparece uma vez só');
+  assert.equal(view.querySelector('.finance-charts').open, false);
+  await app.go('#today');
+  assert.equal(app.$('#quick-create').dataset.action, 'new-task');
 });
