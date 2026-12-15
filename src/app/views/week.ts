@@ -53,7 +53,7 @@ export function weekView(): Raw {
   const unscheduled = data.tasks.filter((t) => !t.date && !t.done);
 
   return html`${pageHeading(
-      'Visão da semana',
+      '',
       'Faça espaço na agenda.',
       'Distribua as tarefas nos dias. Arraste para mudar o prazo.',
       html`${ui.weekOffset === 0 || isReviewDue(data) ? button('Revisar semana', 'nav-review', 'secondary', 'sparkle') : ''}${button('Nova tarefa', 'new-task', 'primary', 'plus')}`,

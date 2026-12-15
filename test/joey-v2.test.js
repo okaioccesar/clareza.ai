@@ -1,0 +1,39 @@
+// Joey v2 (Pedidos 021–027): desktop sidebar, one container, Hoje without duplicates, top bar and texts.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { addDays, dateKey, weekStart } from '../src/core/dates.ts';
+import { reviewWeekLabel } from '../src/app/views/review.ts';
+import { open } from './helpers/browser.js';
+
+const today = dateKey();
+
+test('barra lateral: Hoje, Semana, Dinheiro e Você, e “Mais” com Tarefas, Painel e Revisão', async (t) => {
+  const app = await open(t);
+  await app.go('#today');
+  const nav = app.$('#navigation');
+  const labels = [...nav.querySelectorAll('.nav-item .nav-label')].map((el) => el.textContent.trim());
+  assert.deepEqual(labels, ['Hoje', 'Semana', 'Dinheiro', 'Você', 'Tarefas', 'Painel', 'Revisão']);
+  assert.match(nav.querySelector('.nav-group').textContent, /Mais/);
+  nav.querySelector('[data-view="space"]').click();
+  await app.go('#space');
+  assert.equal(app.text('#breadcrumb'), 'Meu espaço');
+});
+
+test('títulos sem eyebrow repetido e Revisão na voz do Joey', async (t) => {
+  const app = await open(t);
+  await app.go('#all');
+  assert.equal(app.$('#view .page-heading .eyebrow'), null);
+  await app.go('#dashboard');
+  assert.equal(app.$('#view .page-heading .eyebrow'), null);
+  await app.go('#review');
+  assert.match(app.text('#view h1'), /Feche a semana com o Joey/);
+  assert.doesNotMatch(app.text('#view'), /clareza/i);
+  assert.match(app.text('#view .eyebrow'), /^(Esta semana|Semana passada) · /);
+});
+
+test('rótulo da semana revisada: passada na segunda, atual nos outros dias', () => {
+  const monday = weekStart(today);
+  const last = addDays(monday, -7);
+  assert.match(reviewWeekLabel(last, addDays(last, 6), monday), /^Semana passada · /);
+  assert.match(reviewWeekLabel(monday, addDays(monday, 6), addDays(monday, 2)), /^Esta semana · /);
+});

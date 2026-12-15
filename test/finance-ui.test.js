@@ -130,8 +130,8 @@ test('receita entra no resumo do mês e o filtro por conta funciona', async (t) 
   assert.match(app.text('.finance-flow'), /Entrou\s*R\$\s3\.200,50/);
 
   app.$('[data-action="finance-filter"][data-id="acc-cash"]').click();
-  assert.match(app.text('.finance-columns'), /Só Carteira/);
-  assert.doesNotMatch(app.text('.finance-columns'), /Salário/);
+  assert.match(app.text('.finance-entries'), /Só Carteira/);
+  assert.doesNotMatch(app.text('.finance-entries'), /Salário/);
 });
 
 test('conta a pagar mensal: cadastra, paga e vence no mês seguinte, com desfazer', async (t) => {
@@ -296,7 +296,7 @@ test('Dinheiro v2: abre no saldo com a composição, duas entradas, lista única
   await app.go('#finance');
   const view = app.$('#view');
   assert.equal(view.querySelector('.page-heading'), null, 'sem eyebrow, título e subtítulo');
-  assert.equal(view.firstElementChild.className, 'finance-hero');
+  assert.equal(view.querySelector('.finance-main').firstElementChild.className, 'finance-hero');
   assert.match(app.text('.finance-composition'), /Banco R\$\s5\.750,00 · Espécie R\$\s50,00/);
   assert.equal(view.querySelectorAll('[data-action="finance-new-tx"]').length, 1, 'só o Novo lançamento na tela');
   assert.equal(app.$('#quick-create').dataset.action, 'finance-new-tx', 'o + do topo lança no Dinheiro');

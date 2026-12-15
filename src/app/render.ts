@@ -15,15 +15,23 @@ import { pageView } from './views/page.ts';
 import { reviewView } from './views/review.ts';
 import { financeView } from './views/finance.ts';
 
+/**
+ * Desktop sidebar: the same four places as the phone tabs (Hoje, Semana, Dinheiro, Você), then
+ * "Mais" with the screens that do not fit in the tabs. Nothing is hidden, just grouped.
+ */
 const NAVIGATION: [View, IconName, string][] = [
   ['today', 'sun', 'Hoje'],
-  ['dashboard', 'chart', 'Painel'],
-  ['all', 'list', 'Tarefas'],
   ['week', 'calendar', 'Semana'],
   ['finance', 'wallet', 'Dinheiro'],
-  ['review', 'sparkle', 'Revisão'],
-  ['space', 'folder', 'Meu espaço'],
+  ['space', 'user', 'Você'],
 ];
+const MORE: [View, IconName, string][] = [
+  ['all', 'list', 'Tarefas'],
+  ['dashboard', 'chart', 'Painel'],
+  ['review', 'sparkle', 'Revisão'],
+];
+/** Screen titles (top bar and browser tab). "Você" opens "Meu espaço". */
+const TITLES: Partial<Record<View, string>> = { space: 'Meu espaço' };
 
 /**
  * Phone tab bar: four tabs (Hoje, Semana, Dinheiro, Você). "Você" opens "Meu espaço" and stays
@@ -63,7 +71,7 @@ function title(): string {
   if (view === 'project') return find.project(id)?.title || 'Projeto';
   if (view === 'page') return find.page(id)?.title || 'Página';
   if (view === 'inbox') return 'Caixa de entrada';
-  return NAVIGATION.find(([key]) => key === view)?.[2] ?? 'Hoje';
+  return TITLES[view] ?? [...NAVIGATION, ...MORE].find(([key]) => key === view)?.[2] ?? 'Hoje';
 }
 
 /** The browser tab: "Hoje · Joey" inside the app, just "Joey" on the sign-in screen. */
@@ -90,7 +98,7 @@ export function renderNav() {
   const current = section(ui.route.view);
   const inbox = data.tasks.filter(isInbox).length;
 
-  $('#navigation').innerHTML = NAVIGATION.map(([view, symbol, label]) =>
+  const item = ([view, symbol, label]: [View, IconName, string]) =>
     navButton(
       view,
       icon(symbol),
@@ -98,8 +106,9 @@ export function renderNav() {
       current === view,
       '',
       view === 'space' && inbox ? html`<span class="nav-count" title="Na caixa de entrada">${inbox}</span>` : '',
-    ),
-  ).join('');
+    );
+  $('#navigation').innerHTML =
+    NAVIGATION.map(item).join('') + html`<span class="nav-group">Mais</span>`.html + MORE.map(item).join('');
 
   $('#area-nav').innerHTML = data.areas.length
     ? data.areas

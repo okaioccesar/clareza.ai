@@ -1,5 +1,5 @@
 /** "Revisão da semana": wins, late tasks, reflection and next week's three priorities. */
-import { dateKey } from '../../core/dates.ts';
+import { dateKey, weekStart } from '../../core/dates.ts';
 import type { Task } from '../../core/model.ts';
 import { reviewWeekStart, weekReview } from '../../core/review.ts';
 import { effectiveArea } from '../../core/workspace.ts';
@@ -21,6 +21,14 @@ export interface ReviewDraft {
 }
 
 let draft: ReviewDraft | null = null;
+
+/**
+ * Which week is being closed, in words: on Monday the review looks back at the week that ended
+ * ("Semana passada · 7 – 13 de dez."); from Tuesday on it is the current one ("Esta semana · …").
+ */
+export function reviewWeekLabel(start: string, end: string, today = dateKey()): string {
+  return `${start < weekStart(today) ? 'Semana passada' : 'Esta semana'} · ${rangeLabel(start, end)}`;
+}
 
 /** The draft for the week under review, created from the saved review when there is one. */
 export function reviewDraft(): ReviewDraft {
@@ -258,7 +266,7 @@ ${state.adjust}</textarea>
       /><button type="submit" class="capture-submit" aria-label="Adicionar prioridade">${icon('arrow')}</button>
     </form>`;
 
-  return html`${pageHeading('Revisão · ' + rangeLabel(review.start, review.end), 'Feche a semana com clareza.', 'Quatro passos rápidos: reconhecer, reorganizar, refletir e escolher.')}
+  return html`${pageHeading(reviewWeekLabel(review.start, review.end), 'Feche a semana com o Joey.', 'Quatro passos rápidos: reconhecer, reorganizar, refletir e escolher.')}
     <div class="review">
       ${step(1, 'O que você concluiu', 'Reconheça o que andou.', wins)}
       ${step(2, 'O que ficou para trás', 'Escolha um novo prazo para o que ainda importa.', late)}

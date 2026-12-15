@@ -70,7 +70,7 @@ export function dashboardView(): Raw {
   });
 
   return html`${pageHeading(
-      'Painel',
+      '',
       'Seu progresso, em números.',
       hasHistory
         ? 'Cada tarefa concluída conta. Veja o ritmo, a constância e onde está seu esforço.'

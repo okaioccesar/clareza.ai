@@ -13,7 +13,7 @@ import { areaCard, newProjectTile, pageCard, projectCard } from '../components/c
 import { profile } from '../session.ts';
 
 export function allTasksView(): Raw {
-  return html`${pageHeading('Tarefas', 'Suas tarefas', 'Tudo o que está em aberto, em um só lugar.', button('Nova tarefa', 'new-task', 'primary', 'plus'))}
+  return html`${pageHeading('', 'Suas tarefas', 'Tudo o que está em aberto, em um só lugar.', button('Nova tarefa', 'new-task', 'primary', 'plus'))}
   ${taskSection(store.data.tasks)}`;
 }
 

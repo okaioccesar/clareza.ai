@@ -16,7 +16,7 @@ export function button(
 export function pageHeading(eyebrow: string, title: string, description: string, actions: Raw | string = ''): Raw {
   return html`<header class="page-heading">
     <div>
-      <p class="eyebrow">${eyebrow}</p>
+      ${eyebrow ? html`<p class="eyebrow">${eyebrow}</p>` : ''}
       <h1>${title}</h1>
       ${description ? html`<p class="lead">${description}</p>` : ''}
     </div>

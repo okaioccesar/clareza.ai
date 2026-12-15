@@ -476,54 +476,66 @@ export function financeView(): Raw {
   }));
   const parts = composition(finance, today);
 
-  return html`<section class="finance-hero" aria-label="Disponível hoje">
-      <span class="finance-hero-label">${icon('wallet')}Disponível hoje</span>
-      <strong class="finance-hero-value money ${totals.available < 0 ? 'negative' : ''}"
-        >${money(totals.available)}</strong
-      >
-      ${parts.length ? html`<p class="finance-composition">${parts.map(([label, value]) => `${label} ${money(value)}`).join(' · ')}</p>` : ''}
-      <dl class="finance-flow">
-        <div>
-          <dt>${icon('arrowDown')}Entrou</dt>
-          <dd class="money">${money(summary.income)}</dd>
-        </div>
-        <div>
-          <dt>${icon('arrowUp')}Saiu</dt>
-          <dd class="money">${money(summary.expenses)}</dd>
-        </div>
-      </dl>
-      <div class="finance-hero-actions">
-        <div class="month-switch">
+  return html`<div class="finance-layout">
+    <div class="finance-main">
+      <section class="finance-hero" aria-label="Disponível hoje">
+        <span class="finance-hero-label">${icon('wallet')}Disponível hoje</span>
+        <strong class="finance-hero-value money ${totals.available < 0 ? 'negative' : ''}"
+          >${money(totals.available)}</strong
+        >
+        ${parts.length ? html`<p class="finance-composition">${parts.map(([label, value]) => `${label} ${money(value)}`).join(' · ')}</p>` : ''}
+        <dl class="finance-flow">
+          <div>
+            <dt>${icon('arrowDown')}Entrou</dt>
+            <dd class="money">${money(summary.income)}</dd>
+          </div>
+          <div>
+            <dt>${icon('arrowUp')}Saiu</dt>
+            <dd class="money">${money(summary.expenses)}</dd>
+          </div>
+        </dl>
+        <div class="finance-hero-actions">
+          <div class="month-switch">
+            <button
+              type="button"
+              class="icon-button"
+              data-action="finance-month"
+              data-step="-1"
+              aria-label="Mês anterior"
+            >
+              ${icon('left')}
+            </button>
+            <strong>${monthLabel(month)}</strong>
+            <button
+              type="button"
+              class="icon-button"
+              data-action="finance-month"
+              data-step="1"
+              aria-label="Próximo mês"
+            >
+              ${icon('chevron')}
+            </button>
+            ${ui.financeMonth ? html`<button type="button" class="text-button" data-action="finance-month" data-step="0">Mês atual</button>` : ''}
+          </div>
           <button
             type="button"
-            class="icon-button"
-            data-action="finance-month"
-            data-step="-1"
-            aria-label="Mês anterior"
+            class="button primary"
+            data-action="finance-new-tx"
+            ${accounts.length ? '' : 'disabled'}
           >
-            ${icon('left')}
+            ${icon('plus')}Novo lançamento
           </button>
-          <strong>${monthLabel(month)}</strong>
-          <button type="button" class="icon-button" data-action="finance-month" data-step="1" aria-label="Próximo mês">
-            ${icon('chevron')}
-          </button>
-          ${ui.financeMonth ? html`<button type="button" class="text-button" data-action="finance-month" data-step="0">Mês atual</button>` : ''}
         </div>
-        <button type="button" class="button primary" data-action="finance-new-tx" ${accounts.length ? '' : 'disabled'}>
-          ${icon('plus')}Novo lançamento
-        </button>
+      </section>
+
+      <div class="section-heading">
+        <h2>Contas, cartões e financiamentos</h2>
+        ${filter ? html`<button type="button" class="text-button" data-action="finance-filter" data-id="">Mostrar todas</button>` : ''}
       </div>
-    </section>
+      <div class="grid accounts-grid">${accounts.map((a) => accountTile(a, today))}</div>
+      ${accountActions}
 
-    <div class="section-heading">
-      <h2>Contas, cartões e financiamentos</h2>
-      ${filter ? html`<button type="button" class="text-button" data-action="finance-filter" data-id="">Mostrar todas</button>` : ''}
-    </div>
-    <div class="grid accounts-grid">${accounts.map((a) => accountTile(a, today))}</div>
-    ${accountActions}
-
-    <div class="columns finance-columns">
-      <section class="panel">
+      <section class="panel finance-entries">
         <div class="section-heading">
           <h2>Lançamentos</h2>
           <p class="small muted">
@@ -551,37 +563,37 @@ export function financeView(): Raw {
         }
       </section>
 
-      <aside class="column-side">${billsPanel(finance, today)} ${budgetPanel(finance, month)}</aside>
+      <details class="finance-charts" ${ui.financeCharts ? 'open' : ''}>
+        <summary data-action="finance-charts">${icon('chart')}Ver gráficos</summary>
+        <div class="finance-charts-body">
+          <section class="panel">
+            <div class="section-heading">
+              <h2>Gastos por categoria</h2>
+              <p class="small muted">${monthLabel(month)}</p>
+            </div>
+            ${
+              slices.length
+                ? html`<div class="donut-row">
+                    ${donutChart(slices, 'gastos', MONEY_CHART, 'R$ ' + compact.format(summary.expenses / 100))}
+                    <ul class="legend-list">
+                      ${slices.map((s) => html`<li><i style="background:${s.color}"></i><span>${s.label}</span><strong>${money(s.value)}</strong></li>`)}
+                    </ul>
+                  </div>`
+                : html`<p class="muted chart-empty">Os gastos do mês aparecem aqui.</p>`
+            }
+          </section>
+          <section class="panel chart-panel">
+            <div class="section-heading">
+              <h2>Gastos por dia</h2>
+              <p class="small muted">${monthLabel(month)} · ${money(summary.expenses)}</p>
+            </div>
+            ${barChart(dailySpending(finance, month), today, 'Gastos por dia', window.matchMedia?.('(max-width: 760px)').matches, MONEY_CHART)}
+          </section>
+        </div>
+      </details>
     </div>
-
-    <details class="finance-charts" ${ui.financeCharts ? 'open' : ''}>
-      <summary data-action="finance-charts">${icon('chart')}Ver gráficos</summary>
-      <div class="finance-charts-body">
-        <section class="panel">
-          <div class="section-heading">
-            <h2>Gastos por categoria</h2>
-            <p class="small muted">${monthLabel(month)}</p>
-          </div>
-          ${
-            slices.length
-              ? html`<div class="donut-row">
-                  ${donutChart(slices, 'gastos', MONEY_CHART, 'R$ ' + compact.format(summary.expenses / 100))}
-                  <ul class="legend-list">
-                    ${slices.map((s) => html`<li><i style="background:${s.color}"></i><span>${s.label}</span><strong>${money(s.value)}</strong></li>`)}
-                  </ul>
-                </div>`
-              : html`<p class="muted chart-empty">Os gastos do mês aparecem aqui.</p>`
-          }
-        </section>
-        <section class="panel chart-panel">
-          <div class="section-heading">
-            <h2>Gastos por dia</h2>
-            <p class="small muted">${monthLabel(month)} · ${money(summary.expenses)}</p>
-          </div>
-          ${barChart(dailySpending(finance, month), today, 'Gastos por dia', window.matchMedia?.('(max-width: 760px)').matches, MONEY_CHART)}
-        </section>
-      </div>
-    </details>`;
+    <aside class="column-side">${billsPanel(finance, today)} ${budgetPanel(finance, month)}</aside>
+  </div>`;
 }
 
 /** Joey chart colors: brand volt first, then greys and white (CSS variables, so both themes work). */
