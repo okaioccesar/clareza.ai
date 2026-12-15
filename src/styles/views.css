@@ -847,8 +847,8 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--volt);
-  box-shadow: 0 0 12px var(--volt);
+  background: var(--bar);
+  box-shadow: 0 0 12px var(--bar-glow);
   transition: width 400ms var(--ease);
 }
 
@@ -1057,7 +1057,7 @@ button.hero-stat:hover {
 }
 
 .spark .bar.today {
-  fill: var(--volt);
+  fill: var(--bar);
 }
 
 /* ——— Dashboard ——— */
@@ -1598,7 +1598,7 @@ button.hero-stat:hover {
 }
 
 .progress.plan i {
-  background: var(--volt);
+  background: var(--bar);
 }
 
 .plan-empty {

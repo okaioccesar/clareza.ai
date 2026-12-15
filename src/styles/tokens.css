@@ -11,7 +11,9 @@
 
   /* Brand. */
   --volt: #b4ff00;
-  --volt-strong: #4f8a00; /* lime that stays readable on light surfaces (charts, icons) */
+  /* On light surfaces lime fails contrast: it is only a FILL (buttons, highlights, with graphite text).
+     Text, links, active icons and thin bars use this dark green instead (Pedido 032). */
+  --volt-strong: #3e6e00;
   --ink: #121310;
   /* Kangaroo mark: graphite on light surfaces, lime on dark (logo rule: lime on graphite). */
   --brand-mark: #121310;
@@ -24,15 +26,23 @@
   --surface-hover: #efefea;
   --border: #e3e3dc;
   --border-strong: #cfcfc6;
-  --rail: #121310;
-  --rail-text: #a3a59b;
-  --rail-active: #f1f2ec;
+  /* Side bar (desktop) and bottom bar (phone): light in the light theme too (Pedido 032). */
+  --rail: #fbfbf8;
+  --rail-text: #55574f;
+  --rail-active: #121310;
+  --rail-hover: rgb(18 19 16 / 0.05);
+  --rail-field: rgb(18 19 16 / 0.03);
+  --rail-kbd: rgb(18 19 16 / 0.06);
+  --rail-line: #e3e3dc;
+  --rail-edge: #e3e3dc; /* the line between the bar and the page: only needed on light */
+  --rail-mark: #121310;
 
   /* Text. */
   --text: #121310;
   --text-2: #3d3f38;
-  --muted: #6e7067;
-  --faint: #9a9c93;
+  /* Secondary text keeps AA (>= 4.5:1) on --bg, --surface and --surface-2. */
+  --muted: #5f6159;
+  --faint: #686a61;
 
   /* Primary action (ink) and accents. */
   --accent: #121310;
@@ -47,10 +57,20 @@
 
   --success: #3e6e00;
   --success-soft: #e6f4ea;
-  --danger: #c8412b;
+  --danger: #b8381f;
   --danger-soft: #fbece7;
-  --warning: #b7791f;
+  --warning: #8a5a12;
   --warning-soft: #fbf1df;
+  /* Thin bars (day progress, plan): dark green on light, lime with a glow on dark. */
+  --bar: #3e6e00;
+  --bar-glow: transparent;
+  /* Toasts and the selected filter chip: light surfaces in the light theme. */
+  --toast-bg: #ffffff;
+  --toast-text: #121310;
+  --toast-action: #3e6e00;
+  --toast-border: #cfcfc6;
+  --chip-on-bg: #b4ff00;
+  --chip-on-text: #121310;
 
   /* Charts. */
   --chart-bar: #4f8a00;
@@ -105,6 +125,12 @@
   --rail: #0a0b08;
   --rail-text: #8d8f86;
   --rail-active: #f1f2ec;
+  --rail-hover: rgb(255 255 255 / 0.06);
+  --rail-field: rgb(255 255 255 / 0.04);
+  --rail-kbd: rgb(255 255 255 / 0.07);
+  --rail-line: rgb(255 255 255 / 0.08);
+  --rail-edge: transparent;
+  --rail-mark: #b4ff00;
 
   --text: #f1f2ec;
   --text-2: #c9cac2;
@@ -125,6 +151,14 @@
   --danger-soft: #33201b;
   --warning: #e2b25c;
   --warning-soft: #2f2617;
+  --bar: #b4ff00;
+  --bar-glow: #b4ff00;
+  --toast-bg: #f1f2ec;
+  --toast-text: #121310;
+  --toast-action: color-mix(in srgb, #b4ff00 50%, #121310);
+  --toast-border: transparent;
+  --chip-on-bg: #f1f2ec;
+  --chip-on-text: #121310;
 
   --chart-bar: #b4ff00;
   --chart-today: #f1f2ec;
