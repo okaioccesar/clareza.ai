@@ -31,13 +31,13 @@ test('sugestões com checkbox; "Aprovar todas" aplica e Desfazer volta tudo', as
   const items = app.$$('.triage-item');
   assert.equal(items.length, 3);
   assert.ok(items.every((i) => i.querySelector('[data-triage-check]').checked));
-  assert.match(app.text('#triage-approve-all'), /Aprovar todas \(3\)/);
+  assert.match(app.text('#triage-approve-all'), /Aprovar selecionadas \(3\)/);
   const boleto = app.$('[data-triage-item="a"]');
   assert.match(boleto.textContent, /Alta/);
   // Unchecking one: the footer approves only the checked ones.
   app.$('[data-triage-check="c"]').checked = false;
   app.change(app.$('[data-triage-check="c"]'));
-  assert.match(app.text('#triage-approve-all'), /Aprovar marcadas \(2\)/);
+  assert.match(app.text('#triage-approve-all'), /Aprovar selecionadas \(2\)/);
   app.$('#triage-approve-all').click();
   const data = app.data();
   const byId = Object.fromEntries(data.tasks.map((t) => [t.id, t]));
@@ -48,7 +48,14 @@ test('sugestões com checkbox; "Aprovar todas" aplica e Desfazer volta tudo', as
   assert.equal(data.joeyLog.at(-1).kind, 'triage');
   assert.match(app.text('#toast'), /Joey organizou 2 tarefas/);
   assert.equal(app.$('#triage-dialog').open, true, 'sobra uma sugestão');
-  app.$('#toast button').click();
+  assert.equal(app.$$('.triage-item').length, 1);
+  // The batch is one item in "O que o Joey fez", undone as a whole from there.
+  app.$('#triage-dialog').close();
+  app.$('#joey-open').click();
+  app.$('#joey-history-open').click();
+  const [item] = app.$$('.joey-history-item');
+  assert.match(item.textContent, /Organizou 2 tarefas sem data/);
+  item.querySelector('[data-joey-undo]').click();
   const back = Object.fromEntries(app.data().tasks.map((t) => [t.id, t]));
   assert.equal(back.a.date, '');
   assert.equal(back.a.priority, 'normal');
@@ -60,7 +67,14 @@ test('aprovar uma a uma; a última fecha a janela', async (t) => {
   await app.go('#all');
   app.$('[data-action="joey-triage"]').click();
   await tick();
+  // Unchecking "c" then approving "b" alone: only "b" changes and "c" stays unchecked.
+  app.$('[data-triage-check="c"]').checked = false;
+  app.change(app.$('[data-triage-check="c"]'));
   app.$('[data-triage-approve="b"]').click();
+  assert.equal(app.$('[data-triage-item="b"]'), null, 'a linha aprovada sai da lista');
+  assert.equal(app.$('[data-triage-check="c"]').checked, false);
+  assert.equal(app.data().tasks.find((t) => t.id === 'c').date, '');
+  assert.match(app.text('#triage-approve-all'), /Aprovar selecionadas \(0\)/);
   assert.equal(app.data().tasks.find((t) => t.id === 'b').date, addDays(today, 1));
   assert.match(app.text('#toast'), /Joey organizou: Ligar para a Ana → amanhã/);
   assert.equal(app.$$('.triage-item').length, 1);

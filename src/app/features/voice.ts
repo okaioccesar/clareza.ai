@@ -11,7 +11,15 @@ import type { JoeySource } from '../../core/joey-log.ts';
 import { $ } from '../dom.ts';
 import { toast } from '../toast.ts';
 import { interpretar } from './assistant-bridge.ts';
-import { joeyAddHabit, joeyAddMoney, joeyAddTask, joeyState, moneyQuestion, setJoeyState } from './joey.ts';
+import {
+  joeyAddHabit,
+  joeyAddMoney,
+  joeyAddTask,
+  joeyMoneyAccount,
+  joeyState,
+  moneyQuestion,
+  setJoeyState,
+} from './joey.ts';
 import { openTxForm } from './finance.ts';
 
 interface Recognition {
@@ -45,7 +53,7 @@ function say(message: string) {
 
 let pendingMoney: { money: MoneyIntent; source: JoeySource } | null = null;
 
-/** "Lançar R$ 50,00 em Mercado hoje?" Confirmar / Editar: money is saved only after this. */
+/** "Saída · R$ 50,00 · Mercado · Conta principal · hoje" Confirmar / Editar: money is saved only after this. */
 function askMoney(money: MoneyIntent, source: JoeySource) {
   pendingMoney = { money, source };
   $('#joey-confirm-text').textContent = moneyQuestion(money);
@@ -81,6 +89,7 @@ function editMoney() {
     description: money.description,
     category: money.category,
     date: money.date,
+    accountId: joeyMoneyAccount()?.id,
   });
 }
 

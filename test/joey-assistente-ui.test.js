@@ -66,7 +66,7 @@ test('hábito criado pelo Joey também tem desfazer', async (t) => {
   await app.go('#today');
   await write(app, 'criar hábito beber água');
   assert.equal(app.data().habits[0].title, 'Beber água');
-  assert.match(app.text('#toast'), /Joey criou: hábito Beber água/);
+  assert.match(app.text('#toast'), /Joey criou: Hábito Beber água/);
   app.$('#toast button').click();
   assert.equal(app.data().habits.length, 0);
 });
@@ -77,7 +77,7 @@ test('cartão de confirmação de dinheiro: nada é salvo antes de Confirmar', a
   await write(app, 'gastei 50 no mercado');
   const card = app.$('#joey-confirm');
   assert.equal(card.hidden, false);
-  assert.match(app.text('#joey-confirm-text'), /^Lançar R\$\s50,00 em Mercado hoje\?$/);
+  assert.match(app.text('#joey-confirm-text'), /^Saída · R\$\s50,00 · Mercado · Banco · hoje$/);
   assert.equal(app.data().finance.transactions.length, 0, 'ainda não lançou');
   app.$('#joey-confirm-yes').click();
   const [tx] = app.data().finance.transactions;
@@ -95,11 +95,15 @@ test('cartão de dinheiro: Editar abre o formulário preenchido; sem conta, avis
   const app = await open(t, { finance: BANK });
   await app.go('#today');
   await write(app, 'gastei 12,50 na padaria ontem');
+  assert.match(app.text('#joey-confirm-text'), /^Saída · R\$\s12,50 · Padaria · Banco · ontem$/);
   app.$('#joey-confirm-edit').click();
   assert.equal(app.$('#joey-panel').open, false);
   assert.equal(app.$('#money-dialog').open, true);
   assert.equal(app.$('#money-fields [name="description"]').value, 'Padaria');
   assert.equal(app.$('#money-fields [name="date"]').value, addDays(today, -1));
+  assert.equal(app.$('#money-dialog [name="txKind"]:checked').value, 'expense');
+  assert.equal(app.$('#money-fields [name="accountId"]').value, 'b');
+  assert.equal(app.$('#money-fields [name="category"]').value, 'food');
   assert.equal(app.data().finance.transactions.length, 0);
 
   const empty = await open(t);
@@ -164,4 +168,54 @@ test('voz própria: fala a confirmação só quando a pessoa usou "Falar" (padr�
   app.change('#joey-voice-preference', 'nunca');
   await write(app, 'comprar leite');
   assert.equal(spoken.length, 2);
+});
+
+test('cartão de dinheiro: entrada diz "Entrada" e a conta; Editar abre como entrada', async (t) => {
+  const app = await open(t, {
+    finance: {
+      accounts: [
+        { id: 'c', name: 'Carteira', kind: 'cash', color: 'green', openingBalance: 0 },
+        { id: 'b', name: 'Conta principal', kind: 'checking', color: 'blue', openingBalance: 0, primary: true },
+      ],
+    },
+  });
+  await app.go('#today');
+  await write(app, 'recebi 200 de freela');
+  assert.match(app.text('#joey-confirm-text'), /^Entrada · R\$\s200,00 · .+ · Conta principal · hoje$/);
+  app.$('#joey-confirm-edit').click();
+  assert.equal(app.$('#money-dialog [name="txKind"]:checked').value, 'income');
+  assert.equal(app.$('#money-fields [name="accountId"]').value, 'b');
+});
+
+test('histórico: todo item começa com maiúscula, inclusive os antigos', async (t) => {
+  const app = await open(t, {
+    joeyLog: [
+      {
+        id: 'j1',
+        at: new Date().toISOString(),
+        kind: 'habit',
+        source: 'voz',
+        label: 'hábito Alongar · todo dia',
+        created: [],
+        changes: [],
+        undone: true,
+      },
+      {
+        id: 'j2',
+        at: new Date().toISOString(),
+        kind: 'money',
+        source: 'texto',
+        label: 'receita de R$ 10,00 (Pix) · hoje',
+        created: [],
+        changes: [],
+        undone: true,
+      },
+    ],
+  });
+  await app.go('#today');
+  app.$('#joey-open').click();
+  app.$('#joey-history-open').click();
+  const labels = app.$$('.joey-history-item strong').map((s) => s.textContent.trim());
+  assert.equal(labels.length, 2);
+  for (const label of labels) assert.match(label, /^[A-ZÀ-Ú]/, label);
 });

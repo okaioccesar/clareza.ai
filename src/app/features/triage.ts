@@ -15,6 +15,8 @@ import { sugerirOrganizacao, type TriageSuggestion } from './assistant-bridge.ts
 import { renderJoeyHistory, setJoeyState, undoJoeyEntry } from './joey.ts';
 
 let suggestions: TriageSuggestion[] = [];
+/** Suggestions the person unchecked: kept when one is approved alone and the list is redrawn. */
+let unchecked = new Set<string>();
 const dialog = () => $<HTMLDialogElement>('#triage-dialog');
 
 const undatedTasks = () => store.data.tasks.filter((t) => !t.done && !t.date);
@@ -34,7 +36,7 @@ function syncFooter() {
   const count = checked().length;
   const button = $<HTMLButtonElement>('#triage-approve-all');
   button.disabled = !count;
-  button.textContent = count === suggestions.length ? `Aprovar todas (${count})` : `Aprovar marcadas (${count})`;
+  button.textContent = `Aprovar selecionadas (${count})`;
 }
 
 function renderList() {
@@ -54,8 +56,8 @@ function renderList() {
               type="checkbox"
               class="check small"
               data-triage-check="${s.id}"
-              checked
-              aria-label="Incluir ${s.title}"
+              ${unchecked.has(s.id) ? '' : 'checked'}
+              aria-label="Selecionar ${s.title}"
             />
             <span class="triage-text">
               <strong>${s.title}</strong>
@@ -67,7 +69,14 @@ function renderList() {
               s.priority === 'high' ? html`<span class="priority">${icon('flag')}Alta</span>` : ''
             }</span
           >
-          <button type="button" class="button secondary compact" data-triage-approve="${s.id}">Aprovar</button>
+          <button
+            type="button"
+            class="button secondary compact"
+            data-triage-approve="${s.id}"
+            aria-label="Aprovar só ${s.title}"
+          >
+            Aprovar
+          </button>
         </li>`,
     )}
   </ul>`.html;
@@ -115,6 +124,7 @@ export function approve(ids: string[]) {
 export async function openTriage() {
   const box = dialog();
   suggestions = [];
+  unchecked = new Set();
   $('#triage-list').innerHTML = html`<p class="muted triage-empty">Pensando na sua semana…</p>`.html;
   $('#triage-summary').textContent = '';
   if (!box.open) box.showModal();
@@ -123,7 +133,7 @@ export async function openTriage() {
   suggestions = await sugerirOrganizacao(undated, store.data.tasks);
   setJoeyState('idle');
   $('#triage-summary').textContent = suggestions.length
-    ? `Sugeri um dia para ${suggestions.length === 1 ? 'a tarefa' : `as ${suggestions.length} tarefas`} sem data, até 5 por dia; contas com prioridade alta. Desmarque o que não quiser.`
+    ? `Sugeri um dia para ${suggestions.length === 1 ? 'a tarefa' : `as ${suggestions.length} tarefas`} sem data, até 5 por dia; contas com prioridade alta. Marque e aprove em lote, ou aprove uma por vez.`
     : '';
   renderList();
 }
@@ -131,7 +141,11 @@ export async function openTriage() {
 export function setupTriage() {
   const box = dialog();
   box.addEventListener('change', (event) => {
-    if ((event.target as HTMLElement).matches('[data-triage-check]')) syncFooter();
+    const input = event.target as HTMLInputElement;
+    if (!input.matches('[data-triage-check]')) return;
+    if (input.checked) unchecked.delete(input.dataset.triageCheck!);
+    else unchecked.add(input.dataset.triageCheck!);
+    syncFooter();
   });
   box.addEventListener('click', (event) => {
     const one = (event.target as HTMLElement).closest<HTMLElement>('[data-triage-approve]');

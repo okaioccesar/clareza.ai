@@ -113,6 +113,8 @@ export function spokenWhen(date: string, time = '', today = dateKey()): string {
 }
 
 const lower = (text: string) => (text ? text[0]!.toLocaleLowerCase('pt-BR') + text.slice(1) : text);
+/** History items all start with a capital letter (Pedido 034), old entries included. */
+export const upper = (text: string) => (text ? text[0]!.toLocaleUpperCase('pt-BR') + text.slice(1) : text);
 
 // ——— Everything the Joey creates ———
 
@@ -170,24 +172,29 @@ export function joeyAddTask(
   return task;
 }
 
-/** "Lançar R$ 50,00 em Mercado hoje?" — the question of the confirmation card. */
-export function moneyQuestion(m: MoneyIntent, today = dateKey()): string {
+/** The account a money entry said to the Joey goes to: the main account, or the first one that is not a loan. */
+export function joeyMoneyAccount(finance = store.data.finance) {
+  return mainAccount(finance) ?? finance.accounts.find((a) => !a.archived && a.kind !== 'loan');
+}
+
+/** "Saída · R$ 50,00 · Mercado · Conta principal · hoje" — what the confirmation card shows (Pedido 034). */
+export function moneyQuestion(m: MoneyIntent, today = dateKey(), account = joeyMoneyAccount()?.name ?? ''): string {
   const day =
     m.date === today
       ? 'hoje'
       : m.date === addDays(today, -1)
         ? 'ontem'
-        : `em ${dateLabel(m.date, today).toLocaleLowerCase('pt-BR')}`;
-  return m.kind === 'income'
-    ? `Lançar receita de ${money(m.amount)} (${m.description}) ${day}?`
-    : `Lançar ${money(m.amount)} em ${m.description} ${day}?`;
+        : dateLabel(m.date, today).toLocaleLowerCase('pt-BR');
+  return [m.kind === 'income' ? 'Entrada' : 'Saída', money(m.amount), m.description, account, day]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 /** A money entry the person confirmed. Throws when there is no account to put it in. */
 export function joeyAddMoney(m: MoneyIntent, source: JoeySource): Transaction | null {
   const data = store.data;
   const finance = data.finance;
-  const account = mainAccount(finance) ?? finance.accounts.find((a) => !a.archived && a.kind !== 'loan');
+  const account = joeyMoneyAccount(finance);
   if (!account) throw new Error('Para lançar dinheiro, crie primeiro uma conta em Dinheiro.');
   const previous = structuredClone(data);
   const categoryOk = finance.categories.some((c) => c.id === m.category && c.kind === m.kind);
@@ -212,7 +219,7 @@ export function joeyAddMoney(m: MoneyIntent, source: JoeySource): Transaction | 
     m.kind === 'income' ? `receita de ${money(m.amount)} (${m.description})` : `${money(m.amount)} em ${m.description}`;
   const entry = logJoey(
     data,
-    { kind: 'money', source, label: `${what} · ${day}`, created: [{ type: 'transaction', id: tx!.id }] },
+    { kind: 'money', source, label: `${upper(what)} · ${day}`, created: [{ type: 'transaction', id: tx!.id }] },
     newId(),
   );
   if (!persist(previous)) return null;
@@ -244,7 +251,7 @@ export function joeyAddHabit(
   data.habits.push(habit);
   const entry = logJoey(
     data,
-    { kind: 'habit', source, label: `hábito ${habit.title} · todo dia`, created: [{ type: 'habit', id: habit.id }] },
+    { kind: 'habit', source, label: `Hábito ${habit.title} · todo dia`, created: [{ type: 'habit', id: habit.id }] },
     newId(),
   );
   if (!persist(previous)) return null;
@@ -289,7 +296,7 @@ export function joeyHistory(): Raw {
       return html`<li class="joey-history-item ${entry.undone ? 'undone' : ''}">
         <span class="joey-history-icon">${icon(KIND_ICON[entry.kind])}</span>
         <div class="joey-history-text">
-          <strong>${entry.label}</strong>
+          <strong>${upper(entry.label)}</strong>
           <small>${when(entry.at)} · ${SOURCE_LABEL[entry.source]}</small>
         </div>
         ${

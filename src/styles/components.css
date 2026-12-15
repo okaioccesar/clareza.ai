@@ -363,7 +363,7 @@ textarea.input,
 .input::placeholder,
 .note::placeholder,
 .capture input::placeholder {
-  color: var(--faint);
+  color: var(--placeholder);
 }
 
 .input:hover,
@@ -983,6 +983,10 @@ textarea.input,
 }
 
 .priority {
+  color: var(--amber-text);
+}
+
+.priority .icon {
   color: var(--orange);
 }
 
@@ -2690,6 +2694,10 @@ button.tile:hover,
   background: color-mix(in srgb, var(--volt) 8%, var(--surface));
 }
 
+.joey-confirm-ask {
+  margin-bottom: -6px;
+}
+
 .joey-confirm p {
   margin: 0;
   font: 750 1.1rem/1.35 var(--font-display);
@@ -2908,7 +2916,7 @@ button.tile:hover,
   align-items: center;
   gap: 3px;
   margin-left: 4px;
-  color: var(--orange);
+  color: var(--amber-text);
 }
 
 .button.compact {

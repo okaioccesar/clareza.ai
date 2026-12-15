@@ -43,6 +43,8 @@
   /* Secondary text keeps AA (>= 4.5:1) on --bg, --surface and --surface-2. */
   --muted: #5f6159;
   --faint: #686a61;
+  /* Placeholders: discreet but readable outdoors (Pedido 033). */
+  --placeholder: #55574f;
 
   /* Primary action (ink) and accents. */
   --accent: #121310;
@@ -88,6 +90,8 @@
   --blue: #5f9e00;
   --green: #3f8a1c;
   --orange: #b7791f;
+  /* Amber as small text (streak number, "Alta"): darker to keep AA on light; icons stay --orange. */
+  --amber-text: #8a5a10;
   --rose: #d0604a;
   --purple: #2f9a78;
 
@@ -136,6 +140,7 @@
   --text-2: #c9cac2;
   --muted: #9a9b92;
   --faint: #6c6d66;
+  --placeholder: #6c6d66;
 
   --accent: #b4ff00;
   --accent-hover: #c6ff3d;
@@ -172,6 +177,7 @@
   --blue: #b4ff00;
   --green: #6cc800;
   --orange: #e2b25c;
+  --amber-text: #e2b25c;
   --rose: #f0846a;
   --purple: #7fdcb4;
 

@@ -270,6 +270,7 @@
 
 .week-task {
   display: flex;
+  flex: none;
   align-items: flex-start;
   gap: 8px;
   min-width: 0;
@@ -299,7 +300,8 @@
   font-size: 0.86rem;
   line-height: 1.35;
   text-align: left;
-  overflow-wrap: anywhere;
+  /* Long titles wrap by word (never clipped); the card grows with them (Pedido 034). */
+  overflow-wrap: break-word;
 }
 
 .week-task.done button {
@@ -2276,6 +2278,10 @@ button.hero-stat:hover {
 }
 
 .habit-streak.active {
+  color: var(--amber-text);
+}
+
+.habit-streak.active .icon {
   color: var(--orange);
 }
 
@@ -2991,7 +2997,10 @@ button.hero-stat:hover {
   .today-grid .week-block .week-strip {
     order: 0;
   }
+}
 
+/* Tablet too (Pedido 033): the same sheet per section as the phone, instead of one "Mostrar mais". */
+@media (max-width: 1080px) {
   /* One sheet per section, all in the flow (no single "Mostrar mais"). */
   .today-extra-toggle {
     display: none;
