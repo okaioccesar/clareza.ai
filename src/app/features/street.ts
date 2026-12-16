@@ -1,7 +1,7 @@
 /**
  * "Modo rua" (Pedido 030, item 12): for someone between deliveries, on a motorbike, using one hand.
  * A simplified screen that replaces the app while on: the next task in big letters and four huge buttons
- * (Falar, Concluir próxima, Lançar gasto, Sair). High contrast with the theme tokens, light and dark,
+ * (Falar, Concluir esta tarefa, Lançar gasto, Sair). High contrast with the theme tokens, light and dark,
  * no animations. Remembered on this device until the person leaves it.
  */
 import { dateKey } from '../../core/dates.ts';
@@ -54,7 +54,7 @@ export function streetView(): Raw {
     <div class="street-actions">
       <button type="button" class="street-button street-primary" data-street="speak">${icon('mic')}Falar</button>
       <button type="button" class="street-button" data-street="done" ${task ? '' : 'disabled'}>
-        ${icon('check')}Concluir próxima
+        ${icon('check')}Concluir esta tarefa
       </button>
       <button type="button" class="street-button" data-street="money">${icon('wallet')}Lançar gasto</button>
       <button type="button" class="street-button street-exit" data-street="exit">${icon('x')}Sair do modo rua</button>

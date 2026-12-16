@@ -84,7 +84,7 @@ function stepContent(): Raw {
     <h2 id="onboarding-title">Quer começar com seu dinheiro?</h2>
     <p class="muted">Opcional. Fica só com você e ajuda o Joey a mostrar quanto está disponível.</p>
     <label class="field"
-      >Saldo de hoje <span class="optional">opcional</span
+      >Saldo de hoje na conta principal <span class="optional">opcional</span
       ><input
         class="input"
         id="onboarding-balance"
@@ -92,7 +92,9 @@ function stepContent(): Raw {
         maxlength="20"
         value="${choice.balance}"
         placeholder="R$ 0,00"
-    /></label>
+        aria-describedby="onboarding-balance-hint"
+      /><small class="field-hint" id="onboarding-balance-hint">Dinheiro em espécie você lança depois.</small></label
+    >
     <label class="field"
       >Renda por mês <span class="optional">opcional</span
       ><input

@@ -3040,49 +3040,7 @@ button.hero-stat:hover {
   }
 }
 
-/* ——— Modo rua (Pedido 030, item 12): one hand, big targets, high contrast, no motion ——— */
-.street-toggle {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  justify-self: start;
-  min-height: 48px;
-  margin-top: 4px;
-  padding: 8px 14px 8px 10px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.street-toggle > .icon-joey {
-  width: 26px;
-  height: 26px;
-  color: var(--terra-strong);
-}
-
-.street-toggle > span {
-  display: grid;
-}
-
-.street-toggle strong {
-  font-size: 0.95rem;
-}
-
-.street-toggle small {
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-
-.street-toggle > .icon:last-child {
-  width: 16px;
-  height: 16px;
-  color: var(--muted);
-}
-
+/* ——— Modo rua (Pedido 030, item 12; opened from the Joey panel, Pedido 040): one hand, big targets, high contrast, no motion ——— */
 body.street-mode .sidebar,
 body.street-mode .topbar,
 body.street-mode .tabbar,
@@ -3378,4 +3336,11 @@ body.street-mode * {
 
 .onboarding-dialog .field + .field {
   margin-top: 12px;
+}
+
+/* Cadastro passo 3: short hint under the balance field (Pedido 040). */
+.field-hint {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 400;
 }

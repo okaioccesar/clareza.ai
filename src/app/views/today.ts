@@ -293,10 +293,6 @@ export function todayView(): Raw {
         <p class="hero-sub">Pronto para começar?</p>
         <p class="lead">${headline(stats)}</p>
         ${moneyLineRow(today)} ${progressRow(stats.percent, stats.total)} ${rhythmLine(series.current, weekTotal)}
-        <button type="button" class="street-toggle" data-street-toggle="on">
-          ${icon('joey')}<span><strong>Modo rua</strong><small>Tela simples, botões grandes</small></span
-          >${icon('arrow')}
-        </button>
       </header>
       ${nightCard(today)}
       <section class="today-tasks" aria-labelledby="tasks-heading">

@@ -588,6 +588,9 @@ test('cadastro de 1 minuto: nome, o que organizar e saldo opcional, tudo desfeit
   }
   next();
   assert.ok(app.$('[data-onboarding="skip"]'), 'pular visível no passo 3');
+  const balanceField = app.$('#onboarding-balance').closest('label');
+  assert.match(balanceField.textContent, /Saldo de hoje na conta principal/);
+  assert.match(balanceField.textContent, /Dinheiro em espécie você lança depois\./);
   app.$('#onboarding-balance').value = '1.250,50';
   app.$('#onboarding-income').value = '3000';
   app.$('[data-onboarding="finish"]').click();

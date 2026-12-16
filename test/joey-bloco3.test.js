@@ -94,7 +94,7 @@ test('cadastro: cria só o que foi escolhido, sem conta duplicada, e desfaz tudo
 
 // ——— Interface ———
 
-test('modo rua: botão na Hoje, tela simples com a próxima tarefa, concluir com desfazer, lembrado e sair', async (t) => {
+test('modo rua: sem botão na Hoje, aberto pelo canguru, tela simples com a próxima tarefa, concluir com desfazer, lembrado e sair', async (t) => {
   const app = await open(t, {
     tasks: [
       { id: 'a', title: 'Entregar pedido 12', date: today, time: '14:00' },
@@ -102,13 +102,15 @@ test('modo rua: botão na Hoje, tela simples com a próxima tarefa, concluir com
     ],
   });
   await app.go('#today');
-  app.$('.today-hero [data-street-toggle="on"]').click();
+  assert.equal(app.$('.today-hero [data-street-toggle]'), null, 'Hoje sem botão de modo rua (Pedido 040)');
+  app.$('#joey-open').click();
+  app.$('#joey-panel [data-street-toggle="on"]').click();
   assert.ok(app.w.document.body.classList.contains('street-mode'));
   assert.equal(app.w.localStorage.getItem('joey.modoRua'), '1');
   assert.equal(app.text('#street-next'), 'Entregar pedido 12');
   assert.match(app.text('.street-when'), /14:00/);
   const labels = app.$$('.street-button').map((b) => b.textContent.trim());
-  assert.deepEqual(labels, ['Falar', 'Concluir próxima', 'Lançar gasto', 'Sair do modo rua']);
+  assert.deepEqual(labels, ['Falar', 'Concluir esta tarefa', 'Lançar gasto', 'Sair do modo rua']);
   assert.equal(app.$('.today-hero'), null, 'a Hoje completa sai da tela');
 
   app.$('[data-street="done"]').click();
