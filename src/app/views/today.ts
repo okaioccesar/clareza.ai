@@ -200,7 +200,7 @@ function dueDay(due: string, today: string): string {
   return due.slice(0, 7) === today.slice(0, 7) ? `dia ${day}` : `dia ${day}/${month}`;
 }
 
-/** One calm line under the day's summary (seen without scrolling): available money and the next bill. Due today or late: dark terracotta, never a loud red (Pedido 038). */
+/** One calm line under the day's summary (seen without scrolling): available money and the next bill. Due today or late: calm wine, never a loud red (Pedido 038). */
 function moneyLineRow(today: string): Raw {
   const line = moneyLine(store.data.finance, today);
   if (!line) return html``;

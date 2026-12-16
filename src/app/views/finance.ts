@@ -469,7 +469,7 @@ export function financeView(): Raw {
       <button type="button" class="text-button" data-action="finance-categories">${icon('tag')}Categorias</button>
     </div>`;
 
-  // Charts in the Joey palette: terracotta for the biggest slice, then earth tones (no generic blue).
+  // Charts in the Joey palette: gold for the biggest slice, then slate, olive, sage and wine (no generic blue).
   const slices = summary.byCategory.slice(0, 6).map(({ category: id, amount }, index) => ({
     label: category(finance, id).label,
     value: amount,
@@ -589,11 +589,11 @@ export function financeView(): Raw {
   </div>`;
 }
 
-/** Joey chart colors: terracotta first, then olive, mustard, sage, clay and a warm grey (CSS variables, so both themes work). */
+/** Joey chart colors: gold first, then slate, olive, sage, wine and a neutral grey (CSS variables, so both themes work). */
 export const CHART_PALETTE = [
   'var(--chart-bar)',
+  'var(--blue)',
   'var(--green)',
-  'var(--orange)',
   'var(--purple)',
   'var(--rose)',
   'var(--faint)',

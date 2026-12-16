@@ -824,7 +824,7 @@
   color: var(--muted);
 }
 
-/* Progress as light: a thin terracotta line that fills during the day, with its label. */
+/* Progress as light: a thin gold line that fills during the day, with its label. */
 .day-progress-row {
   display: flex;
   align-items: center;
@@ -865,7 +865,7 @@
   gap: 12px;
 }
 
-/* The calm money line in the day's summary: muted text, dark terracotta when a bill is due today or late. */
+/* The calm money line in the day's summary: muted text, calm wine when a bill is due today or late. */
 .money-line {
   display: flex;
   flex-wrap: wrap;
@@ -935,7 +935,7 @@
   letter-spacing: -0.02em;
 }
 
-/* The assistant's action: Joey's head in a terracotta badge, one clear line, an arrow. */
+/* The assistant's action: Joey's head in a gold badge, one clear line, an arrow. */
 .joey-action {
   display: flex;
   align-items: center;
@@ -1192,7 +1192,7 @@ button.hero-stat:hover {
 }
 
 .chart .average {
-  stroke: var(--orange);
+  stroke: var(--muted);
   stroke-width: 1.5;
   stroke-dasharray: 6 5;
 }
@@ -1242,7 +1242,7 @@ button.hero-stat:hover {
 
 .legend-swatch.average {
   height: 0;
-  border-top: 2px dashed var(--orange);
+  border-top: 2px dashed var(--muted);
   border-radius: 0;
 }
 

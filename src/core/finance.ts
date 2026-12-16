@@ -116,35 +116,35 @@ const expense = (id: string, label: string, color: string): Category => ({ id, l
 const income = (id: string, label: string, color: string): Category => ({ id, label, color, kind: 'income' });
 
 export const EXPENSE_CATEGORIES: Category[] = [
-  expense('food', 'Alimentação', '#c0603a'),
-  expense('home', 'Moradia', '#6b7a2e'),
-  expense('transport', 'Transporte', '#d39a6a'),
-  expense('fuel', 'Combustível', '#9c3f2c'),
-  expense('health', 'Saúde', '#5e7f66'),
-  expense('education', 'Educação', '#8fa58a'),
-  expense('leisure', 'Lazer', '#b5656a'),
-  expense('shopping', 'Compras', '#c8962e'),
-  expense('bills', 'Contas e serviços', '#8d8479'),
-  expense('subscriptions', 'Assinaturas', '#4f5e33'),
-  expense('debts', 'Dívidas', '#7d4a52'),
-  expense('other', 'Outros', '#9a9089'),
+  expense('food', 'Alimentação', '#b08a3e'),
+  expense('home', 'Moradia', '#6b7a3a'),
+  expense('transport', 'Transporte', '#c2a878'),
+  expense('fuel', 'Combustível', '#8e3b36'),
+  expense('health', 'Saúde', '#5e7a64'),
+  expense('education', 'Educação', '#93a88f'),
+  expense('leisure', 'Lazer', '#8e4a52'),
+  expense('shopping', 'Compras', '#4e5a63'),
+  expense('bills', 'Contas e serviços', '#8c8880'),
+  expense('subscriptions', 'Assinaturas', '#4f5a33'),
+  expense('debts', 'Dívidas', '#6e3a40'),
+  expense('other', 'Outros', '#9a9893'),
 ];
 export const INCOME_CATEGORIES: Category[] = [
-  income('salary', 'Salário', '#66737d'),
-  income('extra', 'Renda extra', '#a0782a'),
-  income('yield', 'Rendimentos', '#5e7f66'),
-  income('other-income', 'Outras receitas', '#9a9089'),
+  income('salary', 'Salário', '#6b7782'),
+  income('extra', 'Renda extra', '#8a6a2a'),
+  income('yield', 'Rendimentos', '#5e7a64'),
+  income('other-income', 'Outras receitas', '#9a9893'),
 ];
 export const DEFAULT_CATEGORIES = [...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES];
 /** Fallback categories: they always exist and cannot be removed. */
 export const FIXED_CATEGORIES = ['other', 'other-income'];
 /** Old default colors (blue, teal, pink, slate) and their Joey replacement: saved categories are shown in the new palette. */
 export const OLD_CATEGORY_COLORS: Record<string, string> = {
-  '#3f6ee8': '#6b7a2e',
-  '#2b7fb8': '#d39a6a',
-  '#0e9aa7': '#8fa58a',
-  '#d24f78': '#b5656a',
-  '#6b7a8f': '#66737d',
+  '#3f6ee8': '#6b7a3a',
+  '#2b7fb8': '#c2a878',
+  '#0e9aa7': '#93a88f',
+  '#d24f78': '#8e4a52',
+  '#6b7a8f': '#6b7782',
 };
 /** Same list as the Joey category palette (core/palette.ts). */
 export const CATEGORY_COLORS: readonly string[] = CATEGORY_PALETTE;
@@ -196,7 +196,7 @@ function normalizeCategories(raw: unknown): Category[] {
       label: text(c.label, 40).trim() || 'Categoria',
       color: COLOR_PATTERN.test(String(c.color))
         ? (OLD_CATEGORY_COLORS[String(c.color).toLowerCase()] ?? String(c.color))
-        : '#9a9089',
+        : '#9a9893',
       kind: c.kind === 'income' ? ('income' as const) : ('expense' as const),
     }));
   for (const id of FIXED_CATEGORIES) if (!seen.has(id)) list.push({ ...DEFAULT_CATEGORIES.find((c) => c.id === id)! });

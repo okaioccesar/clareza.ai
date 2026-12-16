@@ -1,9 +1,10 @@
 /*
  * Joey design tokens. Every color, radius and shadow used by the app is defined here.
  *
- * Identity "Terracota Neutro" (Pedido 039): warm light grey page, white cards, warm graphite
- * text and terracotta only in the details (primary buttons, links, selection, progress).
- * The dark pair is warm brown-black with cream text and a soft terracotta. No neon.
+ * Identity "Grafite Dourado" (Pedido 041): pure white page, white cards with a light border,
+ * soft graphite text and matte gold only in the details (primary buttons, links, selection,
+ * progress). The dark pair is soft graphite black (neutral, no brown) with cream text and a
+ * matte gold. No neon.
  */
 
 :root {
@@ -11,104 +12,105 @@
   --font-display: 'Bricolage Grotesque', 'Inter', ui-sans-serif, system-ui, sans-serif;
 
   /* Brand. */
-  /* Terracotta as a FILL (buttons, active nav, badges): white text on it passes AA (5.1:1). */
-  --terra: #b0532f;
-  /* Terracotta as TEXT, links, active icons and thin details on light surfaces (AA on --bg). */
-  --terra-strong: #a04b2b;
+  /* Matte gold as a FILL (buttons, active nav, badges): graphite text on it passes AA (5.1:1);
+     white on it would not, so --on-terra is graphite. */
+  --terra: #b08a3e;
+  /* Gold as TEXT, links, active icons and thin details on white (AA: 5.0:1). */
+  --terra-strong: #8a6a2a;
   /* Text and icons on a --terra fill. */
-  --on-terra: #ffffff;
-  --ink: #2b2622;
-  /* Kangaroo silhouette: the text color (graphite on light, cream on dark). */
-  --brand-mark: #2b2622;
+  --on-terra: #1f1f1d;
+  --ink: #1f1f1d;
+  /* Kangaroo silhouette: graphite on light, cream on dark. */
+  --brand-mark: #1f1f1d;
 
-  /* Surfaces. */
-  --bg: #f4f1ec;
-  --bg-sunken: #ebe6df;
+  /* Surfaces: pure white page, white cards with a light border. */
+  --bg: #ffffff;
+  --bg-sunken: #f7f7f5;
   --surface: #ffffff;
-  --surface-2: #faf8f5;
-  --surface-hover: #f1ede7;
-  --border: #e6e0d8;
-  --border-strong: #d3cbc1;
+  --surface-2: #fafaf8;
+  --surface-hover: #f3f2ef;
+  --border: #e6e4df;
+  --border-strong: #d2cfc8;
   /* Side bar (desktop) and bottom bar (phone): light in the light theme too (Pedido 032). */
-  --rail: #fbfaf7;
-  --rail-text: #625850;
-  --rail-active: #2b2622;
-  --rail-hover: rgb(43 38 34 / 0.05);
-  --rail-field: rgb(43 38 34 / 0.03);
-  --rail-kbd: rgb(43 38 34 / 0.06);
-  --rail-line: #e6e0d8;
-  --rail-edge: #e6e0d8; /* the line between the bar and the page: only needed on light */
-  /* The logo in the bar: terracotta kangaroo. */
-  --rail-mark: #b0532f;
+  --rail: #fafaf8;
+  --rail-text: #5c5a55;
+  --rail-active: #1f1f1d;
+  --rail-hover: rgb(31 31 29 / 0.05);
+  --rail-field: rgb(31 31 29 / 0.03);
+  --rail-kbd: rgb(31 31 29 / 0.06);
+  --rail-line: #e6e4df;
+  --rail-edge: #e6e4df; /* the line between the bar and the page: only needed on light */
+  /* The logo in the bar: matte gold kangaroo. */
+  --rail-mark: #b08a3e;
 
   /* Text. */
-  --text: #2b2622;
-  --text-2: #4a423c;
+  --text: #1f1f1d;
+  --text-2: #3d3c39;
   /* Secondary text keeps AA (>= 4.5:1) on --bg, --bg-sunken, --surface and --surface-2. */
-  --muted: #6b6159;
-  --faint: #6e645c;
+  --muted: #62605b;
+  --faint: #686661;
   /* Placeholders: discreet but readable outdoors (Pedido 033). */
-  --placeholder: #625850;
+  --placeholder: #5c5a55;
 
-  /* Primary action (terracotta) and accents. */
-  --accent: #b0532f;
-  --accent-hover: #9a4728;
-  --accent-text: #ffffff;
-  --accent-soft: #f7e9e1;
-  --accent-ink: #9a4728;
+  /* Primary action (matte gold, graphite text) and accents. */
+  --accent: #b08a3e;
+  --accent-hover: #bc9750;
+  --accent-text: #1f1f1d;
+  --accent-soft: #f6f0e3;
+  --accent-ink: #765a22;
   --highlight: var(--terra);
   --highlight-text: var(--on-terra);
-  --link: #a04b2b;
-  --focus: #c0603a;
+  --link: #8a6a2a;
+  --focus: #b08a3e;
 
-  --success: #5c6b2e;
-  --success-soft: #eef0e2;
-  --danger: #a6402a;
-  --danger-soft: #f9eae4;
-  --warning: #8a5a12;
-  --warning-soft: #fbf1df;
-  /* Late money and bills on "Hoje": dark terracotta, calm (Pedido 038). */
-  --late: #8a3e22;
-  /* Thin bars (day progress, plan): terracotta, no glow. */
-  --bar: #c0603a;
+  --success: #4f6b2e;
+  --success-soft: #eef1e6;
+  --danger: #9a3b2e;
+  --danger-soft: #f8ebe8;
+  --warning: #7f5a12;
+  --warning-soft: #f8f1e2;
+  /* Late money and bills on "Hoje": calm wine/brick (Pedido 041). */
+  --late: #8e3b36;
+  /* Thin bars (day progress, plan): a slightly deeper gold so they show on the light border. */
+  --bar: #9c7a36;
   --bar-glow: transparent;
   /* Toasts and the selected filter chip. */
   --toast-bg: #ffffff;
-  --toast-text: #2b2622;
-  --toast-action: #a04b2b;
-  --toast-border: #d3cbc1;
-  --chip-on-bg: #b0532f;
-  --chip-on-text: #ffffff;
+  --toast-text: #1f1f1d;
+  --toast-action: #8a6a2a;
+  --toast-border: #d2cfc8;
+  --chip-on-bg: #b08a3e;
+  --chip-on-text: #1f1f1d;
 
   /* Charts. */
-  --chart-bar: #c0603a;
-  --chart-today: #2b2622;
-  --chart-grid: #e6e0d8;
-  --heat-0: #ece7e0;
-  --heat-1: #f2d3c3;
-  --heat-2: #e3a282;
-  --heat-3: #c8683f;
-  --heat-4: #8f4226;
+  --chart-bar: #b08a3e;
+  --chart-today: #1f1f1d;
+  --chart-grid: #e6e4df;
+  --heat-0: #efede8;
+  --heat-1: #ecdfc2;
+  --heat-2: #d6b878;
+  --heat-3: #b08a3e;
+  --heat-4: #765a22;
 
-  /* Category colors (areas, projects, habits, accounts) in earth tones. The keys stay the same
-     (saved data says "blue"), only the tone changed: blue = terracota, green = oliva,
-     orange = mostarda, rose = argila, purple = sálvia. */
-  --blue: #b85a35;
-  --green: #6b7a2e;
-  --orange: #b8862b;
-  /* Mustard as small text (streak number, "Alta"): darker to keep AA on light; icons stay --orange. */
-  --amber-text: #8a5a10;
-  --rose: #b05e63;
-  --purple: #5f8a6b;
+  /* Category colors (areas, projects, habits, accounts): sober tones that sit with graphite and
+     gold. The keys stay the same (saved data says "blue"), only the tone changed:
+     blue = ardósia, green = oliva, orange = dourado, rose = vinho, purple = sálvia. */
+  --blue: #66727c;
+  --green: #6b7a3a;
+  --orange: #b08a3e;
+  /* Gold as small text (streak number, "Alta"): darker to keep AA on white; icons stay --orange. */
+  --amber-text: #8a6a2a;
+  --rose: #8e4a52;
+  --purple: #5f8a68;
 
   --radius-sm: 10px;
   --radius: 14px;
   --radius-lg: 20px;
   --radius-xl: 26px;
 
-  --shadow-sm: 0 1px 2px rgb(43 38 34 / 0.05);
-  --shadow: 0 1px 2px rgb(43 38 34 / 0.04), 0 6px 20px -8px rgb(43 38 34 / 0.1);
-  --shadow-lg: 0 24px 64px -16px rgb(43 38 34 / 0.25), 0 2px 6px rgb(43 38 34 / 0.06);
+  --shadow-sm: 0 1px 2px rgb(31 31 29 / 0.05);
+  --shadow: 0 1px 2px rgb(31 31 29 / 0.04), 0 6px 20px -8px rgb(31 31 29 / 0.1);
+  --shadow-lg: 0 24px 64px -16px rgb(31 31 29 / 0.25), 0 2px 6px rgb(31 31 29 / 0.06);
   --ring: 0 0 0 3px color-mix(in srgb, var(--focus) 30%, transparent);
 
   --rail-width: 240px;
@@ -119,80 +121,80 @@
   color-scheme: light;
 }
 
-/* Dark pair: warm brown-black, cream text, soft terracotta. The landing follows the theme. */
+/* Dark pair: soft graphite black (neutral, no brown), cream text, matte gold. The landing follows the theme. */
 :root[data-theme='dark'] {
-  --terra: #d98a66;
-  --terra-strong: #de9470;
-  --on-terra: #1a1614;
-  --ink: #f2ebe3;
-  --brand-mark: #f2ebe3;
+  --terra: #c9a55a;
+  --terra-strong: #d4b06a;
+  --on-terra: #161616;
+  --ink: #f3efe6;
+  --brand-mark: #f3efe6;
 
-  --bg: #1a1614;
-  --bg-sunken: #13100e;
-  --surface: #24201d;
-  --surface-2: #2a2522;
-  --surface-hover: #322c28;
-  --border: #352f2a;
-  --border-strong: #463e38;
-  --rail: #13100e;
-  --rail-text: #a89d92;
-  --rail-active: #f2ebe3;
-  --rail-hover: rgb(255 240 225 / 0.06);
-  --rail-field: rgb(255 240 225 / 0.04);
-  --rail-kbd: rgb(255 240 225 / 0.07);
-  --rail-line: rgb(255 240 225 / 0.08);
+  --bg: #161616;
+  --bg-sunken: #111111;
+  --surface: #202020;
+  --surface-2: #252524;
+  --surface-hover: #2b2b2a;
+  --border: #2e2e2c;
+  --border-strong: #3d3d3a;
+  --rail: #111111;
+  --rail-text: #aaa69e;
+  --rail-active: #f3efe6;
+  --rail-hover: rgb(243 239 230 / 0.06);
+  --rail-field: rgb(243 239 230 / 0.04);
+  --rail-kbd: rgb(243 239 230 / 0.07);
+  --rail-line: rgb(243 239 230 / 0.08);
   --rail-edge: transparent;
-  --rail-mark: #d98a66;
+  --rail-mark: #c9a55a;
 
-  --text: #f2ebe3;
-  --text-2: #d8cec3;
-  --muted: #a89d92;
-  --faint: #9a8f85;
-  --placeholder: #9a8f85;
+  --text: #f3efe6;
+  --text-2: #d9d4ca;
+  --muted: #aaa69e;
+  --faint: #a09c94;
+  --placeholder: #a09c94;
 
-  --accent: #d98a66;
-  --accent-hover: #e39c7b;
-  --accent-text: #1a1614;
-  --accent-soft: #3a2a22;
-  --accent-ink: #f0b89c;
-  --link: #e09a78;
-  --focus: #d98a66;
+  --accent: #c9a55a;
+  --accent-hover: #d4b06a;
+  --accent-text: #161616;
+  --accent-soft: #2c2920;
+  --accent-ink: #e2c887;
+  --link: #d4b06a;
+  --focus: #c9a55a;
 
-  --success: #b5c27a;
-  --success-soft: #2a2c1c;
-  --danger: #e8907a;
-  --danger-soft: #3a2420;
-  --warning: #e2b25c;
-  --warning-soft: #2f2617;
-  --late: #e39a78;
-  --bar: #d98a66;
+  --success: #a9b77a;
+  --success-soft: #24271c;
+  --danger: #e3907f;
+  --danger-soft: #33211e;
+  --warning: #ddb45f;
+  --warning-soft: #2c271a;
+  --late: #e09a8f;
+  --bar: #c9a55a;
   --bar-glow: transparent;
-  --toast-bg: #f2ebe3;
-  --toast-text: #1a1614;
-  --toast-action: #9a4728;
+  --toast-bg: #f3efe6;
+  --toast-text: #161616;
+  --toast-action: #765a22;
   --toast-border: transparent;
-  --chip-on-bg: #d98a66;
-  --chip-on-text: #1a1614;
+  --chip-on-bg: #c9a55a;
+  --chip-on-text: #161616;
 
-  --chart-bar: #d98a66;
-  --chart-today: #f2ebe3;
-  --chart-grid: #352f2a;
-  --heat-0: #2a2522;
-  --heat-1: #4a3127;
-  --heat-2: #7a4a35;
-  --heat-3: #b06c4e;
-  --heat-4: #e39a78;
+  --chart-bar: #c9a55a;
+  --chart-today: #f3efe6;
+  --chart-grid: #2e2e2c;
+  --heat-0: #252524;
+  --heat-1: #3a3528;
+  --heat-2: #67583a;
+  --heat-3: #a1844b;
+  --heat-4: #d4b06a;
 
-  --blue: #e0906c;
-  --green: #a8b46a;
-  --orange: #e0b55c;
-  --amber-text: #e0b55c;
-  --rose: #d9938f;
-  --purple: #9dbba5;
+  --blue: #9aa6b0;
+  --green: #a8b57a;
+  --orange: #d0ae66;
+  --amber-text: #d4b06a;
+  --rose: #cf8c93;
+  --purple: #9dbba3;
 
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -10px rgb(0 0 0 / 0.55);
-  --shadow-lg: 0 24px 64px -12px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 240 225 / 0.04);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 8px 24px -10px rgb(0 0 0 / 0.6);
+  --shadow-lg: 0 24px 64px -12px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(243 239 230 / 0.04);
 
   color-scheme: dark;
 }

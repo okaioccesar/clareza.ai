@@ -4,14 +4,14 @@
  */
 (() => {
   const STORAGE_KEY = 'clareza.theme';
-  const COLORS = { light: '#f4f1ec', dark: '#1a1614' };
+  const COLORS = { light: '#ffffff', dark: '#161616' };
   type Preference = 'light' | 'dark' | 'system';
   const system = window.matchMedia('(prefers-color-scheme: dark)');
   const root = document.documentElement;
   let preference: Preference = 'light';
   let transition: ReturnType<typeof setTimeout> | undefined;
 
-  // Joey is light by default (Terracota Neutro, Pedido 039): whoever chose dark keeps dark;
+  // Joey is light by default (Grafite Dourado, Pedido 041): whoever chose dark keeps dark;
   // "Sistema" follows the phone.
   const normalize = (value: unknown): Preference => (value === 'dark' || value === 'system' ? value : 'light');
 

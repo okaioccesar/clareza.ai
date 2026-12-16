@@ -326,7 +326,7 @@ test('categorias próprias: criar, excluir manda lançamentos para Outros, fixas
     f.categories.map((c) => c.id),
     ['pets', 'church', 'other', 'other-income'],
   );
-  assert.equal(f.categories[1]!.color, '#9a9089');
+  assert.equal(f.categories[1]!.color, '#9a9893');
   removeCategory(f, 'pets');
   assert.equal(f.transactions[0]!.category, 'other');
   assert.deepEqual(f.budgets, {});

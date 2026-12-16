@@ -45,7 +45,7 @@ test('tema claro: barra lateral e navegação inferior claras, com tokens que mu
   assert.ok(luminance(light['--toast-bg']) > 0.8, 'toast claro no tema claro');
 });
 
-test('Terracota Neutro: textos com contraste AA e texto legível sobre o terracota', () => {
+test('Grafite Dourado: textos com contraste AA e texto legível sobre o dourado', () => {
   const light = block(0);
   const dark = block(1);
   for (const name of ['--muted', '--faint', '--text-2', '--link', '--terra-strong', '--danger', '--warning', '--late'])
@@ -58,13 +58,22 @@ test('Terracota Neutro: textos com contraste AA e texto legível sobre o terraco
     for (const surface of ['--bg', '--surface', '--surface-2'])
       assert.ok(contrast(dark[name], dark[surface]) >= 4.5, `escuro: ${name} sobre ${surface}`);
   for (const theme of [light, dark]) {
-    assert.ok(contrast(theme['--on-terra'], theme['--terra']) >= 4.5, 'texto sobre o botão terracota');
+    assert.ok(contrast(theme['--on-terra'], theme['--terra']) >= 4.5, 'texto sobre o botão dourado');
     assert.ok(contrast(theme['--accent-text'], theme['--accent']) >= 4.5, 'botão principal');
     assert.ok(contrast(theme['--chip-on-text'], theme['--chip-on-bg']) >= 4.5, 'filtro selecionado');
     assert.ok(contrast(theme['--bar'], theme['--border']) >= 3, 'barra fina visível');
   }
-  assert.equal(light['--bg'], '#f4f1ec');
-  assert.equal(dark['--bg'], '#1a1614');
+  assert.equal(light['--bg'], '#ffffff', 'fundo branco puro');
+  assert.equal(light['--surface'], '#ffffff', 'cartões brancos');
+  assert.equal(dark['--bg'], '#161616');
+  assert.equal(light['--text'], '#1f1f1d', 'texto grafite');
+  assert.equal(light['--accent'], '#b08a3e', 'dourado fosco');
+  assert.equal(dark['--accent'], '#c9a55a');
+  // Dark pair is neutral graphite, not brown: red, green and blue channels within 6 of each other.
+  for (const name of ['--bg', '--bg-sunken', '--surface', '--surface-2', '--border', '--rail']) {
+    const [r, g, b] = dark[name].replace('#', '').match(/../g).map((c) => parseInt(c, 16));
+    assert.ok(Math.max(r, g, b) - Math.min(r, g, b) <= 6, `escuro sem marrom: ${name} ${dark[name]}`);
+  }
 });
 
 test('sem neon: nenhum lima nos estilos, tokens nem paleta', () => {
@@ -76,4 +85,30 @@ test('sem neon: nenhum lima nos estilos, tokens nem paleta', () => {
   for (const lime of ['b4ff00', 'c6ff3d', '6cc800', '7cb518', '4f8a00', '3e6e00', 'c6f24e'])
     assert.doesNotMatch(styles + beforeOld, new RegExp(lime, 'i'), lime);
   assert.doesNotMatch(styles, /--volt/);
+});
+
+test('sem terracota: nenhum tom do tema anterior nos estilos, paleta, páginas, ícones e scripts', () => {
+  const read = (path) => fs.readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+  const files = [
+    ...['tokens', 'base', 'components', 'layout', 'views', 'landing'].map((name) => `src/styles/${name}.css`),
+    'src/index.html',
+    'src/privacidade.html',
+    'src/termos.html',
+    'src/theme.ts',
+    'src/core/finance.ts',
+    'src/app/views/finance.ts',
+    'public/favicon.svg',
+    'public/manifest.webmanifest',
+    'scripts/brand-assets.cjs',
+    'scripts/og-image.cjs',
+  ];
+  const palette = read('src/core/palette.ts');
+  // Old tones may only appear in the list that maps saved old colors (OLD_PALETTES).
+  const current = palette.slice(0, palette.indexOf('const OLD_PALETTES'));
+  for (const file of files)
+    for (const terra of ['b0532f', 'c0603a', 'd98a66', 'b85a35', 'a04b2b', 'f4f1ec', '1a1614'])
+      assert.doesNotMatch(read(file), new RegExp(terra, 'i'), `${terra} em ${file}`);
+  for (const terra of ['b0532f', 'c0603a', 'd98a66'])
+    assert.doesNotMatch(current, new RegExp(terra, 'i'), `${terra} na paleta`);
+  assert.doesNotMatch(read('scripts/brand-assets.cjs'), /Step Up/i, 'gera os ícones do Joey, não os antigos');
 });

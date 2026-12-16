@@ -11,10 +11,10 @@ export const REPEAT_LABEL: Record<Repeat, string> = {
   yearly: 'Todo ano',
 };
 export const COLOR_LABEL = {
-  blue: 'Terracota',
+  blue: 'Ardósia',
   green: 'Oliva',
-  orange: 'Mostarda',
-  rose: 'Argila',
+  orange: 'Dourado',
+  rose: 'Vinho',
   purple: 'Sálvia',
 } as const;
 

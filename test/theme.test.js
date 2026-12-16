@@ -79,12 +79,12 @@ test('sistema acompanha o dispositivo; seleção manual persiste até restaurar 
   assert.equal(app.root.dataset.theme, 'dark');
 });
 
-test('sem preferência o Joey abre claro (Terracota Neutro); limpar em outra aba volta ao claro', (t) => {
+test('sem preferência o Joey abre claro (Grafite Dourado); limpar em outra aba volta ao claro', (t) => {
   const fresh = setup(t);
   assert.equal(fresh.root.dataset.theme, 'light', 'padrão claro');
   const night = setup(t, { systemDark: true });
   assert.equal(night.root.dataset.theme, 'light', 'padrão claro mesmo com o sistema escuro');
-  assert.equal(night.$('meta[name="theme-color"]').getAttribute('content'), '#f4f1ec');
+  assert.equal(night.$('meta[name="theme-color"]').getAttribute('content'), '#ffffff');
   const app = setup(t, { stored: 'dark' });
   assert.equal(app.root.dataset.theme, 'dark', 'quem escolheu escuro continua escuro');
   app.storage('clareza.theme', null);

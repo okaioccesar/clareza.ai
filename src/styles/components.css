@@ -1478,7 +1478,7 @@ button.tile:hover,
 }
 
 .dialog::backdrop {
-  background: rgb(20 18 14 / 0.38);
+  background: rgb(18 18 17 / 0.38);
   backdrop-filter: blur(3px);
 }
 
@@ -2443,7 +2443,7 @@ button.tile:hover,
   outline-offset: 2px;
 }
 
-/* "Falar" is the main way: terracotta fill, text in --on-terra. */
+/* "Falar" is the main way: matte gold fill, text in --on-terra. */
 #joey-speak {
   border-color: var(--terra);
   background: var(--terra);
@@ -2505,7 +2505,7 @@ button.tile:hover,
   }
 
   .joey-panel::backdrop {
-    background: rgb(20 18 14 / 0.12);
+    background: rgb(18 18 17 / 0.12);
     backdrop-filter: none;
   }
 }
