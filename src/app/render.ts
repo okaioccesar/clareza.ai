@@ -14,6 +14,7 @@ import { weekView } from './views/week.ts';
 import { pageView } from './views/page.ts';
 import { reviewView } from './views/review.ts';
 import { financeView } from './views/finance.ts';
+import { streetMode, streetView } from './features/street.ts';
 
 /**
  * Desktop sidebar: the same four places as the phone tabs (Hoje, Semana, Dinheiro, Você), then
@@ -112,9 +113,7 @@ export function renderNav() {
 
   $('#area-nav').innerHTML = data.areas.length
     ? data.areas
-        .map((a) =>
-          navButton('area', colorDot(a), a.title, ui.route.view === 'area' && ui.route.id === a.id, a.id),
-        )
+        .map((a) => navButton('area', colorDot(a), a.title, ui.route.view === 'area' && ui.route.id === a.id, a.id))
         .join('')
     : html`<button type="button" class="nav-item muted" data-action="new-area">
         ${icon('plus')}<span class="nav-label">Criar uma área</span>
@@ -231,14 +230,17 @@ export function render() {
   document.title = pageTitle(label);
   updateQuickCreate();
   const view = $('#view');
-  view.className = 'view view-' + ui.route.view;
-  view.innerHTML = VIEWS[ui.route.view]().html;
+  // "Modo rua" replaces whatever view is open with its simplified screen (Pedido 030, item 12).
+  const street = streetMode();
+  document.body.classList.toggle('street-mode', street);
+  view.className = 'view view-' + (street ? 'street' : ui.route.view);
+  view.innerHTML = (street ? streetView() : VIEWS[ui.route.view]()).html;
   hydrateIcons(view);
   resizeBlocks();
 
   restoreFocus(focus, routeChanged);
   if (routeChanged && document.body.dataset.input === 'keyboard') view.focus({ preventScroll: true });
-  if (routeChanged && !reduceMotion() && view.animate)
+  if (routeChanged && !street && !reduceMotion() && view.animate)
     view.animate(
       [
         { opacity: 0.4, transform: 'translateY(4px)' },

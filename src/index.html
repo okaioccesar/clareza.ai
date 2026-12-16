@@ -318,6 +318,21 @@
               <option value="nunca">Nunca</option>
             </select></label
           >
+          <label class="setting-row" for="night-hour"
+            ><span
+              ><strong>Resumo da noite</strong
+              ><small>A partir deste horário, a Hoje mostra o resumo do dia e o Planejar amanhã.</small></span
+            ><select id="night-hour">
+              <option value="off">Desligado</option>
+              <option value="17">17h</option>
+              <option value="18">18h</option>
+              <option value="19">19h</option>
+              <option value="20">20h</option>
+              <option value="21">21h</option>
+              <option value="22">22h</option>
+              <option value="23">23h</option>
+            </select></label
+          >
         </section>
         <section class="settings-section install-area" data-install>
           <h3>Aplicativo</h3>
@@ -716,7 +731,8 @@
         <p id="joey-status" class="joey-status" role="status" aria-live="polite"></p>
         <div class="joey-links">
           <button type="button" id="assistant-open" class="text-button joey-chat-link">Conversar com o Joey</button
-          ><button type="button" id="joey-history-open" class="text-button joey-chat-link">O que o Joey fez</button>
+          ><button type="button" id="joey-history-open" class="text-button joey-chat-link">O que o Joey fez</button
+          ><button type="button" class="text-button joey-chat-link" data-street-toggle="on">Modo rua</button>
         </div>
       </div>
     </dialog>

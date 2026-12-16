@@ -571,44 +571,43 @@ test('Hoje mostra a sequência de dias e o resumo da semana', async (t) => {
   assert.equal(app.w.location.hash, '#dashboard');
 });
 
-test('primeiros passos: conta nova escolhe nome, áreas e rotinas, e tudo pode ser desfeito', async (t) => {
+test('cadastro de 1 minuto: nome, o que organizar e saldo opcional, tudo desfeito de uma vez', async (t) => {
   const app = await open(t);
   await tick();
   assert.equal(app.$('#onboarding-dialog').open, true, 'o guia abre para uma conta vazia');
+  assert.ok(app.$('[data-onboarding="skip"]'), 'pular visível no passo 1');
   app.$('#onboarding-name').value = 'Kaio';
   const next = () => app.$('[data-onboarding="next"]').click();
   next();
-  // Areas: keep Trabalho/Saúde/Estudos (default) and add Finanças.
-  const finance = app.$('[data-onboarding-area="Finanças"]');
-  finance.checked = true;
-  app.change(finance);
+  assert.ok(app.$('[data-onboarding="skip"]'), 'pular visível no passo 2');
+  assert.equal(app.$('[data-onboarding-focus="tarefas"]').checked, true, 'tarefas vem marcado');
+  for (const key of ['dinheiro', 'habitos']) {
+    const box = app.$(`[data-onboarding-focus="${key}"]`);
+    box.checked = true;
+    app.change(box);
+  }
   next();
-  // Routines: default water, train, plan + monthly finances; add a first task.
-  const money = app.$('[data-onboarding-routine="money"]');
-  money.checked = true;
-  app.change(money);
-  app.$('#onboarding-task').value = 'Responder e-mails';
-  next();
-  assert.ok(app.$('[data-install]'), 'último passo oferece instalar');
+  assert.ok(app.$('[data-onboarding="skip"]'), 'pular visível no passo 3');
+  app.$('#onboarding-balance').value = '1.250,50';
+  app.$('#onboarding-income').value = '3000';
   app.$('[data-onboarding="finish"]').click();
   await tick();
 
   const data = app.data();
-  assert.deepEqual(data.areas.map((a) => a.title).sort(), ['Estudos', 'Finanças', 'Saúde', 'Trabalho']);
-  const byTitle = Object.fromEntries(data.tasks.map((task) => [task.title, task]));
-  assert.equal(byTitle['Treinar'].repeat, 'weekly');
-  assert.deepEqual(byTitle['Treinar'].repeatDays, [1, 3, 5]);
-  assert.equal(byTitle['Treinar'].time, '07:00');
-  assert.ok([1, 3, 5].includes(new Date(byTitle['Treinar'].date + 'T12:00:00').getDay()), 'começa num dia da regra');
-  assert.equal(byTitle['Beber 2 litros de água'].date, today);
-  assert.equal(byTitle['Revisar as finanças'].repeat, 'monthly');
-  assert.equal(byTitle['Revisar as finanças'].areaId, data.areas.find((a) => a.title === 'Finanças').id);
-  assert.equal(byTitle['Responder e-mails'].date, today);
+  const account = data.finance.accounts[0];
+  assert.equal(account.openingBalance, 125050);
+  assert.equal(account.primary, true);
+  assert.equal(data.habits[0].title, 'Beber água');
+  const plan = data.tasks.find((task) => task.title === 'Planejar o dia com o Joey');
+  assert.equal(plan.date, today);
+  assert.equal(plan.repeat, 'daily');
+  assert.ok(data.tasks.some((task) => /Lançar a renda do mês \(R\$\s3\.000,00\)/.test(task.title)));
   assert.match(app.text('.today-hero h1'), /Kaio/);
 
   app.$('#toast button').click();
   assert.equal(app.data().tasks.length, 0);
-  assert.equal(app.data().areas.length, 0);
+  assert.equal(app.data().habits.length, 0);
+  assert.equal(app.data().finance.accounts.length, 0);
   await app.go('#week');
   assert.equal(app.$('#onboarding-dialog').open, false, 'não aparece de novo depois de concluído');
 });

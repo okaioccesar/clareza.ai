@@ -15,6 +15,7 @@ import { emptyState, linkButton, sectionHeading, type JoeyPose } from '../compon
 import { filterTasks, quickCapture, taskList, taskRow } from '../components/tasks.ts';
 import { projectCard } from '../components/cards.ts';
 import { profile } from '../session.ts';
+import { nightCard } from '../features/night.ts';
 
 const EMPTY: Record<DayFilter, [string, string, JoeyPose]> = {
   today: ['Um dia livre para começar.', 'Toque no botão e fale, ou escreva abaixo. Eu coloco no dia certo.', 'sentado'],
@@ -292,7 +293,12 @@ export function todayView(): Raw {
         <p class="hero-sub">Pronto para começar?</p>
         <p class="lead">${headline(stats)}</p>
         ${moneyLineRow(today)} ${progressRow(stats.percent, stats.total)} ${rhythmLine(series.current, weekTotal)}
+        <button type="button" class="street-toggle" data-street-toggle="on">
+          ${icon('joey')}<span><strong>Modo rua</strong><small>Tela simples, botões grandes</small></span
+          >${icon('arrow')}
+        </button>
       </header>
+      ${nightCard(today)}
       <section class="today-tasks" aria-labelledby="tasks-heading">
         <div class="section-heading">
           <h2 id="tasks-heading">${ui.dayFilter === 'today' ? 'O que importa hoje' : 'Na sua mesa'}</h2>

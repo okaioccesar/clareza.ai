@@ -23,6 +23,8 @@ import { setupCalendar } from './features/calendar.ts';
 import { setupVoice } from './features/voice.ts';
 import { setupJoey } from './features/joey.ts';
 import { setupTriage } from './features/triage.ts';
+import { setupStreet } from './features/street.ts';
+import { setupNight } from './features/night.ts';
 
 function start() {
   loadGuest();
@@ -49,6 +51,8 @@ function start() {
   setupJoey();
   setupTriage();
   setupVoice();
+  setupStreet();
+  setupNight();
 
   window.addEventListener('hashchange', readRoute);
   window.addEventListener('beforeunload', () => {

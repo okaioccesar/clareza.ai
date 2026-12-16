@@ -3039,3 +3039,343 @@ button.hero-stat:hover {
     order: 0;
   }
 }
+
+/* ——— Modo rua (Pedido 030, item 12): one hand, big targets, high contrast, no motion ——— */
+.street-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-self: start;
+  min-height: 48px;
+  margin-top: 4px;
+  padding: 8px 14px 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.street-toggle > .icon-joey {
+  width: 26px;
+  height: 26px;
+  color: var(--terra-strong);
+}
+
+.street-toggle > span {
+  display: grid;
+}
+
+.street-toggle strong {
+  font-size: 0.95rem;
+}
+
+.street-toggle small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.street-toggle > .icon:last-child {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+
+body.street-mode .sidebar,
+body.street-mode .topbar,
+body.street-mode .tabbar,
+body.street-mode .sync-banner,
+body.street-mode .sidebar-backdrop {
+  display: none;
+}
+
+body.street-mode .app-shell {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+body.street-mode,
+body.street-mode * {
+  animation: none !important;
+  transition: none !important;
+}
+
+.view.view-street {
+  max-width: 600px;
+  padding: 0 16px;
+}
+
+.street {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-height: 100dvh;
+  padding: calc(20px + env(safe-area-inset-top)) 0 calc(16px + env(safe-area-inset-bottom));
+  color: var(--text);
+}
+
+.street-top {
+  display: grid;
+  gap: 10px;
+}
+
+.street-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--text-2);
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.street-label .icon-joey {
+  width: 28px;
+  height: 28px;
+  color: var(--terra-strong);
+}
+
+.street-next {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 9vw, 2.8rem);
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.street-when {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+/* Buttons at the bottom, where the thumb reaches. */
+.street-actions {
+  display: grid;
+  gap: 12px;
+  margin-top: auto;
+}
+
+.street-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 76px;
+  padding: 0 20px;
+  border: 2px solid var(--text);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.45rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.street-button .icon {
+  width: 30px;
+  height: 30px;
+  stroke-width: 2.4;
+}
+
+.street-button.street-primary {
+  min-height: 96px;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 1.7rem;
+}
+
+.street-button.street-exit {
+  min-height: 64px;
+  border-color: var(--border-strong);
+  background: transparent;
+  color: var(--text-2);
+  font-size: 1.15rem;
+}
+
+.street-button:disabled {
+  border-color: var(--border-strong);
+  color: var(--muted);
+  cursor: default;
+}
+
+.street-button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* ——— Resumo da noite (Pedido 030, item 11) ——— */
+.night-card {
+  display: grid;
+  gap: 12px;
+}
+
+.night-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.night-card h2 .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--terra-strong);
+}
+
+.night-lead {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.night-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.night-stats > div {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.night-stats dt {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.night-stats dd {
+  margin: 2px 0 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.night-stats dd.positive {
+  color: var(--success);
+}
+
+.night-left {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-2);
+}
+
+.night-clear {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--success);
+  font-weight: 600;
+}
+
+.night-clear .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.night-plan {
+  justify-self: start;
+}
+
+.night-confirm p {
+  margin: 0 0 8px;
+}
+
+/* ——— Cadastro de 1 minuto (Pedido 030, item 10) ——— */
+.onboarding-step {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.focus-list {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.focus-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.focus-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.focus-choice:has(input:checked) {
+  border-color: var(--terra-strong);
+  background: var(--accent-soft);
+}
+
+.focus-choice:has(input:focus-visible) {
+  box-shadow: var(--ring);
+}
+
+.focus-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--bg-sunken);
+  color: var(--text-2);
+}
+
+.focus-choice:has(input:checked) .focus-icon {
+  background: var(--terra);
+  color: var(--on-terra);
+}
+
+.focus-choice > span:last-child {
+  display: grid;
+  gap: 2px;
+}
+
+.focus-choice small {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 1080px) {
+  /* Right after the greeting, before the day's tasks. */
+  .today-grid .night-card {
+    order: 1;
+  }
+}
+
+.night-stats dd {
+  white-space: nowrap;
+}
+
+.onboarding-dialog .field + .field {
+  margin-top: 12px;
+}
