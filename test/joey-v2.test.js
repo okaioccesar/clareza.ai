@@ -73,7 +73,7 @@ test('números com vírgula decimal', async () => {
   assert.equal(decimal(10 / 3), '3,3');
 });
 
-test('Pedido 028: saudação, captura rápida discreta, rodapé recolhível e cores sem azul', async (t) => {
+test('Pedido 028: saudação, captura rápida discreta, rodapé aberto e cores sem azul', async (t) => {
   const app = await open(t, {
     tasks: [{ id: 'a', title: 'Ligar para o contador', date: today }],
     finance: {
@@ -93,19 +93,15 @@ test('Pedido 028: saudação, captura rápida discreta, rodapé recolhível e co
   assert.ok(capture.classList.contains('capture-quiet'));
   assert.equal(capture.querySelector('#quick-task-title').placeholder, 'Captura rápida: digite e Enter');
   assert.equal(app.$('#quick-create').dataset.action, 'new-task', 'o topo é o caminho principal');
-  const toggle = view.querySelector('[data-action="today-extra"]');
-  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
-  assert.ok(view.querySelector('.today-extra #daily-note'), 'intenção dentro do que recolhe no celular');
+  assert.equal(view.querySelector('[data-action="today-extra"]'), null, 'sem “Mostrar mais” (Pedido 038)');
+  assert.ok(view.querySelector('.today-extra #daily-note'), 'intenção aberta no fim da página');
   assert.equal(view.querySelector('.today-extra .habits-panel'), null, 'hábitos ficam abertos');
-  toggle.click();
-  assert.ok(app.$('#view .today-extra.open'));
-  assert.match(app.$('#view [data-action="today-extra"]').textContent, /Mostrar menos/);
   const home = normalizeFinance({ categories: [{ id: 'home', label: 'Moradia', color: '#3F6EE8', kind: 'expense' }] });
   assert.equal(
     home.categories.find((c) => c.id === 'home').color,
-    '#6cc800',
-    'categoria salva azul aparece na paleta nova',
+    '#6b7a2e',
+    'categoria salva azul aparece na paleta nova (oliva)',
   );
   assert.doesNotMatch(CATEGORY_COLORS.join(), /#3f6ee8|#2b7fb8|#0e9aa7/i);
-  assert.equal(COLOR_LABEL.blue, 'Lima');
+  assert.equal(COLOR_LABEL.blue, 'Terracota');
 });

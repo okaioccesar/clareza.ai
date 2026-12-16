@@ -983,7 +983,7 @@ function saveCategories() {
     data.categories.push({
       id: newId(),
       label: label.slice(0, 40),
-      color: paletteHex(value('new-color') || '#9a9c93'),
+      color: paletteHex(value('new-color') || '#9a9089'),
       kind: value('new-kind') === 'income' ? 'income' : 'expense',
     });
   }

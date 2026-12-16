@@ -469,7 +469,7 @@ export function financeView(): Raw {
       <button type="button" class="text-button" data-action="finance-categories">${icon('tag')}Categorias</button>
     </div>`;
 
-  // Charts in the Joey palette: volt for the biggest slice, then greys (no generic blue).
+  // Charts in the Joey palette: terracotta for the biggest slice, then earth tones (no generic blue).
   const slices = summary.byCategory.slice(0, 6).map(({ category: id, amount }, index) => ({
     label: category(finance, id).label,
     value: amount,
@@ -589,14 +589,14 @@ export function financeView(): Raw {
   </div>`;
 }
 
-/** Joey chart colors: brand volt first, then greys and white (CSS variables, so both themes work). */
+/** Joey chart colors: terracotta first, then olive, mustard, sage, clay and a warm grey (CSS variables, so both themes work). */
 export const CHART_PALETTE = [
   'var(--chart-bar)',
-  'var(--text)',
-  'var(--text-2)',
-  'var(--muted)',
+  'var(--green)',
+  'var(--orange)',
+  'var(--purple)',
+  'var(--rose)',
   'var(--faint)',
-  'var(--border-strong)',
 ];
 
 const COMPOSITION: [AccountKind, string][] = [

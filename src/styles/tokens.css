@@ -1,8 +1,9 @@
 /*
  * Joey design tokens. Every color, radius and shadow used by the app is defined here.
  *
- * Identity: graphite ink for structure and primary actions, "volt" lime for energy
- * (progress, highlights, today). In dark mode the lime becomes the primary color.
+ * Identity "Terracota Neutro" (Pedido 039): warm light grey page, white cards, warm graphite
+ * text and terracotta only in the details (primary buttons, links, selection, progress).
+ * The dark pair is warm brown-black with cream text and a soft terracotta. No neon.
  */
 
 :root {
@@ -10,99 +11,104 @@
   --font-display: 'Bricolage Grotesque', 'Inter', ui-sans-serif, system-ui, sans-serif;
 
   /* Brand. */
-  --volt: #b4ff00;
-  /* On light surfaces lime fails contrast: it is only a FILL (buttons, highlights, with graphite text).
-     Text, links, active icons and thin bars use this dark green instead (Pedido 032). */
-  --volt-strong: #3e6e00;
-  --ink: #121310;
-  /* Kangaroo mark: graphite on light surfaces, lime on dark (logo rule: lime on graphite). */
-  --brand-mark: #121310;
+  /* Terracotta as a FILL (buttons, active nav, badges): white text on it passes AA (5.1:1). */
+  --terra: #b0532f;
+  /* Terracotta as TEXT, links, active icons and thin details on light surfaces (AA on --bg). */
+  --terra-strong: #a04b2b;
+  /* Text and icons on a --terra fill. */
+  --on-terra: #ffffff;
+  --ink: #2b2622;
+  /* Kangaroo silhouette: the text color (graphite on light, cream on dark). */
+  --brand-mark: #2b2622;
 
   /* Surfaces. */
-  --bg: #f3f3ef;
-  --bg-sunken: #e9e9e3;
+  --bg: #f4f1ec;
+  --bg-sunken: #ebe6df;
   --surface: #ffffff;
-  --surface-2: #f8f8f5;
-  --surface-hover: #efefea;
-  --border: #e3e3dc;
-  --border-strong: #cfcfc6;
+  --surface-2: #faf8f5;
+  --surface-hover: #f1ede7;
+  --border: #e6e0d8;
+  --border-strong: #d3cbc1;
   /* Side bar (desktop) and bottom bar (phone): light in the light theme too (Pedido 032). */
-  --rail: #fbfbf8;
-  --rail-text: #55574f;
-  --rail-active: #121310;
-  --rail-hover: rgb(18 19 16 / 0.05);
-  --rail-field: rgb(18 19 16 / 0.03);
-  --rail-kbd: rgb(18 19 16 / 0.06);
-  --rail-line: #e3e3dc;
-  --rail-edge: #e3e3dc; /* the line between the bar and the page: only needed on light */
-  --rail-mark: #121310;
+  --rail: #fbfaf7;
+  --rail-text: #625850;
+  --rail-active: #2b2622;
+  --rail-hover: rgb(43 38 34 / 0.05);
+  --rail-field: rgb(43 38 34 / 0.03);
+  --rail-kbd: rgb(43 38 34 / 0.06);
+  --rail-line: #e6e0d8;
+  --rail-edge: #e6e0d8; /* the line between the bar and the page: only needed on light */
+  /* The logo in the bar: terracotta kangaroo. */
+  --rail-mark: #b0532f;
 
   /* Text. */
-  --text: #121310;
-  --text-2: #3d3f38;
-  /* Secondary text keeps AA (>= 4.5:1) on --bg, --surface and --surface-2. */
-  --muted: #5f6159;
-  --faint: #686a61;
+  --text: #2b2622;
+  --text-2: #4a423c;
+  /* Secondary text keeps AA (>= 4.5:1) on --bg, --bg-sunken, --surface and --surface-2. */
+  --muted: #6b6159;
+  --faint: #6e645c;
   /* Placeholders: discreet but readable outdoors (Pedido 033). */
-  --placeholder: #55574f;
+  --placeholder: #625850;
 
-  /* Primary action (ink) and accents. */
-  --accent: #121310;
-  --accent-hover: #2b2d27;
+  /* Primary action (terracotta) and accents. */
+  --accent: #b0532f;
+  --accent-hover: #9a4728;
   --accent-text: #ffffff;
-  --accent-soft: #eef8d2;
-  --accent-ink: #3e6e00;
-  --highlight: var(--volt);
-  --highlight-text: #121310;
-  --link: #3e6e00;
-  --focus: #4f8a00;
+  --accent-soft: #f7e9e1;
+  --accent-ink: #9a4728;
+  --highlight: var(--terra);
+  --highlight-text: var(--on-terra);
+  --link: #a04b2b;
+  --focus: #c0603a;
 
-  --success: #3e6e00;
-  --success-soft: #e6f4ea;
-  --danger: #b8381f;
-  --danger-soft: #fbece7;
+  --success: #5c6b2e;
+  --success-soft: #eef0e2;
+  --danger: #a6402a;
+  --danger-soft: #f9eae4;
   --warning: #8a5a12;
   --warning-soft: #fbf1df;
-  /* Thin bars (day progress, plan): dark green on light, lime with a glow on dark. */
-  --bar: #3e6e00;
+  /* Late money and bills on "Hoje": dark terracotta, calm (Pedido 038). */
+  --late: #8a3e22;
+  /* Thin bars (day progress, plan): terracotta, no glow. */
+  --bar: #c0603a;
   --bar-glow: transparent;
-  /* Toasts and the selected filter chip: light surfaces in the light theme. */
+  /* Toasts and the selected filter chip. */
   --toast-bg: #ffffff;
-  --toast-text: #121310;
-  --toast-action: #3e6e00;
-  --toast-border: #cfcfc6;
-  --chip-on-bg: #b4ff00;
-  --chip-on-text: #121310;
+  --toast-text: #2b2622;
+  --toast-action: #a04b2b;
+  --toast-border: #d3cbc1;
+  --chip-on-bg: #b0532f;
+  --chip-on-text: #ffffff;
 
   /* Charts. */
-  --chart-bar: #4f8a00;
-  --chart-today: #121310;
-  --chart-grid: #e3e3dc;
-  --heat-0: #e9e9e3;
-  --heat-1: #dff3a6;
-  --heat-2: #b7e83d;
-  --heat-3: #7cb518;
-  --heat-4: #3f7000;
+  --chart-bar: #c0603a;
+  --chart-today: #2b2622;
+  --chart-grid: #e6e0d8;
+  --heat-0: #ece7e0;
+  --heat-1: #f2d3c3;
+  --heat-2: #e3a282;
+  --heat-3: #c8683f;
+  --heat-4: #8f4226;
 
-  /* Category colors (areas, projects, habits, accounts) in the Joey palette: no blue or purple.
-     The keys stay the same (saved data says "blue"), only the tone changed: blue = lima, green = verde,
-     orange = âmbar, rose = coral, purple = menta. */
-  --blue: #5f9e00;
-  --green: #3f8a1c;
-  --orange: #b7791f;
-  /* Amber as small text (streak number, "Alta"): darker to keep AA on light; icons stay --orange. */
+  /* Category colors (areas, projects, habits, accounts) in earth tones. The keys stay the same
+     (saved data says "blue"), only the tone changed: blue = terracota, green = oliva,
+     orange = mostarda, rose = argila, purple = sálvia. */
+  --blue: #b85a35;
+  --green: #6b7a2e;
+  --orange: #b8862b;
+  /* Mustard as small text (streak number, "Alta"): darker to keep AA on light; icons stay --orange. */
   --amber-text: #8a5a10;
-  --rose: #d0604a;
-  --purple: #2f9a78;
+  --rose: #b05e63;
+  --purple: #5f8a6b;
 
   --radius-sm: 10px;
   --radius: 14px;
   --radius-lg: 20px;
   --radius-xl: 26px;
 
-  --shadow-sm: 0 1px 2px rgb(18 19 16 / 0.05);
-  --shadow: 0 1px 2px rgb(18 19 16 / 0.04), 0 6px 20px -8px rgb(18 19 16 / 0.1);
-  --shadow-lg: 0 24px 64px -16px rgb(18 19 16 / 0.25), 0 2px 6px rgb(18 19 16 / 0.06);
+  --shadow-sm: 0 1px 2px rgb(43 38 34 / 0.05);
+  --shadow: 0 1px 2px rgb(43 38 34 / 0.04), 0 6px 20px -8px rgb(43 38 34 / 0.1);
+  --shadow-lg: 0 24px 64px -16px rgb(43 38 34 / 0.25), 0 2px 6px rgb(43 38 34 / 0.06);
   --ring: 0 0 0 3px color-mix(in srgb, var(--focus) 30%, transparent);
 
   --rail-width: 240px;
@@ -113,77 +119,80 @@
   color-scheme: light;
 }
 
-/* The sign-in landing is dark by default (only that screen; the saved preference is untouched). */
-:root[data-theme='dark'],
-:root:not([data-theme-pref='light']) .landing {
-  --volt-strong: #b4ff00;
-  --brand-mark: #b4ff00;
+/* Dark pair: warm brown-black, cream text, soft terracotta. The landing follows the theme. */
+:root[data-theme='dark'] {
+  --terra: #d98a66;
+  --terra-strong: #de9470;
+  --on-terra: #1a1614;
+  --ink: #f2ebe3;
+  --brand-mark: #f2ebe3;
 
-  --bg: #121310;
-  --bg-sunken: #0a0b08;
-  --surface: #171814;
-  --surface-2: #1c1d19;
-  --surface-hover: #23241f;
-  --border: #2a2b26;
-  --border-strong: #3a3b35;
-  --rail: #0a0b08;
-  --rail-text: #8d8f86;
-  --rail-active: #f1f2ec;
-  --rail-hover: rgb(255 255 255 / 0.06);
-  --rail-field: rgb(255 255 255 / 0.04);
-  --rail-kbd: rgb(255 255 255 / 0.07);
-  --rail-line: rgb(255 255 255 / 0.08);
+  --bg: #1a1614;
+  --bg-sunken: #13100e;
+  --surface: #24201d;
+  --surface-2: #2a2522;
+  --surface-hover: #322c28;
+  --border: #352f2a;
+  --border-strong: #463e38;
+  --rail: #13100e;
+  --rail-text: #a89d92;
+  --rail-active: #f2ebe3;
+  --rail-hover: rgb(255 240 225 / 0.06);
+  --rail-field: rgb(255 240 225 / 0.04);
+  --rail-kbd: rgb(255 240 225 / 0.07);
+  --rail-line: rgb(255 240 225 / 0.08);
   --rail-edge: transparent;
-  --rail-mark: #b4ff00;
+  --rail-mark: #d98a66;
 
-  --text: #f1f2ec;
-  --text-2: #c9cac2;
-  --muted: #9a9b92;
-  --faint: #6c6d66;
-  --placeholder: #6c6d66;
+  --text: #f2ebe3;
+  --text-2: #d8cec3;
+  --muted: #a89d92;
+  --faint: #9a8f85;
+  --placeholder: #9a8f85;
 
-  --accent: #b4ff00;
-  --accent-hover: #c6ff3d;
-  --accent-text: #121310;
-  --accent-soft: #252b14;
-  --accent-ink: #d6f77f;
-  --link: #b4ff00;
-  --focus: #b4ff00;
+  --accent: #d98a66;
+  --accent-hover: #e39c7b;
+  --accent-text: #1a1614;
+  --accent-soft: #3a2a22;
+  --accent-ink: #f0b89c;
+  --link: #e09a78;
+  --focus: #d98a66;
 
-  --success: #b4ff00;
-  --success-soft: #16261c;
-  --danger: #f0846a;
-  --danger-soft: #33201b;
+  --success: #b5c27a;
+  --success-soft: #2a2c1c;
+  --danger: #e8907a;
+  --danger-soft: #3a2420;
   --warning: #e2b25c;
   --warning-soft: #2f2617;
-  --bar: #b4ff00;
-  --bar-glow: #b4ff00;
-  --toast-bg: #f1f2ec;
-  --toast-text: #121310;
-  --toast-action: color-mix(in srgb, #b4ff00 50%, #121310);
+  --late: #e39a78;
+  --bar: #d98a66;
+  --bar-glow: transparent;
+  --toast-bg: #f2ebe3;
+  --toast-text: #1a1614;
+  --toast-action: #9a4728;
   --toast-border: transparent;
-  --chip-on-bg: #f1f2ec;
-  --chip-on-text: #121310;
+  --chip-on-bg: #d98a66;
+  --chip-on-text: #1a1614;
 
-  --chart-bar: #b4ff00;
-  --chart-today: #f1f2ec;
-  --chart-grid: #2a2b26;
-  --heat-0: #20211c;
-  --heat-1: #34421a;
-  --heat-2: #5a7a17;
-  --heat-3: #92c42c;
-  --heat-4: #b4ff00;
+  --chart-bar: #d98a66;
+  --chart-today: #f2ebe3;
+  --chart-grid: #352f2a;
+  --heat-0: #2a2522;
+  --heat-1: #4a3127;
+  --heat-2: #7a4a35;
+  --heat-3: #b06c4e;
+  --heat-4: #e39a78;
 
-  --blue: #b4ff00;
-  --green: #6cc800;
-  --orange: #e2b25c;
-  --amber-text: #e2b25c;
-  --rose: #f0846a;
-  --purple: #7fdcb4;
+  --blue: #e0906c;
+  --green: #a8b46a;
+  --orange: #e0b55c;
+  --amber-text: #e0b55c;
+  --rose: #d9938f;
+  --purple: #9dbba5;
 
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -10px rgb(0 0 0 / 0.55);
-  --shadow-lg: 0 24px 64px -12px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.04);
+  --shadow-lg: 0 24px 64px -12px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 240 225 / 0.04);
 
   color-scheme: dark;
 }

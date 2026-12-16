@@ -79,17 +79,21 @@ test('sistema acompanha o dispositivo; seleção manual persiste até restaurar 
   assert.equal(app.root.dataset.theme, 'dark');
 });
 
-test('sem preferência o Joey abre escuro; limpar em outra aba volta ao escuro', (t) => {
+test('sem preferência o Joey abre claro (Terracota Neutro); limpar em outra aba volta ao claro', (t) => {
   const fresh = setup(t);
-  assert.equal(fresh.root.dataset.theme, 'dark', 'padrão escuro mesmo com o sistema claro');
-  const app = setup(t, { stored: 'light' });
+  assert.equal(fresh.root.dataset.theme, 'light', 'padrão claro');
+  const night = setup(t, { systemDark: true });
+  assert.equal(night.root.dataset.theme, 'light', 'padrão claro mesmo com o sistema escuro');
+  assert.equal(night.$('meta[name="theme-color"]').getAttribute('content'), '#f4f1ec');
+  const app = setup(t, { stored: 'dark' });
+  assert.equal(app.root.dataset.theme, 'dark', 'quem escolheu escuro continua escuro');
   app.storage('clareza.theme', null);
-  assert.equal(app.root.dataset.theme, 'dark');
-  app.storage('clareza.theme', 'light');
+  assert.equal(app.root.dataset.theme, 'light');
+  app.storage('clareza.theme', 'dark');
   app.storage(null, null);
-  assert.equal(app.root.dataset.theme, 'dark');
-  app.storage('unrelated', 'light');
-  assert.equal(app.root.dataset.theme, 'dark');
+  assert.equal(app.root.dataset.theme, 'light');
+  app.storage('unrelated', 'dark');
+  assert.equal(app.root.dataset.theme, 'light');
 });
 
 test('teclado interrompe movimento e alterna o tema imediatamente', (t) => {
@@ -107,9 +111,9 @@ test('teclado interrompe movimento e alterna o tema imediatamente', (t) => {
 
 test('armazenamento indisponível ou preferência inválida não impede alternar temas', (t) => {
   const app = setup(t, { storageUnavailable: true });
-  assert.equal(app.root.dataset.theme, 'dark');
-  app.$('#landing [data-theme-choice="light"]').click();
   assert.equal(app.root.dataset.theme, 'light');
+  app.$('#landing [data-theme-choice="dark"]').click();
+  assert.equal(app.root.dataset.theme, 'dark');
   const invalid = setup(t, { stored: 'invalid', systemDark: true });
-  assert.equal(invalid.root.dataset.theme, 'dark');
+  assert.equal(invalid.root.dataset.theme, 'light');
 });

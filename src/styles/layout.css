@@ -164,8 +164,8 @@
 }
 
 .nav-item.active {
-  background: var(--volt);
-  color: var(--ink);
+  background: var(--terra);
+  color: var(--on-terra);
 }
 
 .nav-item .dot {
@@ -186,7 +186,7 @@
   padding: 0 5px;
   border-radius: 999px;
   background: var(--orange);
-  color: #fff;
+  color: var(--accent-text);
   font-size: 0.66rem;
   font-weight: 700;
   line-height: 18px;
@@ -272,8 +272,8 @@
   flex: none;
   overflow: hidden;
   border-radius: 50%;
-  background: var(--volt);
-  color: var(--ink);
+  background: var(--terra);
+  color: var(--on-terra);
   font-size: 0.78rem;
   font-weight: 750;
 }
@@ -529,8 +529,8 @@
   }
 
   .tabbar button.active .icon {
-    background: var(--volt);
-    color: var(--ink);
+    background: var(--terra);
+    color: var(--on-terra);
   }
 
   .toast {

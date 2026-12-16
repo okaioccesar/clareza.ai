@@ -45,16 +45,35 @@ test('tema claro: barra lateral e navegação inferior claras, com tokens que mu
   assert.ok(luminance(light['--toast-bg']) > 0.8, 'toast claro no tema claro');
 });
 
-test('tema claro: textos secundários com contraste AA e lima só como fundo', () => {
+test('Terracota Neutro: textos com contraste AA e texto legível sobre o terracota', () => {
   const light = block(0);
-  for (const name of ['--muted', '--faint', '--text-2', '--link', '--volt-strong', '--danger', '--warning'])
+  const dark = block(1);
+  for (const name of ['--muted', '--faint', '--text-2', '--link', '--terra-strong', '--danger', '--warning', '--late'])
     for (const surface of ['--bg', '--surface', '--surface-2'])
       assert.ok(
         contrast(light[name], light[surface]) >= 4.5,
         `${name} sobre ${surface}: ${contrast(light[name], light[surface]).toFixed(2)}`,
       );
-  // Lime fails on light surfaces; it stays a fill with graphite text.
-  assert.ok(contrast(light['--volt'], light['--surface']) < 3);
-  assert.ok(contrast(light['--ink'], light['--volt']) >= 4.5);
-  assert.ok(contrast(light['--bar'], light['--border']) >= 3, 'barra fina visível');
+  for (const name of ['--text', '--muted', '--faint', '--link', '--terra-strong', '--late'])
+    for (const surface of ['--bg', '--surface', '--surface-2'])
+      assert.ok(contrast(dark[name], dark[surface]) >= 4.5, `escuro: ${name} sobre ${surface}`);
+  for (const theme of [light, dark]) {
+    assert.ok(contrast(theme['--on-terra'], theme['--terra']) >= 4.5, 'texto sobre o botão terracota');
+    assert.ok(contrast(theme['--accent-text'], theme['--accent']) >= 4.5, 'botão principal');
+    assert.ok(contrast(theme['--chip-on-text'], theme['--chip-on-bg']) >= 4.5, 'filtro selecionado');
+    assert.ok(contrast(theme['--bar'], theme['--border']) >= 3, 'barra fina visível');
+  }
+  assert.equal(light['--bg'], '#f4f1ec');
+  assert.equal(dark['--bg'], '#1a1614');
+});
+
+test('sem neon: nenhum lima nos estilos, tokens nem paleta', () => {
+  const styles = ['tokens', 'base', 'components', 'layout', 'views', 'landing']
+    .map((name) => fs.readFileSync(new URL(`../src/styles/${name}.css`, import.meta.url), 'utf8'))
+    .join('\n');
+  const palette = fs.readFileSync(new URL('../src/core/palette.ts', import.meta.url), 'utf8');
+  const beforeOld = palette.slice(0, palette.indexOf('const OLD_PALETTE'));
+  for (const lime of ['b4ff00', 'c6ff3d', '6cc800', '7cb518', '4f8a00', '3e6e00', 'c6f24e'])
+    assert.doesNotMatch(styles + beforeOld, new RegExp(lime, 'i'), lime);
+  assert.doesNotMatch(styles, /--volt/);
 });

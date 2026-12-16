@@ -576,7 +576,7 @@
 
 .review-stat strong {
   font: 800 3rem/1 var(--font-display);
-  color: var(--volt-strong);
+  color: var(--terra-strong);
 }
 
 .review-stat span {
@@ -824,7 +824,7 @@
   color: var(--muted);
 }
 
-/* Progress as light: a thin lime line that fills during the day, with its label. */
+/* Progress as light: a thin terracotta line that fills during the day, with its label. */
 .day-progress-row {
   display: flex;
   align-items: center;
@@ -865,7 +865,7 @@
   gap: 12px;
 }
 
-/* The calm money line in the day's summary: muted text, red only when a bill is due today or late. */
+/* The calm money line in the day's summary: muted text, dark terracotta when a bill is due today or late. */
 .money-line {
   display: flex;
   flex-wrap: wrap;
@@ -892,12 +892,21 @@
   font-style: normal;
 }
 
+.money-line > .icon {
+  width: 14px;
+  height: 14px;
+  align-self: center;
+  margin-left: auto;
+  color: var(--muted);
+}
+
 .money-line:hover span {
   color: var(--text-2);
 }
 
 .money-line .money-line-alert {
-  color: var(--danger);
+  color: var(--late);
+  font-weight: 600;
 }
 
 .today-tasks .tabs {
@@ -926,16 +935,16 @@
   letter-spacing: -0.02em;
 }
 
-/* The assistant's action: Joey's head in a volt badge, one clear line, an arrow. */
+/* The assistant's action: Joey's head in a terracotta badge, one clear line, an arrow. */
 .joey-action {
   display: flex;
   align-items: center;
   gap: 14px;
   width: 100%;
   padding: 12px 16px 12px 12px;
-  border: 1px solid color-mix(in srgb, var(--volt) 28%, var(--border));
+  border: 1px solid color-mix(in srgb, var(--terra) 28%, var(--border));
   border-radius: var(--radius-lg);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--volt) 9%, var(--surface)), var(--surface));
+  background: linear-gradient(90deg, color-mix(in srgb, var(--terra) 9%, var(--surface)), var(--surface));
   color: var(--text);
   text-align: left;
   transition:
@@ -944,7 +953,7 @@
 }
 
 .joey-action:hover {
-  border-color: var(--volt);
+  border-color: var(--terra);
 }
 
 .joey-action > span:nth-child(2) {
@@ -966,7 +975,7 @@
 .joey-action > .icon {
   width: 18px;
   height: 18px;
-  color: var(--volt-strong);
+  color: var(--terra-strong);
 }
 
 .joey-action-face {
@@ -976,8 +985,8 @@
   height: 40px;
   flex: none;
   border-radius: 12px;
-  background: var(--volt);
-  color: var(--ink);
+  background: var(--terra);
+  color: var(--on-terra);
 }
 
 .joey-action-face .icon {
@@ -1036,7 +1045,7 @@ button.hero-stat:hover {
 
 .streak.active .streak-icon {
   background: var(--accent-soft);
-  color: var(--volt-strong);
+  color: var(--terra-strong);
 }
 
 .streak-icon .icon {
@@ -1089,8 +1098,8 @@ button.hero-stat:hover {
 
 .kpi.brand {
   border-color: transparent;
-  background: var(--volt);
-  color: var(--ink);
+  background: var(--terra);
+  color: var(--on-terra);
 }
 
 .kpi-icon {
@@ -1104,8 +1113,8 @@ button.hero-stat:hover {
 }
 
 .kpi.brand .kpi-icon {
-  background: rgb(18 19 16 / 0.1);
-  color: var(--ink);
+  background: color-mix(in srgb, var(--on-terra) 16%, transparent);
+  color: var(--on-terra);
 }
 
 .kpi-icon .icon {
@@ -1121,7 +1130,7 @@ button.hero-stat:hover {
 
 .kpi.brand .kpi-label,
 .kpi.brand .kpi-detail {
-  color: rgb(18 19 16 / 0.72);
+  color: color-mix(in srgb, var(--on-terra) 80%, transparent);
 }
 
 .kpi-value {
@@ -1149,7 +1158,7 @@ button.hero-stat:hover {
 }
 
 .kpi.brand .trend {
-  color: var(--ink);
+  color: var(--on-terra);
 }
 
 .chart-panel {
@@ -1582,7 +1591,7 @@ button.hero-stat:hover {
 }
 
 .finance-hero-label .icon {
-  color: var(--volt-strong);
+  color: var(--terra-strong);
 }
 
 .finance-hero-value {
@@ -1627,7 +1636,7 @@ button.hero-stat:hover {
 }
 
 .finance-flow div:first-child dt .icon {
-  color: var(--volt-strong);
+  color: var(--terra-strong);
 }
 
 .finance-flow dd {
@@ -2291,7 +2300,7 @@ button.hero-stat:hover {
 
 .habit.done .habit-check {
   background: var(--habit, var(--green));
-  color: #fff;
+  color: var(--accent-text);
 }
 
 .habit-main {
@@ -2528,7 +2537,7 @@ button.hero-stat:hover {
 
 .callout.warning .callout-icon {
   background: var(--warning);
-  color: #fff;
+  color: var(--accent-text);
 }
 
 .secret-warning {
@@ -2722,7 +2731,7 @@ button.hero-stat:hover {
 .finance-charts > summary .icon {
   width: 16px;
   height: 16px;
-  color: var(--volt-strong);
+  color: var(--terra-strong);
 }
 
 .finance-charts[open] > summary {
@@ -2803,7 +2812,7 @@ button.hero-stat:hover {
 }
 
 .rhythm-line.active .icon {
-  color: var(--volt-strong);
+  color: var(--terra-strong);
 }
 
 .rhythm-line:hover {
@@ -2856,12 +2865,8 @@ button.hero-stat:hover {
   display: contents;
 }
 
-.today-extra-toggle {
-  display: none;
-}
-
 /* One column (phone, tablet): tasks, then habits, then money; intention, scratch and projects
-   behind "Mostrar mais". The columns dissolve so the panels can be ordered by importance. */
+   open at the end (Pedido 038: no toggles). The columns dissolve so the panels can be ordered by importance. */
 @media (max-width: 1080px) {
   .today-grid {
     gap: 20px;
@@ -2905,59 +2910,9 @@ button.hero-stat:hover {
   .today-grid .suggestions {
     order: 10;
   }
-  .today-extra-toggle {
-    order: 11;
-  }
-  .today-extra {
+  /* Intention, scratch and projects: open in the flow, no toggle (Pedido 038). */
+  .today-extra > .panel {
     order: 12;
-  }
-
-  .today-extra-toggle {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    min-height: 48px;
-    padding: 0 16px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-    font-weight: 650;
-    text-align: left;
-  }
-
-  .today-extra-toggle small {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    color: var(--muted);
-    font-size: 0.8rem;
-    font-weight: 500;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .today-extra-toggle .icon {
-    width: 16px;
-    height: 16px;
-    color: var(--muted);
-    transform: rotate(90deg);
-    transition: transform var(--fast) var(--ease);
-  }
-
-  .today-extra-toggle[aria-expanded='true'] .icon {
-    transform: rotate(-90deg);
-  }
-
-  .today-extra {
-    display: none;
-  }
-
-  .today-extra.open {
-    display: grid;
-    gap: 20px;
   }
 }
 
@@ -2987,9 +2942,9 @@ button.hero-stat:hover {
   display: contents;
 }
 
-.section-toggle,
 .today-block-title,
-.rhythm-more {
+.rhythm-more,
+.progress-foot {
   display: none;
 }
 
@@ -3013,8 +2968,36 @@ button.hero-stat:hover {
     gap: 8px;
   }
 
-  .today-hero .rhythm-top {
+  /* Pedido 038: greeting + one line; date small; money a calm line; progress and rhythm leave the top. */
+  .today-hero .rhythm-top,
+  .today-hero .progress-top,
+  .today-hero .hero-sub {
     display: none;
+  }
+
+  .today-hero .eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+
+  .today-hero .lead {
+    font-size: 0.98rem;
+  }
+
+  .today-hero .money-line {
+    margin-top: 4px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    justify-self: stretch;
+  }
+
+  /* Progress at the foot of "O que importa hoje". */
+  .today-tasks .progress-foot {
+    display: flex;
+    margin-top: 4px;
   }
 
   /* Filters are a tool of Tarefas, not of the day. */
@@ -3054,70 +3037,5 @@ button.hero-stat:hover {
 
   .today-grid .week-block .week-strip {
     order: 0;
-  }
-}
-
-/* Tablet too (Pedido 033): the same sheet per section as the phone, instead of one "Mostrar mais". */
-@media (max-width: 1080px) {
-  /* One sheet per section, all in the flow (no single "Mostrar mais"). */
-  .today-extra-toggle {
-    display: none;
-  }
-
-  .today-extra,
-  .today-extra.open {
-    display: contents;
-  }
-
-  .today-extra > .panel {
-    order: 12;
-  }
-
-  .today-extra > .collapsible {
-    padding: 0;
-  }
-
-  .section-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    width: 100%;
-    min-height: 56px;
-    padding: 0 18px;
-    border: 0;
-    background: none;
-    color: var(--text);
-    font: inherit;
-    font-weight: 650;
-    text-align: left;
-  }
-
-  .section-toggle .icon {
-    width: 16px;
-    height: 16px;
-    color: var(--muted);
-    transform: rotate(90deg);
-    transition: transform var(--fast) var(--ease);
-  }
-
-  .section-toggle[aria-expanded='true'] .icon {
-    transform: rotate(-90deg);
-  }
-
-  .collapsible .section-body {
-    display: none;
-  }
-
-  .collapsible.open .section-body {
-    display: grid;
-    gap: 12px;
-    padding: 0 18px 18px;
-  }
-
-  /* The tappable header already names the section. */
-  .collapsible .section-body > label h2,
-  .collapsible .section-body > .section-heading h2 {
-    display: none;
   }
 }

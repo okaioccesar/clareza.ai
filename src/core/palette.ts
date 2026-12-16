@@ -1,14 +1,36 @@
 /**
- * Joey palette for projects, areas and money categories (Pedido 030, item 6).
+ * Joey palette for projects, areas and money categories (Pedido 030, item 6; Terracota Neutro,
+ * Pedido 039).
  *
- * Saved data is never rewritten here: a color outside the palette (an old blue, a custom hex
+ * Saved data is never rewritten here: a color outside the palette (an old lime, a custom hex
  * from the color picker, a name from an import) is only mapped to the closest Joey tone when
- * it is SHOWN. The palette is graphite, lime, green, amber, coral and mint: no blue or purple.
+ * it is SHOWN. Earth tones: terracotta, olive, mustard, sage, clay and a discreet greyish slate.
+ * No bright blue, purple or neon.
  */
 import { COLORS, type Color } from './model.ts';
 
-/** Money category tones (hex, saved as-is). Every one is a lime/green, amber, coral, mint or graphite. */
+/** Money category tones (hex, saved as-is). */
 export const CATEGORY_PALETTE = [
+  '#c0603a', // terracota
+  '#6b7a2e', // oliva
+  '#d39a6a', // caramelo
+  '#9c3f2c', // tijolo
+  '#5e7f66', // sálvia escura
+  '#8fa58a', // sálvia clara
+  '#b5656a', // argila / rosa queimado
+  '#c8962e', // mostarda
+  '#8d8479', // taupe
+  '#4f5e33', // oliva escura
+  '#7d4a52', // vinho queimado
+  '#66737d', // ardósia acinzentada
+  '#a0782a', // âmbar escuro
+  '#9a9089', // neutro quente
+] as const;
+
+export const NEUTRAL = '#9a9089';
+
+/** The lime-era palette (same order): a saved old tone is shown as its earth counterpart. */
+const OLD_PALETTE = [
   '#e0662a',
   '#6cc800',
   '#c9a45c',
@@ -23,38 +45,45 @@ export const CATEGORY_PALETTE = [
   '#4f8a00',
   '#7cb518',
   '#9a9c93',
-] as const;
+];
 
-export const NEUTRAL = '#9a9c93';
-
-/** Reference tones for the five category keys (same order as COLORS: lima, verde, âmbar, coral, menta). */
+/** Reference tones for the five category keys (order of COLORS: terracota, oliva, mostarda, argila, sálvia). */
 const KEY_TONES: Record<Color, string> = {
-  blue: '#7cb518',
-  green: '#3f8a1c',
-  orange: '#c08a00',
-  rose: '#e0662a',
-  purple: '#5fc9a0',
+  blue: '#c0603a',
+  green: '#6b7a2e',
+  orange: '#c8962e',
+  rose: '#b5656a',
+  purple: '#5f8a6b',
 };
 
 /** Color names that older versions or imports may carry. */
 const NAMED: Record<string, Color> = {
   lima: 'blue',
   lime: 'blue',
+  terracota: 'blue',
+  terracotta: 'blue',
   verde: 'green',
+  oliva: 'green',
+  olive: 'green',
   teal: 'purple',
   cyan: 'purple',
   mint: 'purple',
   menta: 'purple',
+  salvia: 'purple',
+  sálvia: 'purple',
+  sage: 'purple',
   indigo: 'green',
   violet: 'purple',
   sky: 'purple',
   yellow: 'orange',
   amber: 'orange',
   ambar: 'orange',
+  mostarda: 'orange',
   brown: 'orange',
   red: 'rose',
   pink: 'rose',
   coral: 'rose',
+  argila: 'rose',
   gray: 'green',
   grey: 'green',
   slate: 'green',
@@ -82,15 +111,15 @@ function hsl(hex: string): [number, number, number] {
 }
 
 /**
- * Blue and purple hues are first turned to their Joey counterpart (blue → mint, purple → coral),
+ * Blue and purple hues are first turned to their Joey counterpart (blue → sage, purple → clay),
  * then the closest tone wins. Greys stay grey.
  */
 function closest(hex: string, tones: readonly string[]): string {
   let [h, s, l] = hsl(hex);
   if (s >= 0.15) {
     if (h >= 190 && h < 260)
-      h = 160; // blue → mint
-    else if (h >= 260 && h < 330) h = 12; // purple/magenta → coral
+      h = 137; // blue → sage
+    else if (h >= 260 && h < 330) h = 357; // purple/magenta → clay
   }
   let best = tones[0]!;
   let score = Infinity;
@@ -120,6 +149,8 @@ export function paletteHex(value: unknown): string {
   if (typeof value !== 'string' || !HEX.test(value.trim())) return NEUTRAL;
   const hex = value.trim().toLowerCase();
   if ((CATEGORY_PALETTE as readonly string[]).includes(hex)) return hex;
+  const old = OLD_PALETTE.indexOf(hex);
+  if (old >= 0) return CATEGORY_PALETTE[old]!;
   return closest(hex, CATEGORY_PALETTE);
 }
 

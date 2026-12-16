@@ -79,7 +79,7 @@ svg {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--volt) 55%, transparent);
+  background: color-mix(in srgb, var(--terra) 55%, transparent);
 }
 
 /* Focus rings only for keyboard navigation. */

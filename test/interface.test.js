@@ -446,17 +446,17 @@ test('lembretes: pedem permissão, disparam no horário e não repetem', async (
   assert.ok(shown.length <= 1, 'o mesmo lembrete não aparece duas vezes');
 });
 
-test('tema fica só nas preferências: sem alternador no topo, escuro por padrão e salvo ao trocar', async (t) => {
+test('tema fica só nas preferências: sem alternador no topo, claro por padrão e salvo ao trocar', async (t) => {
   const app = await open(t);
   assert.equal(app.$('.topbar [data-theme-choice]'), null);
   assert.equal(app.$('#login-landing [data-theme-choice]'), null);
-  assert.equal(app.w.document.documentElement.dataset.theme, 'dark');
-  assert.equal(app.$('#theme-preference').value, 'dark');
-  const picker = app.$('#theme-preference');
-  picker.value = 'light';
-  picker.dispatchEvent(new app.w.Event('change', { bubbles: true }));
   assert.equal(app.w.document.documentElement.dataset.theme, 'light');
-  assert.equal(app.w.localStorage.getItem('clareza.theme'), 'light');
+  assert.equal(app.$('#theme-preference').value, 'light');
+  const picker = app.$('#theme-preference');
+  picker.value = 'dark';
+  picker.dispatchEvent(new app.w.Event('change', { bubbles: true }));
+  assert.equal(app.w.document.documentElement.dataset.theme, 'dark');
+  assert.equal(app.w.localStorage.getItem('clareza.theme'), 'dark');
 });
 
 test('o espaço local antigo (v1) é migrado ao abrir em modo local', async (t) => {

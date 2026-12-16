@@ -4,16 +4,16 @@
  */
 (() => {
   const STORAGE_KEY = 'clareza.theme';
-  const COLORS = { light: '#f3f3ef', dark: '#121310' };
+  const COLORS = { light: '#f4f1ec', dark: '#1a1614' };
   type Preference = 'light' | 'dark' | 'system';
   const system = window.matchMedia('(prefers-color-scheme: dark)');
   const root = document.documentElement;
-  let preference: Preference = 'dark';
+  let preference: Preference = 'light';
   let transition: ReturnType<typeof setTimeout> | undefined;
 
-  // Joey is dark by default (Pedido 022): light and "Sistema" are choices in Preferências.
-  const normalize = (value: unknown): Preference =>
-    value === 'light' || value === 'system' ? value : 'dark';
+  // Joey is light by default (Terracota Neutro, Pedido 039): whoever chose dark keeps dark;
+  // "Sistema" follows the phone.
+  const normalize = (value: unknown): Preference => (value === 'dark' || value === 'system' ? value : 'light');
 
   function stopTransition() {
     clearTimeout(transition);
@@ -29,7 +29,6 @@
       transition = setTimeout(stopTransition, 240);
     }
     root.dataset.theme = theme;
-    // The sign-in landing is dark unless the person explicitly chose the light theme.
     root.dataset.themePref = preference;
     root.style.colorScheme = theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', COLORS[theme]);
@@ -41,10 +40,7 @@
     });
     document
       .querySelectorAll<HTMLElement>('[data-theme-choice]')
-      .forEach((button) => {
-        const shown = button.closest('.landing') ? (preference === 'light' ? 'light' : 'dark') : theme;
-        button.setAttribute('aria-pressed', String(button.dataset.themeChoice === shown));
-      });
+      .forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme)));
     if (persist) {
       try {
         localStorage.setItem(STORAGE_KEY, preference);
@@ -57,7 +53,7 @@
   try {
     preference = normalize(localStorage.getItem(STORAGE_KEY));
   } catch {
-    preference = 'dark';
+    preference = 'light';
   }
   apply(preference);
 

@@ -9,7 +9,7 @@ import { dailyCompletions, streak } from '../../core/stats.ts';
 import { html, plural, type Raw } from '../dom.ts';
 import { icon } from '../icons.ts';
 import { store } from '../store.ts';
-import { ui, type TodaySection } from '../ui.ts';
+import { ui } from '../ui.ts';
 import { greeting, longToday, weekday, dateLabel } from '../format.ts';
 import { emptyState, linkButton, sectionHeading, type JoeyPose } from '../components/common.ts';
 import { filterTasks, quickCapture, taskList, taskRow } from '../components/tasks.ts';
@@ -199,7 +199,7 @@ function dueDay(due: string, today: string): string {
   return due.slice(0, 7) === today.slice(0, 7) ? `dia ${day}` : `dia ${day}/${month}`;
 }
 
-/** One calm line under the day's summary (seen without scrolling): available money and the next bill. Red only when it is due today or late. */
+/** One calm line under the day's summary (seen without scrolling): available money and the next bill. Due today or late: dark terracotta, never a loud red (Pedido 038). */
 function moneyLineRow(today: string): Raw {
   const line = moneyLine(store.data.finance, today);
   if (!line) return html``;
@@ -219,7 +219,7 @@ function moneyLineRow(today: string): Raw {
     data-view="finance"
     aria-label="Abrir Dinheiro"
   >
-    ${parts}
+    ${parts}${icon('chevron')}
   </button>`;
 }
 
@@ -240,19 +240,22 @@ function rhythmLine(days: number, week: number, where = 'rhythm-top'): Raw {
   </button>`;
 }
 
-/** Phone only (CSS): a tappable header that opens or closes one section of "Mais do seu dia". */
-function sectionToggle(key: TodaySection, title: string): Raw {
-  const open = ui.todaySections[key];
-  return html`<button
-    type="button"
-    class="section-toggle"
-    data-action="today-section"
-    data-section="${key}"
-    aria-expanded="${String(open)}"
-    aria-controls="today-section-${key}"
-  >
-    <span>${title}</span>${icon('chevron')}
-  </button>`;
+/** The day's progress bar (top on desktop; foot of "O que importa hoje" on the phone, Pedido 038). */
+function progressRow(percent: number, total: number, where = 'progress-top'): Raw {
+  if (!total) return html``;
+  return html`<div class="day-progress-row ${where}">
+    <div
+      class="day-progress"
+      role="progressbar"
+      aria-label="Progresso de hoje"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="${percent}"
+    >
+      <i style="width:${percent}%"></i>
+    </div>
+    <span class="day-progress-label">${percent}% do dia</span>
+  </div>`;
 }
 
 export function todayView(): Raw {
@@ -288,25 +291,7 @@ export function todayView(): Raw {
         <h1>${greeting()}${name ? `, ${name}` : ''}.</h1>
         <p class="hero-sub">Pronto para começar?</p>
         <p class="lead">${headline(stats)}</p>
-        ${moneyLineRow(today)}
-        ${
-          stats.total
-            ? html`<div class="day-progress-row">
-                <div
-                  class="day-progress"
-                  role="progressbar"
-                  aria-label="Progresso de hoje"
-                  aria-valuemin="0"
-                  aria-valuemax="100"
-                  aria-valuenow="${stats.percent}"
-                >
-                  <i style="width:${stats.percent}%"></i>
-                </div>
-                <span class="day-progress-label">${stats.percent}% do dia</span>
-              </div>`
-            : ''
-        }
-        ${rhythmLine(series.current, weekTotal)}
+        ${moneyLineRow(today)} ${progressRow(stats.percent, stats.total)} ${rhythmLine(series.current, weekTotal)}
       </header>
       <section class="today-tasks" aria-labelledby="tasks-heading">
         <div class="section-heading">
@@ -339,6 +324,7 @@ export function todayView(): Raw {
               </button>`,
           )}
         </div>
+        ${progressRow(stats.percent, stats.total, 'progress-foot')}
       </section>
       <section class="today-more" aria-labelledby="today-more-heading">
         <h2 id="today-more-heading" class="today-more-title">Mais do seu dia</h2>
@@ -379,18 +365,8 @@ export function todayView(): Raw {
     </div>
     <aside class="column-side today-side" aria-label="Apoio do dia">
       ${moneyPanel(today)}
-      <button
-        type="button"
-        class="today-extra-toggle"
-        data-action="today-extra"
-        aria-expanded="${String(ui.todayExtra)}"
-        aria-controls="today-extra"
-      >
-        ${ui.todayExtra ? 'Mostrar menos' : 'Mostrar mais'}<small>Intenção, rascunho, projetos</small>${icon('chevron')}
-      </button>
-      <div id="today-extra" class="today-extra ${ui.todayExtra ? 'open' : ''}">
-        <section class="panel note-panel collapsible ${ui.todaySections.note ? 'open' : ''}">
-          ${sectionToggle('note', 'Intenção do dia')}
+      <div id="today-extra" class="today-extra">
+        <section class="panel note-panel">
           <div class="section-body" id="today-section-note">
             <label for="daily-note"
               ><h2>Intenção do dia</h2>
@@ -400,8 +376,7 @@ export function todayView(): Raw {
 ${data.daily[today] || ''}</textarea>
           </div>
         </section>
-        <section class="panel note-panel collapsible ${ui.todaySections.scratch ? 'open' : ''}">
-          ${sectionToggle('scratch', 'Rascunho')}
+        <section class="panel note-panel">
           <div class="section-body" id="today-section-scratch">
             <label for="scratch"
               ><h2>Rascunho</h2>
@@ -417,8 +392,7 @@ ${data.scratch}</textarea>
             </div>
           </div>
         </section>
-        <section class="panel collapsible ${ui.todaySections.projects ? 'open' : ''}">
-          ${sectionToggle('projects', 'Projetos')}
+        <section class="panel">
           <div class="section-body" id="today-section-projects">
             ${sectionHeading('Projetos', linkButton('Ver todos', 'projects'))}
             ${

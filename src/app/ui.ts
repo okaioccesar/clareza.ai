@@ -19,7 +19,6 @@ export const VIEWS = [
 export type View = (typeof VIEWS)[number];
 export type Mode = 'list' | 'board';
 export type StatusFilter = 'open' | 'all' | 'done';
-export type TodaySection = 'note' | 'scratch' | 'projects';
 export type Tab = 'areas' | 'projects' | 'pages' | 'tasks';
 
 export const ui = {
@@ -44,10 +43,6 @@ export const ui = {
   financeCharts: false,
   /** "Hoje": show every task of the filter instead of the top 3. */
   dayShowAll: false,
-  /** "Hoje" on a phone: intention, scratch and projects open only after "Mostrar mais". */
-  todayExtra: false,
-  /** "Hoje" on a phone (Pedido 031): intention, scratch and projects open one by one. */
-  todaySections: { note: false, scratch: false, projects: false } as Record<TodaySection, boolean>,
   /** "Semana": the "Sem data" list shows the first few tasks until the person asks for all. */
   weekUndatedAll: false,
 };

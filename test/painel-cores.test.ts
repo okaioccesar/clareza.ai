@@ -33,23 +33,24 @@ test('cores: chaves da paleta passam; nomes e hex antigos são mapeados para a p
   assert.equal(paletteKey('red'), 'rose');
   assert.equal(paletteKey('teal'), 'purple');
   assert.equal(paletteKey('yellow'), 'orange');
-  assert.equal(paletteKey('#3f6ee8'), 'purple', 'azul vira menta');
-  assert.equal(paletteKey('#8a2be2'), 'rose', 'roxo vira coral');
-  assert.equal(paletteKey('#e0662a'), 'rose');
+  assert.equal(paletteKey('#3f6ee8'), 'purple', 'azul vira sálvia');
+  assert.equal(paletteKey('#8a2be2'), 'rose', 'roxo vira argila');
+  assert.equal(paletteKey('#e0662a'), 'blue', 'laranja vira terracota');
   assert.equal(paletteKey(undefined), 'blue');
   assert.equal(paletteKey('url(x)'), 'blue');
 });
 
 test('cores de categoria: qualquer hex é exibido na paleta, sem azul nem roxo', () => {
   for (const hex of CATEGORY_PALETTE) assert.equal(paletteHex(hex), hex);
-  assert.equal(paletteHex('#E0662A'), '#e0662a');
+  assert.equal(paletteHex('#E0662A'), '#c0603a', 'tom antigo da paleta lima vira o par terroso');
+  assert.equal(paletteHex('#6cc800'), '#6b7a2e', 'lima salvo aparece como oliva');
   for (const hex of ['#3f6ee8', '#0000ff', '#2b7fb8', '#6b21a8', '#d24f78', '#123456', '#00ffff', '#808080']) {
     const shown = paletteHex(hex);
     assert.ok((CATEGORY_PALETTE as readonly string[]).includes(shown), `${hex} → ${shown}`);
     assert.equal(isBlueOrPurple(shown), false, `${hex} → ${shown}`);
   }
-  assert.equal(paletteHex('#808080'), '#85877e', 'cinza continua cinza');
-  assert.equal(paletteHex('nada'), '#9a9c93');
+  assert.equal(paletteHex('#808080'), '#8d8479', 'cinza continua cinza');
+  assert.equal(paletteHex('nada'), '#9a9089');
   for (const hex of CATEGORY_PALETTE) assert.equal(isBlueOrPurple(hex), false, hex);
 });
 
