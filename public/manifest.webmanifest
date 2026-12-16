@@ -4,7 +4,7 @@
   "short_name": "Joey",
   "description": "Sua voz, suas tarefas. Simples e rápido.",
   "lang": "pt-BR",
-  "start_url": "/#today",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",

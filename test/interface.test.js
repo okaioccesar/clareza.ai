@@ -451,10 +451,8 @@ test('tema fica só nas preferências: sem alternador no topo, claro por padrão
   assert.equal(app.$('.topbar [data-theme-choice]'), null);
   assert.equal(app.$('#login-landing [data-theme-choice]'), null);
   assert.equal(app.w.document.documentElement.dataset.theme, 'light');
-  assert.equal(app.$('#theme-preference').value, 'light');
-  const picker = app.$('#theme-preference');
-  picker.value = 'dark';
-  picker.dispatchEvent(new app.w.Event('change', { bubbles: true }));
+  assert.equal(app.$('#settings-dialog [data-theme-choice="light"]').getAttribute('aria-pressed'), 'true');
+  app.$('#settings-dialog [data-theme-choice="dark"]').click();
   assert.equal(app.w.document.documentElement.dataset.theme, 'dark');
   assert.equal(app.w.localStorage.getItem('clareza.theme'), 'dark');
 });

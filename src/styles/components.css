@@ -3128,3 +3128,37 @@ button.tile:hover,
     flex-wrap: wrap;
   }
 }
+
+/* Tema (Pedido 043): controle Claro/Escuro/Sistema grande para o toque no iPhone, em linha própria. */
+.setting-row.theme-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  cursor: default;
+}
+
+.theme-segmented button {
+  min-height: 44px;
+  font-size: 0.95rem;
+  touch-action: manipulation;
+}
+
+.theme-segmented button .icon {
+  width: 17px;
+  height: 17px;
+}
+
+/* Atalho no "Você": mostra só o rótulo do tema para o qual a troca leva. */
+.theme-toggle {
+  touch-action: manipulation;
+}
+
+:root[data-theme='dark'] .theme-toggle .when-light,
+:root:not([data-theme='dark']) .theme-toggle .when-dark {
+  display: none;
+}
+.theme-toggle span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

@@ -17,6 +17,8 @@
     <meta name="application-name" content="%BRAND%" />
     <meta name="apple-mobile-web-app-title" content="%BRAND%" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <!-- "default": no app da tela de início o iPhone pinta a barra de status com o theme-color (que o tema troca). -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta property="og:title" content="%BRAND%" />
     <meta property="og:description" content="%TAGLINE%" />
@@ -297,14 +299,18 @@
         </section>
         <section class="settings-section" aria-labelledby="settings-look-heading">
           <h3 id="settings-look-heading">Aparência</h3>
-          <label class="setting-row" for="theme-preference"
-            ><span><strong>Tema</strong><small>Escuro é o padrão do Joey.</small></span
-            ><select id="theme-preference" data-theme-picker>
-              <option value="dark">Escuro</option>
-              <option value="light">Claro</option>
-              <option value="system">Sistema</option>
-            </select></label
-          >
+          <div class="setting-row theme-row">
+            <span id="theme-label"
+              ><strong>Tema</strong><small>Vale na hora e fica salvo neste aparelho.</small></span
+            >
+            <div class="segmented block theme-segmented" role="group" aria-labelledby="theme-label">
+              <button type="button" data-theme-choice="light" aria-pressed="true">
+                <span data-icon="sun"></span>Claro</button
+              ><button type="button" data-theme-choice="dark" aria-pressed="false">
+                <span data-icon="moon"></span>Escuro</button
+              ><button type="button" data-theme-choice="system" aria-pressed="false">Sistema</button>
+            </div>
+          </div>
         </section>
         <section class="settings-section" aria-labelledby="settings-joey-heading">
           <h3 id="settings-joey-heading">Joey e voz</h3>
@@ -604,6 +610,10 @@
             ><span id="account-google-label">Continuar com Google</span>
           </button>
           <p id="account-google-status" class="small muted" role="status"></p>
+          <p id="account-ios-hint" class="small muted" hidden>
+            No app da tela de início do iPhone: se o Google abrir no Safari e não voltar para cá, entre com
+            e-mail e senha logo abaixo. Assim o Joey lembra de você ao abrir pelo ícone.
+          </p>
           <div class="divider"><span>ou use seu e-mail</span></div>
         </div>
         <div class="segmented block" id="account-tabs" role="group" aria-label="Acesso à conta">

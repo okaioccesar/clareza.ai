@@ -69,6 +69,10 @@ export function youCard(): Raw {
       <button type="button" class="button secondary" data-action="open-settings">
         ${icon('settings')}Ajustes e tema
       </button>
+      <button type="button" class="button secondary theme-toggle" data-theme-toggle>
+        <span class="when-light">${icon('moon')}Tema escuro</span
+        ><span class="when-dark">${icon('sun')}Tema claro</span>
+      </button>
     </div>
     <nav class="you-links" aria-label="Mais telas">
       ${(

@@ -1,6 +1,7 @@
 /**
  * Loaded synchronously in <head> (built to dist/theme.js) so the saved theme is applied
- * before the first paint. Keeps the sun/moon buttons and the settings select in sync.
+ * before the first paint. Keeps the Claro/Escuro/Sistema buttons (Preferências), the quick toggle
+ * ("Você") and theme-color (iPhone status bar) in sync.
  */
 (() => {
   const STORAGE_KEY = 'clareza.theme';
@@ -31,7 +32,10 @@
     root.dataset.theme = theme;
     root.dataset.themePref = preference;
     root.style.colorScheme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', COLORS[theme]);
+    // iOS (Safari and the Home Screen app) colors the status bar from theme-color: every copy follows the theme.
+    document
+      .querySelectorAll('meta[name="theme-color"]')
+      .forEach((meta) => meta.setAttribute('content', COLORS[theme]));
     document.querySelectorAll<HTMLSelectElement>('[data-theme-picker]').forEach((select) => {
       if (select.value !== preference) {
         select.value = preference;
@@ -40,7 +44,7 @@
     });
     document
       .querySelectorAll<HTMLElement>('[data-theme-choice]')
-      .forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme)));
+      .forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === preference)));
     if (persist) {
       try {
         localStorage.setItem(STORAGE_KEY, preference);
@@ -62,6 +66,9 @@
   document.addEventListener('click', (event) => {
     const button = (event.target as Element).closest?.<HTMLElement>('[data-theme-choice]');
     if (button) apply(button.dataset.themeChoice, { persist: true, animate: event.detail > 0 });
+    // Quick shortcut ("Você"): one tap flips between light and dark.
+    if ((event.target as Element).closest?.('[data-theme-toggle]'))
+      apply(root.dataset.theme === 'dark' ? 'light' : 'dark', { persist: true, animate: event.detail > 0 });
   });
   document.addEventListener('change', (event) => {
     const target = event.target as HTMLSelectElement;

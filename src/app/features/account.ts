@@ -127,6 +127,42 @@ const returnHash = new URLSearchParams(returnUrl.hash.slice(1));
 const returnError = returnUrl.searchParams.get('error') || returnHash.get('error');
 const returnCode = returnUrl.searchParams.has('code');
 
+/**
+ * Where Supabase sends the person back after Google / e-mail links (Pedido 043): always this same
+ * origin (clareza-lake.vercel.app, a preview or localhost), never an old domain. On the iPhone the
+ * Home Screen app keeps its own storage, separate from Safari, so the return has to land here.
+ */
+export const authRedirectUrl = () => new URL('/', location.origin).href;
+
+/** iPhone/iPad app opened from the Home Screen icon (its storage is not Safari's). */
+const isIosStandalone = () =>
+  (navigator as { standalone?: boolean }).standalone === true ||
+  (/iphone|ipad|ipod/i.test(navigator.userAgent) && window.matchMedia?.('(display-mode: standalone)').matches);
+
+/**
+ * Supabase session options: kept in this app's localStorage (persistSession), renewed by itself
+ * (autoRefreshToken) and, with PKCE, the Google return (?code=) is exchanged here by
+ * detectSessionInUrl — the code verifier stays in the same storage that started the login.
+ */
+export function authOptions() {
+  let local: Storage | undefined;
+  try {
+    local = window.localStorage;
+  } catch {
+    local = undefined; // Blocked storage: Supabase keeps the session in memory for this visit.
+  }
+  return {
+    auth: {
+      flowType: 'pkce' as const,
+      storageKey: 'clareza.auth',
+      ...(local ? { storage: local } : {}),
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+    },
+  };
+}
+
 function message(text: string, error = false) {
   const element = $('#account-message');
   element.textContent = text;
@@ -311,7 +347,9 @@ function showReturnError() {
   message(
     returnError === 'access_denied'
       ? 'Entrada cancelada. Você pode tentar novamente.'
-      : 'Não foi possível concluir o acesso. O link pode ter expirado; tente entrar novamente.',
+      : isIosStandalone()
+        ? 'O Google terminou fora do app. Entre aqui com e-mail e senha para o Joey lembrar de você.'
+        : 'Não foi possível concluir o acesso. O link pode ter expirado; tente entrar novamente.',
     true,
   );
   openAccount();
@@ -629,7 +667,7 @@ async function submitAuth(event: Event) {
   try {
     const email = $<HTMLInputElement>('#account-email-input').value.trim();
     const password = $<HTMLInputElement>('#account-password').value;
-    const redirect = new URL('/', location.origin).href;
+    const redirect = authRedirectUrl();
     const auth = client.auth;
     const result =
       authMode === 'signup'
@@ -674,7 +712,13 @@ async function signInWithGoogle() {
   try {
     const result = await client.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: new URL('/', location.origin).href, queryParams: { prompt: 'select_account' } },
+      // Same window (no popup / window.open): on the iPhone Home Screen app the Google page opens
+      // inside the app and the return to this origin lands back in it, where the session is saved.
+      options: {
+        redirectTo: authRedirectUrl(),
+        skipBrowserRedirect: false,
+        queryParams: { prompt: 'select_account' },
+      },
     });
     if (result.error) throw new Error();
   } catch {
@@ -934,15 +978,7 @@ async function initialize() {
       return;
     }
     if (!window.ClarezaAuth) throw new Error('Auth client missing');
-    client = window.ClarezaAuth.createClient(config.url!, config.publishableKey!, {
-      auth: {
-        flowType: 'pkce',
-        storageKey: 'clareza.auth',
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true,
-      },
-    });
+    client = window.ClarezaAuth.createClient(config.url!, config.publishableKey!, authOptions());
     publicConfig = { url: config.url!, publishableKey: config.publishableKey! };
     available = true;
     checkGoogle();
@@ -985,6 +1021,8 @@ function setupDeleteDialog() {
 
 export function setupAccount() {
   setupDeleteDialog();
+  // iPhone Home Screen app: if Google opens outside the app, e-mail and password always work here.
+  maybe('#account-ios-hint')?.toggleAttribute('hidden', !isIosStandalone());
   guestError = store.loadError;
   dialog().before(dialogHome);
   window.ClarezaAccount = accountApi;
