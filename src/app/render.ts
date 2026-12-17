@@ -294,6 +294,7 @@ export function readRoute() {
   ui.route = parseHash(location.hash);
   ui.query = '';
   ui.projectFilter = '';
+  ui.labelFilter = '';
   ui.milestoneFilter = '';
   restoreViewPreference();
   render();

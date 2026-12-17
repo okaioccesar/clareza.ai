@@ -26,6 +26,8 @@ export const ui = {
   mode: 'list' as Mode,
   status: 'open' as StatusFilter,
   projectFilter: '',
+  /** Task lists: show only the tasks with this label ('' = all). */
+  labelFilter: '',
   /** Project view: show only the tasks of this milestone. */
   milestoneFilter: '',
   query: '',

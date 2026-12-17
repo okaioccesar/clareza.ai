@@ -9,6 +9,7 @@ import { emptyFinance, normalizeFinance } from './finance.ts';
 import { normalizeHabits } from './habits.ts';
 import { normalizeJoeyLog } from './joey-log.ts';
 import { normalizeMilestones } from './milestones.ts';
+import { cleanTaskLabels, normalizeLabels, tagOf } from './labels.ts';
 import { nextDate, normalizeDays, normalizeEvery, type RepeatRule } from './recurrence.ts';
 
 export { nextDate };
@@ -57,8 +58,15 @@ export function emptyWorkspace(): Workspace {
     habits: [],
     milestones: [],
     joeyLog: [],
+    labels: [],
   };
 }
+
+/** Adds the optional label color only when it is one of the 8 (Pedido 046); old colors stay in `color`. */
+const withTag = <T extends object>(entity: T, value: unknown): T => {
+  const tag = tagOf(value);
+  return tag ? { ...entity, tag } : entity;
+};
 
 export function normalize(raw: unknown): Workspace {
   if (!isObject(raw) || !Array.isArray(raw.tasks)) throw new Error('Escolha uma exportação válida do aplicativo.');
@@ -66,26 +74,36 @@ export function normalize(raw: unknown): Workspace {
   const areas: Area[] = uniqueById(
     list(raw.areas)
       .filter(titled)
-      .map((a) => ({
-        id: a.id,
-        title: text(a.title, 200),
-        description: text(a.description, 2000),
-        color: color(a.color),
-      })),
+      .map((a) =>
+        withTag(
+          {
+            id: a.id,
+            title: text(a.title, 200),
+            description: text(a.description, 2000),
+            color: color(a.color),
+          },
+          a.tag,
+        ),
+      ),
   );
   const areaId = (value: unknown) => (areas.some((a) => a.id === value) ? (value as string) : '');
 
   const projects: Project[] = uniqueById(
     list(raw.projects)
       .filter(titled)
-      .map((p) => ({
-        id: p.id,
-        title: text(p.title, 200),
-        description: text(p.description, 2000),
-        color: color(p.color),
-        archived: !!p.archived,
-        areaId: areaId(p.areaId),
-      })),
+      .map((p) =>
+        withTag(
+          {
+            id: p.id,
+            title: text(p.title, 200),
+            description: text(p.description, 2000),
+            color: color(p.color),
+            archived: !!p.archived,
+            areaId: areaId(p.areaId),
+          },
+          p.tag,
+        ),
+      ),
   );
   const projectId = (value: unknown) => (projects.some((p) => p.id === value) ? (value as string) : '');
 
@@ -105,10 +123,16 @@ export function normalize(raw: unknown): Workspace {
 
   const milestones = normalizeMilestones(raw.milestones, projectId);
   const milestoneOf = new Map(milestones.map((m) => [m.id, m.projectId]));
+  const labels = normalizeLabels(raw.labels);
+  const labelIds = new Set(labels.map((l) => l.id));
   const tasks: Task[] = uniqueById(
     list(raw.tasks)
       .filter(titled)
-      .map((t) => normalizeTask(t, areaId, projectId)),
+      .map((t) => {
+        const task = normalizeTask(t, areaId, projectId);
+        const applied = cleanTaskLabels(t.labels, labelIds);
+        return applied ? { ...task, labels: applied } : task;
+      }),
   );
   // A task keeps its milestone only while both belong to the same project.
   for (const t of tasks) if (milestoneOf.get(t.milestoneId) !== t.projectId || !t.projectId) t.milestoneId = '';
@@ -135,6 +159,7 @@ export function normalize(raw: unknown): Workspace {
     habits: normalizeHabits(raw.habits, areaId),
     milestones,
     joeyLog: normalizeJoeyLog(raw.joeyLog),
+    labels,
   };
 }
 
@@ -223,6 +248,7 @@ export function merge(existing: Workspace, incoming: Workspace): Workspace {
     habits: lastById([...incoming.habits, ...existing.habits]),
     milestones: lastById([...incoming.milestones, ...existing.milestones]),
     joeyLog: lastById([...existing.joeyLog, ...incoming.joeyLog]),
+    labels: lastById([...incoming.labels, ...existing.labels]),
   });
 }
 

@@ -2,6 +2,7 @@ import type { Finance } from './finance.ts';
 import type { Milestone } from './milestones.ts';
 import type { Habit } from './habits.ts';
 import type { JoeyLogEntry } from './joey-log.ts';
+import type { Label, TagColor } from './labels.ts';
 
 /** Shared data model. The workspace is stored as one JSON document (format version 3). */
 
@@ -53,6 +54,8 @@ export interface Task {
   /** Milestone of the task's project ('' = none). */
   milestoneId: string;
   subtasks: Subtask[];
+  /** Ids of the workspace labels applied to the task (Pedido 046). Absent = none. */
+  labels?: string[];
 }
 
 export interface Area {
@@ -61,6 +64,8 @@ export interface Area {
   description: string;
   /** A Color key; older data may carry another name or a hex. It is kept and shown via paletteKey(). */
   color: Color | (string & {});
+  /** Optional label color chosen by the person (Pedido 046). Absent = "Sem cor" (the greys of `color`). */
+  tag?: TagColor;
 }
 
 export interface Project {
@@ -71,6 +76,8 @@ export interface Project {
   color: Color | (string & {});
   archived: boolean;
   areaId: string;
+  /** Optional label color chosen by the person (Pedido 046). Absent = "Sem cor". */
+  tag?: TagColor;
 }
 
 export interface Block {
@@ -114,4 +121,6 @@ export interface Workspace {
   milestones: Milestone[];
   /** "O que o Joey fez": what the assistant created or organized, with undo (Pedido 030). */
   joeyLog: JoeyLogEntry[];
+  /** Task labels, Trello style (Pedido 046): name + one of the 8 colors. */
+  labels: Label[];
 }

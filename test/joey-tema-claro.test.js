@@ -79,14 +79,15 @@ test('Branco Puro: textos com contraste AA e botões preto/branco legíveis', ()
   assert.equal(dark['--accent'], '#ffffff', 'escuro: botão branco');
   assert.equal(dark['--accent-text'], '#000000', 'texto preto no botão');
   assert.equal(dark['--brand-mark'], '#ffffff', 'canguru branco');
-  // Only black, white and grey: every hex token has R = G = B.
+  // Only black, white and grey: every hex token has R = G = B, except the colors with meaning of
+  // Pedido 046 (money in/out/due soon and the 8 label colors), checked in joey-etiquetas.test.ts.
   for (const [name, theme] of [
     ['claro', light],
     ['escuro', dark],
   ])
     for (const [key, value] of Object.entries(theme)) {
       const hex = value.match(/^#([0-9a-f]{6})$/i);
-      if (!hex) continue;
+      if (!hex || /^--(money-|due-soon|tag-)/.test(key)) continue;
       const [r, g, b] = hex[1].match(/../g).map((c) => parseInt(c, 16));
       assert.ok(r === g && g === b, `${name}: ${key} ${value} não é cinza`);
     }

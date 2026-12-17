@@ -34,6 +34,7 @@ import { ui } from '../ui.ts';
 import { dateLabel, shortDate } from '../format.ts';
 import { joey } from '../components/common.ts';
 import { paletteHex } from '../../core/palette.ts';
+import { dueTone, moneySign, moneyTone } from '../../core/money-tone.ts';
 import { barChart, donutChart, type ChartFormat } from '../components/charts.ts';
 
 export const KIND_LABEL: Record<AccountKind, string> = {
@@ -164,7 +165,7 @@ export function shorten(text: string, max = 24): string {
 function transactionRow(t: Transaction, accounts: Map<string, Account>): Raw {
   const account = accounts.get(t.accountId);
   const to = accounts.get(t.toAccountId);
-  const sign = t.kind === 'income' ? '+' : t.kind === 'expense' ? '−' : '';
+  const sign = moneySign(t.kind);
   const cat = t.kind === 'transfer' ? null : category(store.data.finance, t.category);
   const title =
     t.description || (t.kind === 'transfer' ? `${account?.name ?? ''} → ${to?.name ?? ''}` : (cat?.label ?? ''));
@@ -183,7 +184,7 @@ function transactionRow(t: Transaction, accounts: Map<string, Account>): Raw {
         >${pix ? html`<span class="pix-tag ${t.kind}">${pix}</span> ` : ''}${t.kind === 'transfer' ? `${account?.name ?? ''} → ${to?.name ?? ''}` : `${shorten(cat?.label ?? '')} · ${account?.name ?? ''}`}</small
       >
     </span>
-    <span class="tx-amount ${t.kind}">${sign}${money(t.amount)}</span>
+    <span class="tx-amount ${t.kind} ${moneyTone(t.kind)}">${sign}${money(t.amount)}</span>
   </button>`;
 }
 
@@ -202,6 +203,7 @@ const DUE_TEXT: Record<ReturnType<typeof dueState>, string> = {
 export function dueRow(item: Due, today: string): Raw {
   const state = dueState(item.due, today);
   const when = DUE_TEXT[state] || dateLabel(item.due);
+  const tone = dueTone(state);
   const pay = item.billId
     ? html`<button
         type="button"
@@ -240,7 +242,12 @@ export function dueRow(item: Due, today: string): Raw {
       data-action="${item.billId ? 'finance-edit-bill' : 'finance-edit-account'}"
       data-id="${item.billId || item.accountId}"
     >
-      <strong>${item.title}</strong><small><span class="due-when">${when}</span> · ${item.label}</small>
+      <strong>${item.title}</strong><small
+        ><span class="due-when ${tone}" ${state === 'overdue' ? 'title="Atrasada"' : ''}
+          >${state === 'overdue' ? icon('alert') : ''}${when}</span
+        >
+        · ${item.label}</small
+      >
     </button>
     <strong class="money">${money(item.amount)}</strong>
     ${pay}
@@ -490,11 +497,11 @@ export function financeView(): Raw {
         <dl class="finance-flow">
           <div>
             <dt>${icon('arrowDown')}Entrou</dt>
-            <dd class="money">${money(summary.income)}</dd>
+            <dd class="money ${moneyTone(summary.income)}">${moneySign(summary.income)}${money(summary.income)}</dd>
           </div>
           <div>
             <dt>${icon('arrowUp')}Saiu</dt>
-            <dd class="money">${money(summary.expenses)}</dd>
+            <dd class="money ${moneyTone(-summary.expenses)}">${moneySign(-summary.expenses)}${money(summary.expenses)}</dd>
           </div>
         </dl>
         <div class="finance-hero-actions">
@@ -545,7 +552,7 @@ export function financeView(): Raw {
                   html`<div class="tx-day">
                     <h3>
                       <span>${day.label}</span
-                      >${day.total ? html`<span class="tx-day-total">${day.total > 0 ? '+' : '−'}${money(Math.abs(day.total))}</span>` : ''}
+                      >${day.total ? html`<span class="tx-day-total ${moneyTone(day.total)}">${moneySign(day.total)}${money(Math.abs(day.total))}</span>` : ''}
                     </h3>
                     ${day.items.map((t) => transactionRow(t, byId))}
                   </div>`,

@@ -1,5 +1,5 @@
 /** One dialog to create and edit tasks, projects, pages and areas. */
-import { COLORS, STATUSES } from '../../core/model.ts';
+import { STATUSES } from '../../core/model.ts';
 import type { Area, Block, Page, Project, Repeat, Status, Subtask, Task } from '../../core/model.ts';
 import { dateKey, fromKey, isDateKey, isTime } from '../../core/dates.ts';
 import { describe, MAX_EVERY, nextDate, normalizeDays, normalizeEvery, WEEKDAYS_ONLY } from '../../core/recurrence.ts';
@@ -9,13 +9,15 @@ import { hydrateIcons, icon } from '../icons.ts';
 import { find, store } from '../store.ts';
 import { ui } from '../ui.ts';
 import { toast } from '../toast.ts';
-import { COLOR_LABEL, STATUS_LABEL, dateLabel } from '../format.ts';
+import { STATUS_LABEL, dateLabel } from '../format.ts';
 import { commit, navigate } from '../render.ts';
 import { openHabitForm } from './habits.ts';
 import { googleCalendarUrl } from './calendar.ts';
 import { warnSecret } from '../secret-warning.ts';
 import { milestonesOf } from '../../core/milestones.ts';
-import { paletteKey } from '../../core/palette.ts';
+import { tagOf } from '../../core/labels.ts';
+import { tagPicker } from '../components/common.ts';
+import { checkedLabels, labelSelector } from './labels.ts';
 
 export type Kind = 'task' | 'project' | 'page' | 'area';
 type Entity = Task | Project | Page | Area;
@@ -206,6 +208,7 @@ function moreSummary(task: Task | undefined, projectId: string, areaId: string):
   const area = !project && areaId ? find.area(areaId)?.title : '';
   return [
     task?.priority === 'high' ? 'Alta' : '',
+    task?.labels?.length ? `${task.labels.length} ${task.labels.length === 1 ? 'etiqueta' : 'etiquetas'}` : '',
     project,
     area,
     task && task.repeat !== 'none' ? 'Repete' : '',
@@ -258,7 +261,7 @@ function taskFields(task: Task | undefined, d: Defaults): Raw {
     <details class="details more-options" id="task-more" ${task ? 'open' : ''}>
       <summary>
         Mais opções<span class="more-summary small muted"
-          >${summary || 'prioridade, área, projeto, notas, repetição'}</span
+          >${summary || 'prioridade, etiquetas, área, projeto, notas, repetição'}</span
         >
       </summary>
       <div class="more-body">
@@ -275,6 +278,7 @@ function taskFields(task: Task | undefined, d: Defaults): Raw {
             </select></label
           >
         </div>
+        ${labelSelector(task?.labels ?? [])}
         <div class="fields two">
           <label class="field"
             >Área da vida<select class="select" name="areaId">
@@ -333,18 +337,13 @@ function projectFields(project: Project | undefined): Raw {
       >Descrição <span class="optional">opcional</span
       ><textarea class="input" name="description" rows="3" maxlength="2000">${project?.description ?? ''}</textarea>
     </label>
-    <div class="fields two">
-      <label class="field"
-        >Cor<select class="select" name="color">
-          ${options(COLORS, COLOR_LABEL, paletteKey(project?.color ?? 'blue'))}
-        </select></label
-      >
-      <label class="field"
-        >Área da vida<select class="select" name="areaId">
-          ${areaOptions(project?.areaId ?? contextArea(), false)}
-        </select></label
-      >
-    </div>
+    <label class="field"
+      >Área da vida<select class="select" name="areaId">
+        ${areaOptions(project?.areaId ?? contextArea(), false)}
+      </select></label
+    >
+    ${tagPicker('tag', project?.tag)}
+    <p class="small muted">A cor aparece só no pontinho do projeto. "Sem cor" mantém o preto e branco.</p>
     ${project ? html`<label class="check-label"><input class="check small" type="checkbox" name="archived" ${project.archived ? 'checked' : ''} />Arquivar projeto</label>` : ''}`;
 }
 
@@ -390,11 +389,7 @@ function areaFields(area: Area | undefined, d: Defaults): Raw {
       >Descrição <span class="optional">opcional</span
       ><textarea class="input" name="description" rows="2" maxlength="2000">${area?.description ?? ''}</textarea>
     </label>
-    <label class="field"
-      >Cor<select class="select" name="color">
-        ${options(COLORS, COLOR_LABEL, paletteKey(area?.color ?? d.color ?? 'blue'))}
-      </select></label
-    >
+    ${tagPicker('tag', area?.tag)}
     <p class="small muted">Uma área reúne tarefas, projetos e páginas de uma parte da sua vida.</p>`;
 }
 
@@ -476,6 +471,14 @@ function addSubtask() {
   input.focus();
 }
 
+/** The color picked in the swatches ("Sem cor" = undefined). */
+const chosenTag = () => tagOf(form().querySelector<HTMLInputElement>('[name="tag"]:checked')?.value);
+
+function setTag(entity: Project | Area, tag: ReturnType<typeof tagOf>) {
+  if (tag) entity.tag = tag;
+  else delete entity.tag;
+}
+
 function invalid(field: HTMLInputElement, message: string) {
   field.setCustomValidity(message);
   field.reportValidity();
@@ -522,21 +525,25 @@ function submit() {
       repeatDay: scheduleChanged || !task.repeatDay ? Number(date.slice(-2)) || 1 : task.repeatDay,
       subtasks: subtasks.map((s) => ({ ...s, title: s.title.trim() })).filter((s) => s.title),
     });
+    const labels = checkedLabels(form()).filter((l) => data.labels.some((x) => x.id === l));
+    if (labels.length) task.labels = labels;
+    else delete task.labels;
     changeStatus(data.tasks, task, v.status!.value as Status);
   } else if (kind === 'project') {
     let project = find.project(id);
     if (!project) {
-      project = { id: newId(), title, description: '', color: 'blue', archived: false, areaId: '' };
+      project = { id: newId(), title, description: '', color: defaults.color ?? 'blue', archived: false, areaId: '' };
       data.projects.push(project);
       created = project;
     }
+    // The saved grey `color` is kept as it is; the person's choice goes in `tag` (Pedido 046).
     Object.assign(project, {
       title,
       description: v.description!.value.trim(),
-      color: v.color!.value,
       archived: !!v.archived?.checked,
       areaId: v.areaId!.value,
     });
+    setTag(project, chosenTag());
   } else if (kind === 'page') {
     let page = find.page(id);
     if (!page) {
@@ -562,11 +569,12 @@ function submit() {
   } else {
     let area = find.area(id);
     if (!area) {
-      area = { id: newId(), title, description: '', color: 'blue' };
+      area = { id: newId(), title, description: '', color: defaults.color ?? 'blue' };
       data.areas.push(area);
       created = area;
     }
-    Object.assign(area, { title, description: v.description!.value.trim(), color: v.color!.value });
+    Object.assign(area, { title, description: v.description!.value.trim() });
+    setTag(area, chosenTag());
   }
 
   $<HTMLDialogElement>('#entity-dialog').close();

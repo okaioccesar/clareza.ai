@@ -12,6 +12,7 @@ import { setupReview } from './features/review.ts';
 import { setupAssistant } from './features/assistant.ts';
 import { setupProfile } from './features/profile.ts';
 import { setupSettings } from './features/settings.ts';
+import { setupLabels } from './features/labels.ts';
 import { setupNotifications } from './features/notifications.ts';
 import { setupAccount } from './features/account.ts';
 import { setupPWA } from './features/pwa.ts';
@@ -39,6 +40,7 @@ function start() {
   setupAssistant();
   setupProfile();
   setupSettings();
+  setupLabels();
   setupPWA();
   setupOnboarding();
   setupNotifications();

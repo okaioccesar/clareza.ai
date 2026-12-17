@@ -11,6 +11,8 @@ import { ui } from '../ui.ts';
 import { STATUS_LABEL, dateLabel } from '../format.ts';
 import { describe } from '../../core/recurrence.ts';
 import { colorDot, emptyState } from './common.ts';
+import { filterByLabel, labelsOf } from '../../core/labels.ts';
+import { labelPill } from '../features/labels.ts';
 
 /** Project (or, when absent, area) label shown next to a task. */
 export function contextLabel(task: { projectId: string; areaId: string }): Raw | '' {
@@ -18,6 +20,12 @@ export function contextLabel(task: { projectId: string; areaId: string }): Raw |
   if (project) return html`<span class="tag">${colorDot(project)}${project.title}</span>`;
   const area = find.area(effectiveArea(store.data, task));
   return area ? html`<span class="tag">${colorDot(area)}${area.title}</span>` : '';
+}
+
+/** The task's labels as small colored pills (Pedido 046). */
+export function labelPills(task: Task): Raw | '' {
+  const labels = labelsOf(store.data, task);
+  return labels.length ? html`<span class="label-pills">${labels.map(labelPill)}</span>` : '';
 }
 
 function dueLabel(task: Task): Raw | '' {
@@ -56,7 +64,7 @@ export function taskRow(task: Task): Raw {
     />
     <div class="task-main">
       <button type="button" class="task-title" data-action="edit-task" data-id="${task.id}">${task.title}</button>
-      <div class="task-meta">${dueLabel(task)}${contextLabel(task)}${badges(task)}</div>
+      <div class="task-meta">${labelPills(task)}${dueLabel(task)}${contextLabel(task)}${badges(task)}</div>
     </div>
     <div class="task-actions">
       ${high ? html`<span class="priority" title="Alta prioridade">${icon('flag')}<span class="sr-only">Alta prioridade</span></span>` : ''}
@@ -152,7 +160,7 @@ function card(task: Task): Raw {
     <button type="button" class="card-title" data-action="edit-task" data-id="${task.id}">${task.title}</button>
     ${task.notes ? html`<p>${task.notes.slice(0, 90)}</p>` : ''}
     <div class="task-meta">
-      ${dueLabel(task)}${contextLabel(task)}${task.priority === 'high' ? html`<span class="priority">${icon('flag')}Alta</span>` : ''}
+      ${labelPills(task)}${dueLabel(task)}${contextLabel(task)}${task.priority === 'high' ? html`<span class="priority">${icon('flag')}Alta</span>` : ''}
     </div>
   </article>`;
 }
@@ -160,7 +168,8 @@ function card(task: Task): Raw {
 /** Applies the toolbar filters (status, project, text) and the standard sort. */
 export function filterTasks(tasks: Task[], status = ui.status): Task[] {
   const query = ui.query.toLocaleLowerCase('pt-BR');
-  return tasks
+  const label = store.data.labels.some((l) => l.id === ui.labelFilter) ? ui.labelFilter : '';
+  return filterByLabel(tasks, label)
     .filter((t) => status === 'all' || (status === 'done' ? t.done : !t.done))
     .filter((t) => !ui.projectFilter || t.projectId === ui.projectFilter)
     .filter(
@@ -213,6 +222,28 @@ export function toolbar(showProjectFilter = true): Raw {
           value="${ui.query}"
       /></label>
     </div>
+    ${labelFilter()}
+  </div>`;
+}
+
+/** One chip per label to show only the tasks that carry it (Pedido 046). Hidden without labels. */
+function labelFilter(): Raw | '' {
+  const labels = store.data.labels;
+  if (!labels.length) return '';
+  return html`<div class="label-filter" role="group" aria-label="Filtrar por etiqueta">
+    ${labels.map(
+      (l) =>
+        html`<button
+          type="button"
+          class="chip label-chip"
+          data-tag="${l.color}"
+          data-action="filter-label"
+          data-id="${l.id}"
+          aria-pressed="${ui.labelFilter === l.id}"
+        >
+          <i class="dot" data-tag="${l.color}" aria-hidden="true"></i>${l.name}${ui.labelFilter === l.id ? icon('x') : ''}
+        </button>`,
+    )}
   </div>`;
 }
 

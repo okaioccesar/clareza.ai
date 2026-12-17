@@ -2,6 +2,7 @@
  * Finance forms and actions: accounts (cash, checking, savings, credit card, loan) and
  * transactions (expense, income, transfer — card and loan payments are transfers).
  */
+import { moneySign, moneyTone } from '../../core/money-tone.ts';
 import {
   ASSET_KINDS,
   ACCOUNT_KINDS,
@@ -56,11 +57,20 @@ const accountById = (id: string) => finance().accounts.find((a) => a.id === id);
 /** Shows cents as "1234,56" for editing. */
 const centsToInput = (cents: number) => (cents ? (cents / 100).toFixed(2).replace('.', ',') : '');
 
-function moneyField(name: string, label: string, cents: number, hint = '', allowNegative = false): Raw {
+/** `tone` (Pedido 046): the launch form shows "− R$" in red for a gasto and "+ R$" in green for a receita. */
+function moneyField(
+  name: string,
+  label: string,
+  cents: number,
+  hint = '',
+  allowNegative = false,
+  tone: 'income' | 'expense' | 'transfer' | '' = '',
+): Raw {
+  const sign = tone ? moneySign(tone) : '';
   return html`<label class="field"
     >${label}${hint ? html` <span class="optional">${hint}</span>` : ''}
-    <span class="money-input"
-      ><span aria-hidden="true">R$</span
+    <span class="money-input ${tone ? moneyTone(tone) : ''}"
+      ><span aria-hidden="true" class="money-prefix">${sign ? sign + ' ' : ''}R$</span
       ><input
         class="input"
         name="${name}"
@@ -395,7 +405,7 @@ function txFields(tx: Transaction | undefined, d: TxDefaults): Raw {
           >`,
       )}
     </div>
-    ${moneyField('amount', kind === 'expense' && onCard && !tx ? 'Valor total' : 'Valor', tx?.amount ?? d.amount ?? 0)}
+    ${moneyField('amount', kind === 'expense' && onCard && !tx ? 'Valor total' : 'Valor', tx?.amount ?? d.amount ?? 0, '', false, kind)}
     <label class="field"
       >Descrição <span class="optional">opcional</span
       ><input

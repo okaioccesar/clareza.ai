@@ -4,7 +4,9 @@
  * Identity "Branco Puro" (Pedido 045): only black, white and grey, no accent color. Light (default):
  * white page, black text, white cards with a light grey border, black buttons with white text.
  * Dark: pure black page, white text, very dark grey cards, white buttons with black text.
- * States (late, danger) are told apart by weight, icons and underline, never by color.
+ * States (late, danger) are told apart by weight, icons and underline, never by color alone.
+ * Pedido 046: color only where it means something — money (in/out/late/due soon) and the labels the
+ * person chooses (8 tones). Everything else stays black and white.
  */
 
 :root {
@@ -102,6 +104,24 @@
   --rose: #8a8a8a;
   --purple: #575757;
 
+  /* Color with meaning (Pedido 046): the base stays black/white/grey; color only where it says something.
+     Money: entrada green, saída red (late adds icon, bold and underline), due soon amber. AA (>= 4.5:1)
+     on --bg, --bg-sunken, --surface and --surface-2. */
+  --money-in: #1e7a3e;
+  --money-out: #b42318;
+  --due-soon: #8a5a00;
+  /* Label colors (areas, projects and task labels, Trello style): 8 medium tones, AA as text on white
+     and on their own 12% tint. "Sem cor" uses the greys above. */
+  --tag-green: #25722f;
+  --tag-blue: #1f63c4;
+  --tag-purple: #7b3fc4;
+  --tag-pink: #b8336a;
+  --tag-red: #c0362c;
+  --tag-orange: #a84b00;
+  --tag-yellow: #7a6100;
+  --tag-slate: #4f6475;
+  --tag-tint: 12%;
+
   --radius-sm: 10px;
   --radius: 14px;
   --radius-lg: 20px;
@@ -191,6 +211,20 @@
   --amber-text: #e0e0e0;
   --rose: #757575;
   --purple: #a8a8a8;
+
+  /* Money and labels, lighter for black (AA on --bg, --surface and --surface-2). */
+  --money-in: #5fd38a;
+  --money-out: #ff8a80;
+  --due-soon: #f2c14e;
+  --tag-green: #6ccb7a;
+  --tag-blue: #7db0ff;
+  --tag-purple: #c3a0ff;
+  --tag-pink: #ff8fbf;
+  --tag-red: #ff8a80;
+  --tag-orange: #ffa65c;
+  --tag-yellow: #f2c94c;
+  --tag-slate: #a9bccb;
+  --tag-tint: 16%;
 
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
   --shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 8px 24px -10px rgb(0 0 0 / 0.6);

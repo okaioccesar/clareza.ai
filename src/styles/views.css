@@ -908,10 +908,14 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--late);
+  color: var(--money-out);
   font-weight: 750;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.money-line .money-line-alert.due-soon {
+  color: var(--due-soon);
 }
 
 .money-line-alert .icon {
@@ -1434,6 +1438,14 @@ button.hero-stat:hover {
   box-shadow: inset 0 0 0 2px var(--area);
 }
 
+/* An area with a chosen label color (Pedido 046): plain bar and dot in that color. */
+.area-bars li[data-tag] {
+  --area: var(--tag);
+}
+.area-bars li[data-tag] .meter-track i {
+  background: var(--tag);
+}
+
 .area-bars strong {
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -1572,7 +1584,27 @@ button.hero-stat:hover {
 }
 
 .money-big.negative {
-  color: var(--danger);
+  color: var(--money-out);
+}
+
+/* Money with meaning (Pedido 046): green in, red out, amber due soon; late adds icon, bold and underline. */
+.money-in {
+  color: var(--money-in);
+}
+
+.money-out {
+  color: var(--money-out);
+}
+
+.due-soon {
+  color: var(--due-soon);
+}
+
+.money-late {
+  color: var(--money-out);
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .finance-start {
@@ -1627,7 +1659,7 @@ button.hero-stat:hover {
 }
 
 .finance-hero-value.negative {
-  color: var(--danger);
+  color: var(--money-out);
 }
 
 .finance-hero .button {
@@ -1941,7 +1973,11 @@ button.hero-stat:hover {
 }
 
 .tx-amount.income {
-  color: var(--success);
+  color: var(--money-in);
+}
+
+.tx-amount.expense {
+  color: var(--money-out);
 }
 
 .tx-amount.transfer {
@@ -2017,6 +2053,16 @@ button.hero-stat:hover {
 .money-input > span {
   color: var(--muted);
   font-weight: 600;
+}
+
+.money-input.money-in > .money-prefix,
+.money-input.money-in .input {
+  color: var(--money-in);
+}
+
+.money-input.money-out > .money-prefix,
+.money-input.money-out .input {
+  color: var(--money-out);
 }
 
 .money-input .input {
@@ -2182,13 +2228,27 @@ button.hero-stat:hover {
 }
 
 .due-row.overdue .due-when {
-  color: var(--danger);
-  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--money-out);
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.due-when .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.due-row.overdue > .money {
+  color: var(--money-out);
 }
 
 .due-row.today .due-when,
 .due-row.tomorrow .due-when {
-  color: var(--warning);
+  color: var(--due-soon);
   font-weight: 650;
 }
 
@@ -2425,12 +2485,14 @@ button.hero-stat:hover {
   font-variant-numeric: tabular-nums;
 }
 
-.money-today-stats .negative {
-  color: var(--danger);
+.money-today-stats .negative,
+.money-today-stats .money-out {
+  color: var(--money-out);
 }
 
-.money-today-stats .positive {
-  color: var(--success);
+.money-today-stats .positive,
+.money-today-stats .money-in {
+  color: var(--money-in);
 }
 
 .weekday-picker + .chips,
@@ -3245,8 +3307,12 @@ body.street-mode * {
   overflow-wrap: anywhere;
 }
 
-.night-stats dd.positive {
-  color: var(--success);
+.night-stats dd.money-in {
+  color: var(--money-in);
+}
+
+.night-stats dd.money-out {
+  color: var(--money-out);
 }
 
 .night-left {

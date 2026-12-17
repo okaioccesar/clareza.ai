@@ -23,7 +23,7 @@ export function projectCard(project: Project): Raw {
     <span class="tile-top"
       ><span class="tile-icon">${icon('folder')}</span>${area ? html`<span class="tag">${area.title}</span>` : ''}</span
     >
-    <span class="tile-title">${project.title}</span>
+    <span class="tile-title">${project.tag ? colorDot(project) : ''}${project.title}</span>
     <span class="tile-text">${project.description || 'Um espaço para reunir os próximos passos.'}</span>
     <span class="progress-label"
       ><span

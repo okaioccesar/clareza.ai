@@ -3,6 +3,7 @@ import { html, type Raw } from '../dom.ts';
 import { icon, type IconName } from '../icons.ts';
 import { distinctKeys, paletteKey } from '../../core/palette.ts';
 import type { Color } from '../../core/model.ts';
+import { TAG_COLORS, TAG_LABEL, tagOf } from '../../core/labels.ts';
 import { store } from '../store.ts';
 
 export function button(
@@ -73,9 +74,47 @@ export function tabs(items: [key: string, label: string, count?: number][], curr
   </div>`;
 }
 
-/** Category dot; any saved color is shown in the Joey palette (Pedido 030, item 6). */
-export const colorDot = (color: string | { id: string; color?: unknown }) =>
-  html`<i class="dot ${typeof color === 'string' ? paletteKey(color) : shownColor(color)}" aria-hidden="true"></i>`;
+/**
+ * Category dot; any saved color is shown in the Joey palette (Pedido 030, item 6). An area or project
+ * with a label color chosen by the person (Pedido 046) shows that color; without one it stays grey.
+ */
+export const colorDot = (color: string | { id: string; color?: unknown; tag?: unknown }) => {
+  const tag = typeof color === 'string' ? undefined : tagOf(color.tag);
+  return html`<i
+    class="dot ${typeof color === 'string' ? paletteKey(color) : shownColor(color)}"
+    ${tag ? html`data-tag="${tag}"` : ''}
+    aria-hidden="true"
+  ></i>`;
+};
+
+/** `data-tag="…"` for an element that takes the area/project label color, or nothing ("Sem cor"). */
+export const tagAttr = (entity: { tag?: unknown } | undefined): Raw | '' => {
+  const tag = tagOf(entity?.tag);
+  return tag ? html`data-tag="${tag}"` : '';
+};
+
+/** Swatches to choose a label color: "Sem cor" (default) + the 8 colors (Pedido 046). */
+export function tagPicker(name: string, selected: string | undefined, legend = 'Cor'): Raw {
+  const current = tagOf(selected) ?? '';
+  return html`<fieldset class="tag-picker">
+    <legend>${legend}</legend>
+    <div class="tag-swatches">
+      <label class="tag-swatch none" title="Sem cor"
+        ><input type="radio" name="${name}" value="" ${current ? '' : 'checked'} /><span
+          ><i aria-hidden="true"></i>Sem cor</span
+        ></label
+      >
+      ${TAG_COLORS.map(
+        (c) =>
+          html`<label class="tag-swatch" title="${TAG_LABEL[c]}"
+            ><input type="radio" name="${name}" value="${c}" ${current === c ? 'checked' : ''} /><span data-tag="${c}"
+              ><i aria-hidden="true"></i><span class="sr-only">${TAG_LABEL[c]}</span></span
+            ></label
+          >`,
+      )}
+    </div>
+  </fieldset>`;
+}
 
 /**
  * The palette key to SHOW for an area or project, without two areas (or two projects) sharing a

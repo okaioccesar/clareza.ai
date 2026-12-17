@@ -990,6 +990,123 @@ textarea.input,
   background: var(--purple);
 }
 
+/* Label colors (Pedido 046): any element with data-tag gets --tag; a dot with a chosen color is a plain
+   filled circle in that color (the grey shapes above stay for "Sem cor"). */
+[data-tag='green'] {
+  --tag: var(--tag-green);
+}
+[data-tag='blue'] {
+  --tag: var(--tag-blue);
+}
+[data-tag='purple'] {
+  --tag: var(--tag-purple);
+}
+[data-tag='pink'] {
+  --tag: var(--tag-pink);
+}
+[data-tag='red'] {
+  --tag: var(--tag-red);
+}
+[data-tag='orange'] {
+  --tag: var(--tag-orange);
+}
+[data-tag='yellow'] {
+  --tag: var(--tag-yellow);
+}
+[data-tag='slate'] {
+  --tag: var(--tag-slate);
+}
+.dot[data-tag] {
+  border-radius: 50%;
+  background: var(--tag) !important;
+  box-shadow: none !important;
+}
+
+/* Task label pill: the label color as text on its own light tint (AA in both themes). */
+.label-pill {
+  display: inline-flex;
+  align-items: center;
+  max-width: 12rem;
+  padding: 1px 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tag) var(--tag-tint), var(--surface));
+  color: var(--tag);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.label-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* Color swatches ("Sem cor" + 8). */
+.tag-picker {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.tag-picker legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--text-2);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.tag-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tag-swatch {
+  position: relative;
+  cursor: pointer;
+}
+.tag-swatch input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.tag-swatch > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 32px;
+  height: 32px;
+  justify-content: center;
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 0.8rem;
+}
+.tag-swatch.none > span {
+  padding: 0 10px 0 8px;
+}
+.tag-swatch > span > i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--tag);
+}
+.tag-swatch.none > span > i {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--faint);
+}
+.tag-swatch input:checked + span {
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--text);
+}
+.tag-swatch input:focus-visible + span {
+  box-shadow: var(--ring);
+}
+
 .tag {
   display: inline-flex;
   align-items: center;
@@ -3183,4 +3300,109 @@ button.tile:hover,
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+/* ——— Task labels (Pedido 046) ——— */
+.label-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.label-option {
+  position: relative;
+  cursor: pointer;
+}
+.label-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+/* Unchecked: outlined in the label color; checked: tinted with a check mark. */
+.label-option .label-pill {
+  gap: 4px;
+  padding: 4px 10px;
+  max-width: none;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tag) 55%, transparent);
+  font-size: 0.8rem;
+}
+.label-option .label-pill .icon {
+  display: none;
+  width: 13px;
+  height: 13px;
+}
+.label-option input:checked + .label-pill {
+  background: color-mix(in srgb, var(--tag) var(--tag-tint), var(--surface));
+  box-shadow: inset 0 0 0 1.5px var(--tag);
+}
+.label-option input:checked + .label-pill .icon {
+  display: inline-block;
+}
+.label-option input:focus-visible + .label-pill {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.label-new {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.label-new .input {
+  flex: 1;
+  min-width: 0;
+}
+.label-list {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.label-row {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) 8.5rem 1.6rem auto;
+  align-items: center;
+  gap: 8px;
+}
+.label-row .label-pill {
+  justify-self: start;
+  max-width: 100%;
+}
+.label-count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 560px) {
+  .label-row {
+    grid-template-columns: minmax(0, 1fr) 7.5rem auto;
+  }
+  .label-row .label-pill,
+  .label-row .label-count {
+    display: none;
+  }
+}
+.label-filter {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  gap: 6px;
+}
+.label-chip[aria-pressed='true'] {
+  border-color: var(--tag);
+  background: color-mix(in srgb, var(--tag) var(--tag-tint), var(--surface));
+  box-shadow: inset 0 0 0 1px var(--tag);
+  color: var(--text);
+  font-weight: 650;
+}
+.label-chip .icon {
+  width: 13px;
+  height: 13px;
+}
+.label-chip .dot {
+  width: 8px;
+  height: 8px;
+}
+.tile-title .dot {
+  margin-right: 8px;
+  vertical-align: 0.15em;
 }

@@ -127,7 +127,7 @@ test('receita entra no resumo do mês e o filtro por conta funciona', async (t) 
   app.change(app.$('[name="txKind"][value="income"]'));
   fill(app, { amount: '3.200,50', description: 'Salário' });
   app.submit('#money-form');
-  assert.match(app.text('.finance-flow'), /Entrou\s*R\$\s3\.200,50/);
+  assert.match(app.text('.finance-flow'), /Entrou\s*\+R\$\s3\.200,50/);
 
   app.$('[data-action="finance-filter"][data-id="acc-cash"]').click();
   assert.match(app.text('.finance-entries'), /Só Carteira/);
@@ -207,7 +207,7 @@ test('Dinheiro: topo com entrou e saiu, dias agrupados e Pix identificado', asyn
     },
   });
   await app.go('#finance');
-  assert.match(app.text('.finance-flow'), /Entrou\s*R\$\s800,00\s*Saiu\s*R\$\s50,00/);
+  assert.match(app.text('.finance-flow'), /Entrou\s*\+R\$\s800,00\s*Saiu\s*−R\$\s50,00/);
   assert.match(app.text('.tx-day h3'), /Hoje\s*\+R\$\s750,00/);
   assert.match(app.text('.tx-day'), /Pix recebido/);
   assert.match(app.text('.plan-panel'), /passou R\$\s20,00/);

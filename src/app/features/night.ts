@@ -4,6 +4,7 @@
  * left to tomorrow after a confirmation, through the Joey's history (so "Desfazer" works from the toast
  * and from "O que o Joey fez"). With the Joey's voice on, "Ouvir" reads the summary out loud.
  */
+import { moneySign, moneyTone } from '../../core/money-tone.ts';
 import { dateKey } from '../../core/dates.ts';
 import { money } from '../../core/finance.ts';
 import { logJoey } from '../../core/joey-log.ts';
@@ -45,14 +46,17 @@ export function nightCard(today = dateKey(), now = new Date()): Raw {
       </div>
       <div>
         <dt>Dinheiro do dia</dt>
-        <dd class="${net > 0 ? 'positive' : ''}">
-          ${s.income || s.expenses ? (net > 0 ? '+' : '') + money(net) : '—'}
+        <dd class="${moneyTone(net)}">
+          ${s.income || s.expenses ? moneySign(net) + money(Math.abs(net)) : '—'}
         </dd>
       </div>
     </dl>
     ${
       s.income || s.expenses
-        ? html`<p class="small muted">Entrou ${money(s.income)} · saiu ${money(s.expenses)}</p>`
+        ? html`<p class="small muted">
+            Entrou <span class="${moneyTone(s.income)}">${moneySign(s.income)}${money(s.income)}</span> · saiu
+            <span class="${moneyTone(-s.expenses)}">${moneySign(-s.expenses)}${money(s.expenses)}</span>
+          </p>`
         : html`<p class="small muted">Nenhum lançamento hoje.</p>`
     }
     ${

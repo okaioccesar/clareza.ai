@@ -44,14 +44,14 @@ function changeBadge(current: number, previous: number): Raw {
  * Areas as a ranked list with bars (Pedido 030, item 5): easier to read than a donut whose
  * slices share close greens. Each row keeps the area's own dot color.
  */
-function areaBars(rows: { label: string; value: number; color: string }[]): Raw {
+function areaBars(rows: { label: string; value: number; color: string; tag?: string }[]): Raw {
   const max = Math.max(1, ...rows.map((r) => r.value));
   const total = rows.reduce((sum, r) => sum + r.value, 0);
   return html`<ul class="area-bars legend-list">
     ${rows.map(
       (r) =>
-        html`<li class="area-${r.color}">
-          <span class="area-bar-label"><i class="dot ${r.color}"></i><span>${r.label}</span></span>
+        html`<li class="area-${r.color}" ${r.tag ? html`data-tag="${r.tag}"` : ''}>
+          <span class="area-bar-label"><i class="dot ${r.color}" ${r.tag ? html`data-tag="${r.tag}"` : ''}></i><span>${r.label}</span></span>
           <span class="meter-track"><i style="width:${Math.round((r.value / max) * 100)}%"></i></span>
           <strong>${r.value}</strong>
           <span class="small muted area-bar-share">${Math.round((r.value / total) * 100)}%</span>
@@ -79,7 +79,7 @@ export function dashboardView(): Raw {
 
   const slices = areas.slice(0, 6).map(({ areaId, count }) => {
     const area = find.area(areaId);
-    return { label: area?.title ?? 'Sem área', value: count, color: area ? shownColor(area) : 'none' };
+    return { label: area?.title ?? 'Sem área', value: count, color: area ? shownColor(area) : 'none', tag: area?.tag };
   });
 
   return html`${pageHeading(

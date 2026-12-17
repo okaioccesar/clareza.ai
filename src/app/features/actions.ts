@@ -72,6 +72,10 @@ function onClick(event: MouseEvent) {
       ui.projectFilter = '';
       navigate(button.dataset.view!, id);
       break;
+    case 'filter-label':
+      ui.labelFilter = ui.labelFilter === id ? '' : id;
+      render();
+      break;
     case 'nav-projects':
       ui.spaceTab = 'projects';
       navigate('space');

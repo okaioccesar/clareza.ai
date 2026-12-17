@@ -4,6 +4,7 @@ import { dayTasks, suggestForToday, summary, type DayFilter, type Suggestion } f
 import { describeDays, doneOn, habitStreak, habitsFor } from '../../core/habits.ts';
 import { ASSET_KINDS, billsForToday, dueState, money, moneyLine, monthSummary } from '../../core/finance.ts';
 import { dueRow } from './finance.ts';
+import { dueTone, moneySign, moneyTone } from '../../core/money-tone.ts';
 import { isReviewDue, weekPriorities } from '../../core/review.ts';
 import { dailyCompletions, streak } from '../../core/stats.ts';
 import { html, plural, type Raw } from '../dom.ts';
@@ -172,12 +173,16 @@ function moneyPanel(today: string): Raw {
   const month = monthSummary(finance, today.slice(0, 7));
   // Late and today/tomorrow first; when nothing is urgent, at least the next one.
   const due = urgent.length ? urgent : upcoming.slice(0, 1);
-  const stat = (label: string, value: number, tone = '') =>
-    html`<div><span class="small muted">${label}</span><strong class="${tone}">${money(value)}</strong></div>`;
+  // Pedido 046: in green with "+", out in red with "−" (zero stays grey, no sign).
+  const stat = (label: string, signed: number) =>
+    html`<div>
+      <span class="small muted">${label}</span
+      ><strong class="${moneyTone(signed)}">${moneySign(signed)}${money(Math.abs(signed))}</strong>
+    </div>`;
   return html`<section class="panel money-today" aria-labelledby="money-today-heading">
     ${sectionHeading('Dinheiro', linkButton('Abrir', 'finance'))}
     <div class="money-today-stats">
-      ${stat('Entrou no mês', month.income, 'positive')} ${stat('Saiu no mês', month.expenses)}
+      ${stat('Entrou no mês', month.income)} ${stat('Saiu no mês', -month.expenses)}
     </div>
     ${
       due.length
@@ -206,10 +211,10 @@ function moneyLineRow(today: string): Raw {
   if (!line) return html``;
   const parts: Raw[] = [];
   if (line.available !== null)
-    parts.push(html`<span>Disponível <strong class="money">${money(line.available)}</strong></span>`);
+    parts.push(html`<span>Disponível <strong class="money ${line.available < 0 ? 'money-out' : ''}">${money(line.available)}</strong></span>`);
   if (line.next)
     parts.push(
-      html`<span class="${line.alert ? 'money-line-alert' : ''}"
+      html`<span class="${line.alert ? `money-line-alert ${dueTone(dueState(line.next.due, today))}` : ''}"
         >${line.alert ? icon('alert') : ''}Próxima conta: ${line.next.title} ${dueDay(line.next.due, today)}</span
       >`,
     );

@@ -12,6 +12,7 @@ import { toast } from '../toast.ts';
 import { commit } from '../render.ts';
 import { brand } from '../../brand.ts';
 import { renderSettings } from './notifications.ts';
+import { renderLabelManager } from './labels.ts';
 
 /** The "Conta" group mirrors who is signed in; deleting the account only exists with one. */
 function renderAccount() {
@@ -36,6 +37,7 @@ export function openSettings() {
   if (account.open) account.close();
   renderSettings();
   renderAccount();
+  renderLabelManager();
   $<HTMLDialogElement>('#settings-dialog').showModal();
 }
 

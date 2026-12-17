@@ -8,7 +8,7 @@ import { store } from '../store.ts';
 import { ui } from '../ui.ts';
 import { rangeLabel, weekday, dateLabel } from '../format.ts';
 import { button, pageHeading, sectionHeading, triageButton } from '../components/common.ts';
-import { contextLabel } from '../components/tasks.ts';
+import { contextLabel, labelPills } from '../components/tasks.ts';
 
 /** "Sem data" can hold dozens of tasks: show a few and a "Ver todas" button. */
 export const UNDATED = 5;
@@ -30,7 +30,7 @@ function weekTask(task: Task): Raw {
     <div>
       <button type="button" data-action="edit-task" data-id="${task.id}">${task.title}</button>
       <div class="task-meta">
-        ${task.time ? html`<span class="due">${icon('clock')}${task.time}</span>` : ''}${contextLabel(task)}
+        ${labelPills(task)}${task.time ? html`<span class="due">${icon('clock')}${task.time}</span>` : ''}${contextLabel(task)}
       </div>
     </div>
   </article>`;
