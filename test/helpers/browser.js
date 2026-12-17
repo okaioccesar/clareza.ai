@@ -55,6 +55,8 @@ export async function boot(
   const storedPhotos = [];
   const accountDeletes = [];
   const rpcCalls = [];
+  const passwordUpdates = [];
+  const resetCalls = [];
   const holds = { GET: null, PUT: null };
   let clientOptions;
 
@@ -125,9 +127,13 @@ export async function boot(
             return {};
           },
           signUp: async () => ({ data: { session: null } }),
-          resetPasswordForEmail: async () => ({}),
+          resetPasswordForEmail: async (email, options) => {
+            resetCalls.push([email, options]);
+            return {};
+          },
           getUser: async () => ({ data: { user: active?.user } }),
-          updateUser: async ({ data } = {}) => {
+          updateUser: async ({ data, password } = {}) => {
+            if (password !== undefined) passwordUpdates.push(password);
             if (data)
               active = {
                 ...active,
@@ -194,6 +200,8 @@ export async function boot(
     storedPhotos,
     accountDeletes,
     rpcCalls,
+    passwordUpdates,
+    resetCalls,
     get clientOptions() {
       return clientOptions;
     },

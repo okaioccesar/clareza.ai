@@ -9,11 +9,11 @@
     <meta name="theme-color" content="#ffffff" />
     <meta name="description" content="%BRAND% — %TAGLINE%" />
     <title>%BRAND%</title>
-    <!-- "?v=joey4": a new address makes phones and browsers fetch the Joey icons instead of the old cached ones. -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=joey4" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=joey4" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=joey4" />
-    <link rel="manifest" href="/manifest.webmanifest?v=joey4" />
+    <!-- "?v=joey5": a new address makes phones and browsers fetch the Joey icons instead of the old cached ones. -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=joey5" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=joey5" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=joey5" />
+    <link rel="manifest" href="/manifest.webmanifest?v=joey5" />
     <meta name="application-name" content="%BRAND%" />
     <meta name="apple-mobile-web-app-title" content="%BRAND%" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -22,7 +22,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta property="og:title" content="%BRAND%" />
     <meta property="og:description" content="%TAGLINE%" />
-    <meta property="og:image" content="/og.png?v=joey4" />
+    <meta property="og:image" content="/og.png?v=joey5" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -568,6 +568,49 @@
             ><button type="button" class="button secondary" data-account-action="use-local">Usar minha versão</button>
           </div>
         </section>
+        <section id="account-password-section" class="account-section">
+          <h3>Definir ou alterar senha</h3>
+          <p class="small muted">Entrou com Google? Defina uma senha para entrar também pelo app do iPhone.</p>
+          <form id="password-form" class="fields">
+            <input type="email" name="username" id="password-username" autocomplete="username" hidden />
+            <label class="field"
+              >Nova senha<span class="password-field"
+                ><input
+                  id="new-password"
+                  class="input"
+                  name="new-password"
+                  type="password"
+                  autocomplete="new-password"
+                  minlength="8"
+                  maxlength="128"
+                  required
+                /><button
+                  type="button"
+                  class="text-button password-toggle"
+                  data-password-toggle="new-password new-password-confirm"
+                  aria-label="Mostrar senha"
+                  aria-pressed="false"
+                >
+                  Mostrar
+                </button></span
+              ></label
+            >
+            <label class="field"
+              >Confirme a senha<input
+                id="new-password-confirm"
+                class="input"
+                name="new-password-confirm"
+                type="password"
+                autocomplete="new-password"
+                minlength="8"
+                maxlength="128"
+                required
+            /></label>
+            <p class="small muted">Pelo menos 8 caracteres. Depois, entre com seu e-mail e esta senha.</p>
+            <p id="password-message" class="form-message" role="status"></p>
+            <button type="submit" class="button primary" id="password-submit">Salvar senha</button>
+          </form>
+        </section>
         <section id="account-backup" class="account-section" hidden>
           <button type="button" class="text-button" data-account-action="backup">Baixar cópia anterior guardada</button>
         </section>
@@ -620,6 +663,7 @@
           <button type="button" data-auth-mode="signin" aria-pressed="true">Entrar</button
           ><button type="button" data-auth-mode="signup" aria-pressed="false">Criar conta</button>
         </div>
+        <p id="account-mode-hint" class="small muted" role="status" hidden></p>
         <form id="account-form" class="fields">
           <label id="account-email-label" class="field"
             >E-mail<input
@@ -654,8 +698,22 @@
               </button></span
             ></label
           >
+          <label id="account-password-confirm-label" class="field" hidden
+            >Confirme a nova senha<input
+              id="account-password-confirm"
+              class="input"
+              name="password-confirm"
+              type="password"
+              autocomplete="new-password"
+              minlength="8"
+              maxlength="128"
+              disabled
+          /></label>
           <button type="submit" class="button primary block" id="account-submit">Entrar</button>
           <button type="button" class="text-button center" id="account-forgot">Esqueci minha senha</button>
+          <p id="account-password-hint" class="small muted center">
+            Entrou só com Google? Toque em “Esqueci minha senha” para criar uma e entrar também pelo app do iPhone.
+          </p>
         </form>
         <div id="local-mode" hidden>
           <div class="divider"><span>desenvolvimento</span></div>

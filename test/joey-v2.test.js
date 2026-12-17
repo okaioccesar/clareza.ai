@@ -99,9 +99,9 @@ test('Pedido 028: saudação, captura rápida discreta, rodapé aberto e cores s
   const home = normalizeFinance({ categories: [{ id: 'home', label: 'Moradia', color: '#3F6EE8', kind: 'expense' }] });
   assert.equal(
     home.categories.find((c) => c.id === 'home').color,
-    '#6b7a3a',
-    'categoria salva azul aparece na paleta nova (oliva)',
+    '#4f4f4f',
+    'categoria salva azul aparece na paleta nova (cinza)',
   );
   assert.doesNotMatch(CATEGORY_COLORS.join(), /#3f6ee8|#2b7fb8|#0e9aa7/i);
-  assert.equal(COLOR_LABEL.blue, 'Ardósia');
+  assert.equal(COLOR_LABEL.blue, 'Preto');
 });

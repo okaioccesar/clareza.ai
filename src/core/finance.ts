@@ -8,7 +8,7 @@
  * and the whole purchase reserves the card limit until it is paid.
  */
 import { COLORS, type Color } from './model.ts';
-import { CATEGORY_PALETTE } from './palette.ts';
+import { CATEGORY_PALETTE, NEUTRAL } from './palette.ts';
 import { addDays, dateKey, daysInMonth, fromKey, isDateKey } from './dates.ts';
 
 export const ACCOUNT_KINDS = ['cash', 'checking', 'savings', 'credit', 'loan'] as const;
@@ -116,35 +116,35 @@ const expense = (id: string, label: string, color: string): Category => ({ id, l
 const income = (id: string, label: string, color: string): Category => ({ id, label, color, kind: 'income' });
 
 export const EXPENSE_CATEGORIES: Category[] = [
-  expense('food', 'Alimentação', '#b08a3e'),
-  expense('home', 'Moradia', '#6b7a3a'),
-  expense('transport', 'Transporte', '#c2a878'),
-  expense('fuel', 'Combustível', '#8e3b36'),
-  expense('health', 'Saúde', '#5e7a64'),
-  expense('education', 'Educação', '#93a88f'),
-  expense('leisure', 'Lazer', '#8e4a52'),
-  expense('shopping', 'Compras', '#4e5a63'),
-  expense('bills', 'Contas e serviços', '#8c8880'),
-  expense('subscriptions', 'Assinaturas', '#4f5a33'),
-  expense('debts', 'Dívidas', '#6e3a40'),
-  expense('other', 'Outros', '#9a9893'),
+  expense('food', 'Alimentação', '#1a1a1a'),
+  expense('home', 'Moradia', '#4f4f4f'),
+  expense('transport', 'Transporte', '#7d7d7d'),
+  expense('fuel', 'Combustível', '#363636'),
+  expense('health', 'Saúde', '#666666'),
+  expense('education', 'Educação', '#a3a3a3'),
+  expense('leisure', 'Lazer', '#8f8f8f'),
+  expense('shopping', 'Compras', '#4f4f4f'),
+  expense('bills', 'Contas e serviços', '#7d7d7d'),
+  expense('subscriptions', 'Assinaturas', '#363636'),
+  expense('debts', 'Dívidas', '#666666'),
+  expense('other', 'Outros', NEUTRAL),
 ];
 export const INCOME_CATEGORIES: Category[] = [
-  income('salary', 'Salário', '#6b7782'),
-  income('extra', 'Renda extra', '#8a6a2a'),
-  income('yield', 'Rendimentos', '#5e7a64'),
-  income('other-income', 'Outras receitas', '#9a9893'),
+  income('salary', 'Salário', '#1a1a1a'),
+  income('extra', 'Renda extra', '#666666'),
+  income('yield', 'Rendimentos', '#a3a3a3'),
+  income('other-income', 'Outras receitas', NEUTRAL),
 ];
 export const DEFAULT_CATEGORIES = [...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES];
 /** Fallback categories: they always exist and cannot be removed. */
 export const FIXED_CATEGORIES = ['other', 'other-income'];
 /** Old default colors (blue, teal, pink, slate) and their Joey replacement: saved categories are shown in the new palette. */
 export const OLD_CATEGORY_COLORS: Record<string, string> = {
-  '#3f6ee8': '#6b7a3a',
-  '#2b7fb8': '#c2a878',
-  '#0e9aa7': '#93a88f',
-  '#d24f78': '#8e4a52',
-  '#6b7a8f': '#6b7782',
+  '#3f6ee8': '#4f4f4f',
+  '#2b7fb8': '#7d7d7d',
+  '#0e9aa7': '#a3a3a3',
+  '#d24f78': '#8f8f8f',
+  '#6b7a8f': '#1a1a1a',
 };
 /** Same list as the Joey category palette (core/palette.ts). */
 export const CATEGORY_COLORS: readonly string[] = CATEGORY_PALETTE;
@@ -196,7 +196,7 @@ function normalizeCategories(raw: unknown): Category[] {
       label: text(c.label, 40).trim() || 'Categoria',
       color: COLOR_PATTERN.test(String(c.color))
         ? (OLD_CATEGORY_COLORS[String(c.color).toLowerCase()] ?? String(c.color))
-        : '#9a9893',
+        : NEUTRAL,
       kind: c.kind === 'income' ? ('income' as const) : ('expense' as const),
     }));
   for (const id of FIXED_CATEGORIES) if (!seen.has(id)) list.push({ ...DEFAULT_CATEGORIES.find((c) => c.id === id)! });

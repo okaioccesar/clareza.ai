@@ -513,7 +513,7 @@ textarea.input,
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #fff;
+  background: #ffffff;
   box-shadow: var(--shadow-sm);
   transition: transform var(--fast) var(--ease);
 }
@@ -524,6 +524,7 @@ textarea.input,
 
 .switch:checked::after {
   transform: translateX(16px);
+  background: var(--accent-text);
 }
 
 .details {
@@ -962,6 +963,23 @@ textarea.input,
 .dot.green {
   background: var(--green);
 }
+/* Branco Puro: greys only, so each key also has its own marker: blue and rose filled circles (dark,
+   light), green a hollow ring, orange a filled square, purple a hollow square. */
+.dot.orange,
+.dot.purple {
+  border-radius: 2px;
+}
+.dot.green,
+.dot.purple {
+  background: transparent !important;
+  box-shadow: inset 0 0 0 2px var(--dot-ring);
+}
+.dot.green {
+  --dot-ring: var(--green);
+}
+.dot.purple {
+  --dot-ring: var(--purple);
+}
 .dot.orange {
   background: var(--orange);
 }
@@ -1004,8 +1022,10 @@ textarea.input,
 }
 
 .due.late {
-  color: var(--danger);
-  font-weight: 550;
+  color: var(--late);
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .priority {
@@ -2443,7 +2463,7 @@ button.tile:hover,
   outline-offset: 2px;
 }
 
-/* "Falar" is the main way: matte gold fill, text in --on-terra. */
+/* "Falar" is the main way: black fill (white on dark), text in --on-terra. */
 #joey-speak {
   border-color: var(--terra);
   background: var(--terra);
@@ -3022,7 +3042,9 @@ button.tile:hover,
 }
 
 .task-group.late .task-group-title {
-  color: var(--danger, #c8412b);
+  color: var(--late);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .task-group.today .task-group-title {

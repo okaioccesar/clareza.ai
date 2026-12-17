@@ -120,6 +120,8 @@ let checkingGoogle = false;
 let localMode = false;
 let retrying = false;
 let guestError = '';
+/** The profile the "Você" card was last rendered with. */
+let shownProfile = '';
 
 const dialog = () => $<HTMLDialogElement>('#account-dialog');
 const returnUrl = new URL(location.href);
@@ -161,6 +163,16 @@ export function authOptions() {
       detectSessionInUrl: true,
     },
   };
+}
+
+/** Minimum password length for new passwords (sign up, recovery and "Definir senha"). */
+export const PASSWORD_MIN = 8;
+
+/** Why a new password can't be saved yet, or '' when it is fine. */
+export function passwordProblem(password: string, confirm: string): string {
+  if (password.length < PASSWORD_MIN) return `A senha precisa ter pelo menos ${PASSWORD_MIN} caracteres.`;
+  if (password !== confirm) return 'As duas senhas não são iguais.';
+  return '';
 }
 
 function message(text: string, error = false) {
@@ -245,24 +257,30 @@ function update() {
     signedIn || connecting ? MESSAGES[phase] : localMode ? 'Modo local' : MESSAGES.local,
     signedIn && ['offline', 'conflict', 'expired', 'error'].includes(phase),
   );
-  const before = `${profile.name}|${profile.email}|${profile.signedIn}|${profile.status}`;
   profile.name = displayName();
   profile.email = account?.email || '';
   profile.signedIn = signedIn;
   profile.status = signedIn ? MESSAGES[phase] : localMode ? 'Modo local' : MESSAGES.local;
-  // "Você" shows the account card: keep it current (only that view, only when something changed).
-  const changed = before !== `${profile.name}|${profile.email}|${profile.signedIn}|${profile.status}`;
-  if (changed && !$('#app-shell').hidden && ui.route.view === 'space') render();
+  // "Você" shows the account card: keep it current (only that view, only when it shows something
+  // older — also when the change happened while the space was still hidden, e.g. opening on #space).
+  const shown = `${profile.name}|${profile.email}|${profile.signedIn}|${profile.status}`;
+  if (shown !== shownProfile && !$('#app-shell').hidden && ui.route.view === 'space') {
+    shownProfile = shown;
+    render();
+  }
   $('#profile-name').textContent = profile.name || 'Espaço pessoal';
   document.dispatchEvent(new CustomEvent(PROFILE_EVENT, { detail: signedIn ? session?.user : null }));
   $('#profile-status').textContent = signedIn ? MESSAGES[phase] : localMode ? 'Modo local' : MESSAGES.local;
   $('#account-button-label').textContent = signedIn ? 'Minha conta' : 'Entrar ou criar conta';
   $('#account-open').title = signedIn ? 'Conta e preferências' : 'Entrar ou criar conta';
-  $('#account-signed-in').hidden = !signedIn;
+  $('#account-signed-in').hidden = !signedIn || authMode === 'recovery';
   $('#account-auth').hidden = signedIn && !reconnecting && phase !== 'expired';
-  $('#account-title').textContent = signedIn ? 'Sua conta' : 'Entre no seu espaço.';
+  $('#account-title').textContent =
+    authMode === 'recovery' ? 'Escolha sua nova senha' : signedIn ? 'Sua conta' : 'Entre no seu espaço.';
   maybe('.account-intro')?.toggleAttribute('hidden', signedIn);
   $('#account-email').textContent = account?.email || '';
+  $<HTMLInputElement>('#password-username').value = account?.email || '';
+  $<HTMLButtonElement>('#password-submit').disabled = busy || connecting;
   $('#account-sync-description').textContent = MESSAGES[phase];
   $('#account-conflict').hidden = !conflict;
   $('#account-backup').hidden = !latestBackup;
@@ -615,7 +633,20 @@ function setAuthMode(mode: AuthMode) {
   $<HTMLInputElement>('#account-email-input').disabled = recovery;
   $('#account-password-label').hidden = reset;
   password.disabled = reset;
-  password.minLength = mode === 'signup' || recovery ? 10 : 1;
+  password.minLength = mode === 'signup' || recovery ? PASSWORD_MIN : 1;
+  const confirm = $<HTMLInputElement>('#account-password-confirm');
+  $('#account-password-confirm-label').hidden = !recovery;
+  confirm.disabled = !recovery;
+  confirm.required = recovery;
+  confirm.value = '';
+  $('#account-password-hint').hidden = mode !== 'signin';
+  const hint = $('#account-mode-hint');
+  hint.textContent = reset
+    ? 'Vamos mandar um link para o seu e-mail. Ao abrir o link, você escolhe a nova senha aqui. Vale também para quem só entrou com Google.'
+    : recovery
+      ? `Escolha sua nova senha (pelo menos ${PASSWORD_MIN} caracteres). Depois, entre com e-mail e senha, inclusive no app do iPhone.`
+      : '';
+  hint.hidden = !hint.textContent;
   password.autocomplete = mode === 'signin' ? 'current-password' : 'new-password';
   $('#account-password-label span').textContent = recovery ? 'Nova senha' : 'Senha';
   $('#account-submit').textContent =
@@ -640,7 +671,9 @@ const AUTH_ERRORS: Record<string, string> = {
   invalid_credentials: 'E-mail ou senha incorretos.',
   email_not_confirmed: 'Confirme seu e-mail antes de entrar.',
   over_email_send_rate_limit: 'Aguarde alguns minutos antes de solicitar outro e-mail.',
-  weak_password: 'Escolha uma senha mais forte, com pelo menos 10 caracteres.',
+  weak_password: 'Escolha uma senha mais forte, com pelo menos 8 caracteres, misturando letras e números.',
+  same_password: 'A nova senha precisa ser diferente da atual.',
+  reauthentication_needed: 'Por segurança, entre novamente (Entrar novamente) e tente de novo.',
   user_already_exists: 'Já existe uma conta com este e-mail. Tente entrar.',
 };
 
@@ -660,6 +693,13 @@ async function submitAuth(event: Event) {
       });
     }
     return;
+  }
+  if (authMode === 'recovery') {
+    const problem = passwordProblem(
+      $<HTMLInputElement>('#account-password').value,
+      $<HTMLInputElement>('#account-password-confirm').value,
+    );
+    if (problem) return message(problem, true);
   }
   busy = true;
   update();
@@ -688,7 +728,7 @@ async function submitAuth(event: Event) {
     else if (authMode === 'recovery') {
       setAuthMode('signin');
       reconnecting = false;
-      message('Senha atualizada.');
+      message('Senha atualizada. Use seu e-mail e esta senha para entrar, inclusive no app do iPhone.');
     } else {
       await acceptSession((result.data as { session: Session | null }).session);
       message(account ? 'Conta conectada.' : 'Não foi possível abrir o espaço da conta.', !account);
@@ -729,9 +769,46 @@ async function signInWithGoogle() {
   }
 }
 
+/** "Definir ou alterar senha" for a signed-in person (e.g. who only used Google so far). */
+async function savePassword(event: Event) {
+  event.preventDefault();
+  const field = $<HTMLInputElement>('#new-password');
+  const confirm = $<HTMLInputElement>('#new-password-confirm');
+  const note = $('#password-message');
+  const say = (text: string, error = false) => {
+    note.textContent = text;
+    note.classList.toggle('error', error);
+  };
+  if (!client || !account || busy) return say(UNAVAILABLE, true);
+  const problem = passwordProblem(field.value, confirm.value);
+  if (problem) return say(problem, true);
+  busy = true;
+  update();
+  say('Aguarde…');
+  try {
+    const result = await client.auth.updateUser({ password: field.value });
+    if (result.error)
+      throw new Error(AUTH_ERRORS[result.error.code || ''] || 'Não foi possível salvar a senha. Tente novamente.');
+    field.value = '';
+    confirm.value = '';
+    say('Senha salva. Agora você também pode entrar com seu e-mail e esta senha, inclusive no app do iPhone.');
+  } catch (error) {
+    say((error as Error).message, true);
+  } finally {
+    busy = false;
+    update();
+  }
+}
+
 // ——— Signed-in actions ———
 async function accountAction(action: string) {
   if (!account) return;
+  if (action === 'password') {
+    openAccount();
+    $('#account-password-section').scrollIntoView?.({ block: 'center' });
+    $('#new-password').focus();
+    return;
+  }
   if (action === 'export') return downloadJSON(`${brand.slug}-conta-${dateKey()}.json`, store.data);
   if (action === 'backup') {
     try {
@@ -1035,11 +1112,24 @@ export function setupAccount() {
     .querySelectorAll<HTMLElement>('[data-auth-mode]')
     .forEach((b) => b.addEventListener('click', () => setAuthMode(b.dataset.authMode as AuthMode)));
   $('#account-form').addEventListener('submit', submitAuth);
+  $('#password-form').addEventListener('submit', savePassword);
+  document.querySelectorAll<HTMLElement>('[data-password-toggle]').forEach((toggle) =>
+    toggle.addEventListener('click', (event) => {
+      event.preventDefault();
+      const fields = toggle.dataset.passwordToggle!.split(' ').map((id) => $<HTMLInputElement>('#' + id));
+      const show = fields[0]!.type === 'password';
+      fields.forEach((field) => (field.type = show ? 'text' : 'password'));
+      toggle.textContent = show ? 'Ocultar' : 'Mostrar';
+      toggle.setAttribute('aria-pressed', String(show));
+      toggle.setAttribute('aria-label', show ? 'Ocultar senha' : 'Mostrar senha');
+    }),
+  );
   $('#account-password-toggle').addEventListener('click', (event) => {
     event.preventDefault();
     const field = $<HTMLInputElement>('#account-password');
     const show = field.type === 'password';
     field.type = show ? 'text' : 'password';
+    $<HTMLInputElement>('#account-password-confirm').type = field.type;
     const toggle = event.currentTarget as HTMLElement;
     toggle.textContent = show ? 'Ocultar' : 'Mostrar';
     toggle.setAttribute('aria-pressed', String(show));

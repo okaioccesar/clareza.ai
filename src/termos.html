@@ -5,22 +5,23 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Termos de Uso · %BRAND%</title>
     <meta name="description" content="As regras de uso do %BRAND%." />
-    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=joey4" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=joey5" />
     <style>
       :root {
-        --ink: #1f1f1d;
+        --ink: #0a0a0a;
         --bg: #ffffff;
-        --muted: #62605b;
-        --volt: #b08a3e;
-        --line: #e6e4df;
+        --muted: #4a4a4a;
+        --tint: #0a0a0a;
+        --line: #e5e5e5;
         color-scheme: light dark;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --ink: #f3efe6;
-          --bg: #161616;
-          --muted: #aaa69e;
-          --line: #2e2e2c;
+          --ink: #ffffff;
+          --bg: #000000;
+          --muted: #bdbdbd;
+          --line: #262626;
+          --tint: #ffffff;
         }
       }
       * {
@@ -91,7 +92,7 @@
         margin-top: 24px;
         padding: 18px 20px;
         border-radius: 18px;
-        background: color-mix(in srgb, var(--volt) 14%, transparent);
+        background: color-mix(in srgb, var(--tint) 14%, transparent);
       }
       .summary p {
         margin: 0;
@@ -108,7 +109,7 @@
   <body>
     <main>
       <a class="brand" href="/" aria-label="%BRAND%, voltar ao aplicativo">
-        <img src="favicon.svg?v=joey4" width="32" height="32" alt="" />
+        <img src="favicon.svg?v=joey5" width="32" height="32" alt="" />
         %BRAND%
       </a>
 

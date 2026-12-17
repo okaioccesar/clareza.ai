@@ -51,10 +51,10 @@ test('entrada: título da aba “Joey”, “Boas-vindas”, mostrar senha e mod
   assert.equal(password.type, 'password');
 });
 
-test('ícones e service worker: cache “joey4-*” versionado, ícones com ?v= e sem tocar nos dados', () => {
+test('ícones e service worker: cache “joey5-*” versionado, ícones com ?v= e sem tocar nos dados', () => {
   const sw = fs.readFileSync(new URL('../dist/sw.js', import.meta.url), 'utf8');
-  assert.match(sw, /const CACHE = `joey4-\$\{VERSION\}`/);
-  assert.match(sw, /const ICONS = '\?v=joey4'/);
+  assert.match(sw, /const CACHE = `joey5-\$\{VERSION\}`/);
+  assert.match(sw, /const ICONS = '\?v=joey5'/);
   assert.doesNotMatch(sw, /%VERSION%/);
   assert.match(sw, /skipWaiting/);
   assert.match(sw, /clients\.claim/);
@@ -62,7 +62,7 @@ test('ícones e service worker: cache “joey4-*” versionado, ícones com ?v= 
   const manifest = JSON.parse(fs.readFileSync(new URL('../dist/manifest.webmanifest', import.meta.url), 'utf8'));
   assert.equal(manifest.name, 'Joey');
   assert.equal(manifest.short_name, 'Joey');
-  assert.ok(manifest.icons.every((icon) => icon.src.includes('?v=joey4')));
+  assert.ok(manifest.icons.every((icon) => icon.src.includes('?v=joey5')));
   assert.equal(manifest.theme_color, '#ffffff');
   const html = fs.readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
   assert.match(html, /rel="apple-touch-icon"[^>]*href="\/icons\/apple-touch-icon\.png\?v=/);

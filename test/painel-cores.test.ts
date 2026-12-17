@@ -42,17 +42,22 @@ test('cores: chaves da paleta passam; nomes e hex antigos são mapeados para a p
 
 test('cores de categoria: qualquer hex é exibido na paleta, sem azul nem roxo', () => {
   for (const hex of CATEGORY_PALETTE) assert.equal(paletteHex(hex), hex);
-  assert.equal(paletteHex('#E0662A'), '#b08a3e', 'tom antigo da paleta lima vira o dourado');
-  assert.equal(paletteHex('#6cc800'), '#6b7a3a', 'lima salvo aparece como oliva');
-  assert.equal(paletteHex('#C0603A'), '#b08a3e', 'terracota salvo aparece como dourado');
-  assert.equal(paletteHex('#b5656a'), '#8e4a52', 'argila salva aparece como bordô');
+  assert.equal(paletteHex('#E0662A'), '#1a1a1a', 'tom antigo da paleta lima vira o cinza mais escuro');
+  assert.equal(paletteHex('#6cc800'), '#4f4f4f', 'lima salvo aparece como cinza');
+  assert.equal(paletteHex('#C0603A'), '#1a1a1a', 'terracota salvo aparece como cinza escuro');
+  assert.equal(paletteHex('#b08a3e'), '#1a1a1a', 'dourado salvo (Grafite Dourado) aparece como cinza escuro');
+  assert.equal(paletteHex('#b5656a'), '#8f8f8f', 'argila salva aparece como cinza');
+  for (const hex of CATEGORY_PALETTE) {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    assert.ok(r === g && g === b, `só cinzas: ${hex}`);
+  }
   for (const hex of ['#3f6ee8', '#0000ff', '#2b7fb8', '#6b21a8', '#d24f78', '#123456', '#00ffff', '#808080']) {
     const shown = paletteHex(hex);
     assert.ok((CATEGORY_PALETTE as readonly string[]).includes(shown), `${hex} → ${shown}`);
     assert.equal(isBlueOrPurple(shown), false, `${hex} → ${shown}`);
   }
-  assert.equal(paletteHex('#808080'), '#8c8880', 'cinza continua cinza');
-  assert.equal(paletteHex('nada'), '#9a9893');
+  assert.equal(paletteHex('#808080'), '#7d7d7d', 'cinza continua cinza');
+  assert.equal(paletteHex('nada'), '#b5b5b5');
   for (const hex of CATEGORY_PALETTE) assert.equal(isBlueOrPurple(hex), false, hex);
 });
 

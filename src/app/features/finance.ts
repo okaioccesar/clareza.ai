@@ -38,7 +38,7 @@ import { hydrateIcons, icon } from '../icons.ts';
 import { store } from '../store.ts';
 import { ui } from '../ui.ts';
 import { COLOR_LABEL } from '../format.ts';
-import { CATEGORY_PALETTE, paletteHex } from '../../core/palette.ts';
+import { CATEGORY_PALETTE, NEUTRAL, paletteHex } from '../../core/palette.ts';
 import { commit } from '../render.ts';
 import { KIND_ICON, KIND_LABEL } from '../views/finance.ts';
 
@@ -867,7 +867,7 @@ export function openBudgetForm() {
         ${categoriesOf(finance(), 'expense').map(
           (c) =>
             html`<label class="budget-field"
-              ><span><i style="background:${paletteHex(c.color)}"></i>${c.label}</span
+              ><span><i data-cat style="--cat-hex:${paletteHex(c.color)}"></i>${c.label}</span
               ><span class="money-input"
                 ><span aria-hidden="true">R$</span
                 ><input
@@ -983,7 +983,7 @@ function saveCategories() {
     data.categories.push({
       id: newId(),
       label: label.slice(0, 40),
-      color: paletteHex(value('new-color') || '#9a9893'),
+      color: paletteHex(value('new-color') || NEUTRAL),
       kind: value('new-kind') === 'income' ? 'income' : 'expense',
     });
   }

@@ -79,7 +79,7 @@ test('sistema acompanha o dispositivo; seleção manual persiste até restaurar 
   assert.equal(app.root.dataset.theme, 'dark');
 });
 
-test('sem preferência o Joey abre claro (Grafite Dourado); limpar em outra aba volta ao claro', (t) => {
+test('sem preferência o Joey abre claro (Branco Puro); limpar em outra aba volta ao claro', (t) => {
   const fresh = setup(t);
   assert.equal(fresh.root.dataset.theme, 'light', 'padrão claro');
   const night = setup(t, { systemDark: true });

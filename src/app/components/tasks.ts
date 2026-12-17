@@ -23,8 +23,9 @@ export function contextLabel(task: { projectId: string; areaId: string }): Raw |
 function dueLabel(task: Task): Raw | '' {
   if (!task.date) return '';
   const late = !task.done && task.date < dateKey();
-  return html`<span class="due ${late ? 'late' : ''}"
-    >${task.time ? icon('clock') : icon('calendar')}${dateLabel(task.date)}${task.time ? ' · ' + task.time : ''}</span
+  // Late without color (Pedido 045): alert icon, bold and underline, and the word for screen readers.
+  return html`<span class="due ${late ? 'late' : ''}" title="${late ? 'Atrasada' : ''}"
+    >${late ? html`${icon('alert')}<span class="sr-only">Atrasada: </span>` : task.time ? icon('clock') : icon('calendar')}${dateLabel(task.date)}${task.time ? ' · ' + task.time : ''}</span
   >`;
 }
 

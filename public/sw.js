@@ -12,9 +12,9 @@
  * lives in localStorage ("clareza.*"), which a service worker cannot see or delete.
  */
 const VERSION = '%VERSION%';
-const CACHE = `joey4-${VERSION}`;
+const CACHE = `joey5-${VERSION}`;
 /** Bumped by hand when the icons change, so phones fetch the new ones (same value as index.html). */
-const ICONS = '?v=joey4';
+const ICONS = '?v=joey5';
 const SHELL = [
   '/',
   '/index.html',

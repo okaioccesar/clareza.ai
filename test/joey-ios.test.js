@@ -16,7 +16,7 @@ test('Preferências: Claro/Escuro/Sistema em botões grandes, troca na hora, sal
   app.$('#settings-dialog [data-theme-choice="dark"]').click();
   assert.equal(app.w.document.documentElement.dataset.theme, 'dark');
   assert.equal(app.w.localStorage.getItem('clareza.theme'), 'dark');
-  assert.equal(meta(app), '#161616', 'theme-color acompanha o tema');
+  assert.equal(meta(app), '#000000', 'theme-color acompanha o tema');
   assert.equal(pressed(app, 'dark'), 'true');
   assert.equal(pressed(app, 'light'), 'false');
   app.$('#settings-dialog [data-theme-choice="system"]').click();
@@ -30,7 +30,7 @@ test('tema escolhido volta ao reabrir o app', async (t) => {
     beforeStart: (w) => w.localStorage.setItem('clareza.theme', 'dark'),
   });
   assert.equal(app.w.document.documentElement.dataset.theme, 'dark');
-  assert.equal(meta(app), '#161616');
+  assert.equal(meta(app), '#000000');
 });
 
 test('atalho no “Você”: um toque alterna claro/escuro e fica salvo', async (t) => {
@@ -41,7 +41,7 @@ test('atalho no “Você”: um toque alterna claro/escuro e fica salvo', async 
   toggle.click();
   assert.equal(app.w.document.documentElement.dataset.theme, 'dark');
   assert.equal(app.w.localStorage.getItem('clareza.theme'), 'dark');
-  assert.equal(meta(app), '#161616');
+  assert.equal(meta(app), '#000000');
   app.$('.you-card [data-theme-toggle]').click();
   assert.equal(app.w.document.documentElement.dataset.theme, 'light');
   assert.equal(meta(app), '#ffffff');

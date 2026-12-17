@@ -210,7 +210,7 @@ function moneyLineRow(today: string): Raw {
   if (line.next)
     parts.push(
       html`<span class="${line.alert ? 'money-line-alert' : ''}"
-        >Próxima conta: ${line.next.title} ${dueDay(line.next.due, today)}</span
+        >${line.alert ? icon('alert') : ''}Próxima conta: ${line.next.title} ${dueDay(line.next.due, today)}</span
       >`,
     );
   return html`<button

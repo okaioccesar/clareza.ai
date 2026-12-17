@@ -73,7 +73,21 @@ export function youCard(): Raw {
         <span class="when-light">${icon('moon')}Tema escuro</span
         ><span class="when-dark">${icon('sun')}Tema claro</span>
       </button>
+      ${
+        profile.signedIn
+          ? html`<button type="button" class="button secondary" data-account-action="password">
+              ${icon('lock')}Definir senha
+            </button>`
+          : ''
+      }
     </div>
+    ${
+      profile.signedIn
+        ? html`<p class="small muted you-password-hint">
+            Entrou com Google? Defina uma senha para entrar também pelo app do iPhone.
+          </p>`
+        : ''
+    }
     <nav class="you-links" aria-label="Mais telas">
       ${(
         [

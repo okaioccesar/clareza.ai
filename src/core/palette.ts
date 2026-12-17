@@ -1,50 +1,28 @@
 /**
- * Joey palette for projects, areas and money categories (Pedido 030, item 6; Grafite Dourado,
- * Pedido 041).
+ * Joey palette for projects, areas and money categories (Pedido 030, item 6; Branco Puro,
+ * Pedido 045).
  *
- * Saved data is never rewritten here: a color outside the palette (an old lime or terracotta, a
- * custom hex from the color picker, a name from an import) is only mapped to the closest Joey
- * tone when it is SHOWN. Sober tones that sit with graphite and gold: gold, olive, greyish slate,
- * matte wine, sage and sand. No bright blue, purple or neon.
+ * Saved data is never rewritten here: a color outside the palette (an old gold, lime or terracotta,
+ * a custom hex from the color picker, a name from an import) is only mapped to the closest Joey
+ * tone when it is SHOWN. Branco Puro has no color at all: the tones are greys, from near-black to
+ * light grey (the dark theme shows them inverted, see views.css [data-cat]).
  */
 import { COLORS, type Color } from './model.ts';
 
-/** Money category tones (hex, saved as-is). */
+/** Money category greys (hex, saved as-is), from #1a1a1a to #b5b5b5. */
 export const CATEGORY_PALETTE = [
-  '#b08a3e', // dourado fosco
-  '#6b7a3a', // oliva
-  '#c2a878', // areia
-  '#8e3b36', // tijolo / vinho
-  '#5e7a64', // sálvia escura
-  '#93a88f', // sálvia clara
-  '#8e4a52', // bordô fosco
-  '#4e5a63', // ardósia escura
-  '#8c8880', // pedra
-  '#4f5a33', // musgo
-  '#6e3a40', // vinho escuro
-  '#6b7782', // ardósia
-  '#8a6a2a', // bronze
-  '#9a9893', // neutro
+  '#1a1a1a',
+  '#363636',
+  '#4f4f4f',
+  '#666666',
+  '#7d7d7d',
+  '#8f8f8f',
+  '#a3a3a3',
+  '#b5b5b5',
 ] as const;
 
-export const NEUTRAL = '#9a9893';
-
-/** Older palettes (same order as CATEGORY_PALETTE): a saved old tone is shown as its new counterpart. */
-const OLD_PALETTES = [
-  // Lime era.
-  ['#e0662a', '#6cc800', '#c9a45c', '#b5532d', '#2f9467', '#5fc9a0', '#f0846a', '#c08a00', '#85877e', '#5f7d4a', '#c8412b', '#4f8a00', '#7cb518', '#9a9c93'],
-  // Terracota Neutro (Pedido 039).
-  ['#c0603a', '#6b7a2e', '#d39a6a', '#9c3f2c', '#5e7f66', '#8fa58a', '#b5656a', '#c8962e', '#8d8479', '#4f5e33', '#7d4a52', '#66737d', '#a0782a', '#9a9089'],
-];
-
-/** Reference tones for the five category keys (order of COLORS: ardósia, oliva, dourado, vinho, sálvia). */
-const KEY_TONES: Record<Color, string> = {
-  blue: '#66727c',
-  green: '#6b7a3a',
-  orange: '#b08a3e',
-  rose: '#8e4a52',
-  purple: '#5f8a68',
-};
+/** "Outros": the lightest grey. */
+export const NEUTRAL = '#b5b5b5';
 
 /** Color names that older versions or imports may carry. */
 const NAMED: Record<string, Color> = {
@@ -86,6 +64,34 @@ const NAMED: Record<string, Color> = {
   ardósia: 'blue',
 };
 
+/**
+ * Older palettes, 14 tones each, in the same order (gold/terracotta/orange, olive, sand, brick, dark
+ * sage, light sage, wine, dark slate, stone, moss, dark wine, slate, bronze, neutral). A saved old tone
+ * is shown as the grey of the same position in OLD_TO_GREY.
+ */
+const OLD_PALETTES = [
+  // Lime era.
+  ['#e0662a', '#6cc800', '#c9a45c', '#b5532d', '#2f9467', '#5fc9a0', '#f0846a', '#c08a00', '#85877e', '#5f7d4a', '#c8412b', '#4f8a00', '#7cb518', '#9a9c93'],
+  // Terracota Neutro (Pedido 039).
+  ['#c0603a', '#6b7a2e', '#d39a6a', '#9c3f2c', '#5e7f66', '#8fa58a', '#b5656a', '#c8962e', '#8d8479', '#4f5e33', '#7d4a52', '#66737d', '#a0782a', '#9a9089'],
+  // Grafite Dourado (Pedido 041).
+  ['#b08a3e', '#6b7a3a', '#c2a878', '#8e3b36', '#5e7a64', '#93a88f', '#8e4a52', '#4e5a63', '#8c8880', '#4f5a33', '#6e3a40', '#6b7782', '#8a6a2a', '#9a9893'],
+];
+/** Position in an old palette → index in CATEGORY_PALETTE (same role as the default categories). */
+const OLD_TO_GREY = [0, 2, 4, 1, 3, 6, 5, 2, 4, 1, 3, 0, 3, 7];
+
+/**
+ * Reference hues for the five category keys, used only to MAP a saved hex to a key (order of COLORS:
+ * slate, olive, gold, wine, sage). What is shown for each key is a grey from tokens.css.
+ */
+const KEY_TONES: Record<Color, string> = {
+  blue: '#66727c',
+  green: '#6b7a3a',
+  orange: '#b08a3e',
+  rose: '#8e4a52',
+  purple: '#5f8a68',
+};
+
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 
 function rgb(hex: string): [number, number, number] {
@@ -109,7 +115,7 @@ function hsl(hex: string): [number, number, number] {
 
 /**
  * Blue and purple hues are first turned to their Joey counterpart (blue → sage, purple → wine),
- * then the closest tone wins. Greys stay grey.
+ * then the closest tone wins. Against the grey palette this means the closest lightness.
  */
 function closest(hex: string, tones: readonly string[]): string {
   let [h, s, l] = hsl(hex);
@@ -148,7 +154,7 @@ export function paletteHex(value: unknown): string {
   if ((CATEGORY_PALETTE as readonly string[]).includes(hex)) return hex;
   for (const old of OLD_PALETTES) {
     const index = old.indexOf(hex);
-    if (index >= 0) return CATEGORY_PALETTE[index]!;
+    if (index >= 0) return CATEGORY_PALETTE[OLD_TO_GREY[index]!]!;
   }
   return closest(hex, CATEGORY_PALETTE);
 }

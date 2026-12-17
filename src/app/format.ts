@@ -10,12 +10,13 @@ export const REPEAT_LABEL: Record<Repeat, string> = {
   monthly: 'Todo mês',
   yearly: 'Todo ano',
 };
+/** Branco Puro (Pedido 045): the five keys are greys; green and purple are shown as rings. */
 export const COLOR_LABEL = {
-  blue: 'Ardósia',
-  green: 'Oliva',
-  orange: 'Dourado',
-  rose: 'Vinho',
-  purple: 'Sálvia',
+  blue: 'Preto',
+  green: 'Cinza (anel)',
+  orange: 'Grafite',
+  rose: 'Prata',
+  purple: 'Chumbo (anel)',
 } as const;
 
 /** "Hoje", "Amanhã", "Ontem" or "12 de out.". */

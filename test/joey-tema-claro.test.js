@@ -45,35 +45,51 @@ test('tema claro: barra lateral e navegação inferior claras, com tokens que mu
   assert.ok(luminance(light['--toast-bg']) > 0.8, 'toast claro no tema claro');
 });
 
-test('Grafite Dourado: textos com contraste AA e texto legível sobre o dourado', () => {
+test('Branco Puro: textos com contraste AA e botões preto/branco legíveis', () => {
   const light = block(0);
   const dark = block(1);
   for (const name of ['--muted', '--faint', '--text-2', '--link', '--terra-strong', '--danger', '--warning', '--late'])
-    for (const surface of ['--bg', '--surface', '--surface-2'])
+    for (const surface of ['--bg', '--bg-sunken', '--surface', '--surface-2'])
       assert.ok(
         contrast(light[name], light[surface]) >= 4.5,
         `${name} sobre ${surface}: ${contrast(light[name], light[surface]).toFixed(2)}`,
       );
-  for (const name of ['--text', '--muted', '--faint', '--link', '--terra-strong', '--late'])
+  for (const name of ['--text', '--muted', '--faint', '--link', '--terra-strong', '--late', '--danger'])
     for (const surface of ['--bg', '--surface', '--surface-2'])
       assert.ok(contrast(dark[name], dark[surface]) >= 4.5, `escuro: ${name} sobre ${surface}`);
   for (const theme of [light, dark]) {
-    assert.ok(contrast(theme['--on-terra'], theme['--terra']) >= 4.5, 'texto sobre o botão dourado');
+    assert.ok(contrast(theme['--on-terra'], theme['--terra']) >= 4.5, 'texto sobre o preenchimento da marca');
     assert.ok(contrast(theme['--accent-text'], theme['--accent']) >= 4.5, 'botão principal');
     assert.ok(contrast(theme['--chip-on-text'], theme['--chip-on-bg']) >= 4.5, 'filtro selecionado');
     assert.ok(contrast(theme['--bar'], theme['--border']) >= 3, 'barra fina visível');
+    for (const key of ['--blue', '--green', '--orange', '--rose', '--purple'])
+      assert.ok(contrast(theme[key], theme['--bg']) >= 3, `cor de área ${key} visível sobre o fundo`);
   }
   assert.equal(light['--bg'], '#ffffff', 'fundo branco puro');
   assert.equal(light['--surface'], '#ffffff', 'cartões brancos');
-  assert.equal(dark['--bg'], '#161616');
-  assert.equal(light['--text'], '#1f1f1d', 'texto grafite');
-  assert.equal(light['--accent'], '#b08a3e', 'dourado fosco');
-  assert.equal(dark['--accent'], '#c9a55a');
-  // Dark pair is neutral graphite, not brown: red, green and blue channels within 6 of each other.
-  for (const name of ['--bg', '--bg-sunken', '--surface', '--surface-2', '--border', '--rail']) {
-    const [r, g, b] = dark[name].replace('#', '').match(/../g).map((c) => parseInt(c, 16));
-    assert.ok(Math.max(r, g, b) - Math.min(r, g, b) <= 6, `escuro sem marrom: ${name} ${dark[name]}`);
-  }
+  assert.equal(light['--border'], '#e5e5e5', 'borda cinza leve');
+  assert.equal(light['--text'], '#0a0a0a', 'texto preto');
+  assert.equal(light['--accent'], '#0a0a0a', 'botão preto');
+  assert.equal(light['--accent-text'], '#ffffff', 'texto branco no botão');
+  assert.equal(light['--brand-mark'], '#0a0a0a', 'canguru preto');
+  assert.equal(dark['--bg'], '#000000', 'escuro: fundo preto puro');
+  assert.equal(dark['--text'], '#ffffff');
+  assert.equal(dark['--surface'], '#141414', 'cartões cinza bem escuro');
+  assert.equal(dark['--border'], '#262626');
+  assert.equal(dark['--accent'], '#ffffff', 'escuro: botão branco');
+  assert.equal(dark['--accent-text'], '#000000', 'texto preto no botão');
+  assert.equal(dark['--brand-mark'], '#ffffff', 'canguru branco');
+  // Only black, white and grey: every hex token has R = G = B.
+  for (const [name, theme] of [
+    ['claro', light],
+    ['escuro', dark],
+  ])
+    for (const [key, value] of Object.entries(theme)) {
+      const hex = value.match(/^#([0-9a-f]{6})$/i);
+      if (!hex) continue;
+      const [r, g, b] = hex[1].match(/../g).map((c) => parseInt(c, 16));
+      assert.ok(r === g && g === b, `${name}: ${key} ${value} não é cinza`);
+    }
 });
 
 test('sem neon: nenhum lima nos estilos, tokens nem paleta', () => {

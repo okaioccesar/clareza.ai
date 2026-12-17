@@ -185,7 +185,7 @@
   height: 18px;
   padding: 0 5px;
   border-radius: 999px;
-  background: var(--orange);
+  background: var(--accent);
   color: var(--accent-text);
   font-size: 0.66rem;
   font-weight: 700;

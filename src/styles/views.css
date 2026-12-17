@@ -824,7 +824,7 @@
   color: var(--muted);
 }
 
-/* Progress as light: a thin gold line that fills during the day, with its label. */
+/* Progress as light: a thin black line that fills during the day, with its label. */
 .day-progress-row {
   display: flex;
   align-items: center;
@@ -905,8 +905,18 @@
 }
 
 .money-line .money-line-alert {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: var(--late);
-  font-weight: 600;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.money-line-alert .icon {
+  width: 14px;
+  height: 14px;
 }
 
 .today-tasks .tabs {
@@ -935,7 +945,7 @@
   letter-spacing: -0.02em;
 }
 
-/* The assistant's action: Joey's head in a gold badge, one clear line, an arrow. */
+/* The assistant's action: Joey's head in a black badge, one clear line, an arrow. */
 .joey-action {
   display: flex;
   align-items: center;
@@ -1406,6 +1416,22 @@ button.hero-stat:hover {
 
 .area-bars .meter-track i {
   background: var(--area);
+}
+
+/* Greys only: green and purple areas get a striped bar and a hollow dot, so two near greys still differ. */
+.area-bars li.area-green .meter-track i,
+.area-bars li.area-purple .meter-track i {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--area) 0 4px,
+    color-mix(in srgb, var(--area) 45%, transparent) 4px 7px
+  );
+}
+
+.area-bars li.area-green i.dot,
+.area-bars li.area-purple i.dot {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--area);
 }
 
 .area-bars strong {
@@ -3343,4 +3369,22 @@ body.street-mode * {
   color: var(--muted);
   font-size: 0.8rem;
   font-weight: 400;
+}
+
+.you-password-hint {
+  margin: 0;
+}
+
+/* Money category greys (saved as hex): shown as-is on light and inverted on dark (Branco Puro), so a
+   near-black category stays visible on the black page. */
+[data-cat] {
+  --cat: var(--cat-hex);
+}
+
+i[data-cat] {
+  background: var(--cat);
+}
+
+:root[data-theme='dark'] [data-cat] {
+  --cat: rgb(from var(--cat-hex) calc(255 - r) calc(255 - g) calc(255 - b));
 }

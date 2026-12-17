@@ -1,5 +1,5 @@
-// Renders the Joey social image (public/og.png, 1200x630) in the Grafite Dourado theme (Pedido 041).
-// The kangaroo is the official standing pose (public/joey/em-pe.svg, same shape as the brand file), recolored matte gold.
+// Renders the Joey social image (public/og.png, 1200x630) in the Branco Puro theme (Pedido 045).
+// The kangaroo is the official standing pose (public/joey/em-pe.svg, same shape as the brand file), recolored black.
 // Usage: node scripts/og-image.cjs   (needs Playwright with Chromium installed)
 const fs = require('fs');
 const path = require('path');
@@ -8,14 +8,14 @@ const { chromium } = require('playwright');
 const root = path.join(__dirname, '..');
 const joey = fs
   .readFileSync(path.join(root, 'public/joey/em-pe.svg'), 'utf8')
-  .replace(/fill="#[0-9a-f]{3,6}"/gi, 'fill="#B08A3E"');
+  .replace(/fill="#[0-9a-f]{3,6}"/gi, 'fill="#0A0A0A"');
 const page = `<html><head>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@500&display=block" rel="stylesheet">
 <style>
- body{margin:0;width:1200px;height:630px;background:#FFFFFF;color:#1F1F1D;overflow:hidden;position:relative;font-family:Inter}
+ body{margin:0;width:1200px;height:630px;background:#FFFFFF;color:#0A0A0A;overflow:hidden;position:relative;font-family:Inter}
  .text{position:absolute;left:96px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;max-width:640px}
  h1{margin:0;font:800 220px/0.9 'Bricolage Grotesque';letter-spacing:-10px}
- p{margin:28px 0 0;font:500 40px/1.25 Inter;color:#62605B;letter-spacing:-0.5px}
+ p{margin:28px 0 0;font:500 40px/1.25 Inter;color:#4A4A4A;letter-spacing:-0.5px}
  .roo{position:absolute;right:120px;top:50px;height:530px}
  .roo svg{height:100%;width:auto;display:block}
 </style></head><body>

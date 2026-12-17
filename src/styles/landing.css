@@ -43,7 +43,7 @@
   letter-spacing: -0.03em;
 }
 
-/* "joey" is always lowercase, in deep matte gold (AA in both themes). */
+/* "joey" is always lowercase, in black (white on dark). */
 .landing-copy .wordmark {
   padding: 0 0.04em;
   color: var(--terra-strong);
